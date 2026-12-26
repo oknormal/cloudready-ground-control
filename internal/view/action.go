@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/oknormal/cloudready-outpost/internal/control"
+	"github.com/oknormal/cloudready-outpost/internal/protocol"
 	"github.com/oknormal/cloudready-outpost/internal/settings"
 )
 
@@ -33,6 +34,8 @@ const (
 	UndoMove     Do = "undo-move"     // ID is one of the moves. Asks first
 	FinishMove   Do = "finish-move"   // for projects that are only partly moved
 	Set          Do = "set"           // ID is the setting, and Value what it is from now on
+	SetFor       Do = "set-for"       // the same for the agents of the person Who
+	AsOthers     Do = "as-others"     // takes away what was chosen for the person Who
 	Limit        Do = "limit"         // Value is the number
 	AddSite      Do = "add-site"      // ID is one of the refused websites
 	Rename       Do = "rename"        // opens where CloudReady has the name of this computer
@@ -52,6 +55,7 @@ type Action struct {
 	Do    Do
 	ID    string
 	Value string
+	Who   string // is one of the Users, by their id
 }
 
 // Hands do what is pressed.
@@ -72,7 +76,7 @@ var (
 // Do does it. What can take a while goes on after that. An error is in the log already, and says that nothing was done.
 func (h Hands) Do(a Action) error {
 	err := h.do(a)
-	if err != nil && a.Do != Set && a.Do != Limit && a.Do != AddSite && a.Do != SavePrompt && a.Do != KeepFolders { // Control wrote those down
+	if err != nil && a.Do != Set && a.Do != SetFor && a.Do != AsOthers && a.Do != Limit && a.Do != AddSite && a.Do != SavePrompt && a.Do != KeepFolders { // Control wrote those down
 		h.Control.Log("%q was pressed %s, but %v", a.Do, h.Where, err)
 	}
 	return err
@@ -169,6 +173,17 @@ func (h Hands) do(a Action) error {
 		c.AskUndoMove("")
 	case Set:
 		return c.Change("--"+a.ID+" "+a.Value+", "+h.Where, func(s *settings.Settings) error { return change(s, a.ID, a.Value) })
+	case SetFor, AsOthers:
+		people := now.People()
+		i := slices.IndexFunc(people, func(p protocol.Person) bool { return p.ID == a.Who })
+		if i < 0 {
+			return errGone
+		}
+		what := "--user " + a.Who + " --as-others, "
+		if a.Do == SetFor {
+			what = "--user " + a.Who + " --" + a.ID + " " + a.Value + ", "
+		}
+		return c.Change(what+h.Where, func(s *settings.Settings) error { return changeFor(s, people[i], a.ID, a.Value) })
 	case Limit:
 		limit, err := strconv.Atoi(a.Value)
 		if err != nil {

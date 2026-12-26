@@ -20,11 +20,31 @@ type Users struct {
 	People int `json:"people"`
 }
 
-// users are those that CloudReady named last, of the products that are here. One before protocol.Telling names nobody.
+// People are all that can have permissions of their own here: those that CloudReady named, and those who have some already. Each is there once.
+func (s State) People() (all []protocol.Person) {
+	seen := map[string]bool{s.Settings.Runner: true}
+	add := func(p protocol.Person) {
+		if !seen[p.ID] {
+			seen[p.ID] = true
+			all = append(all, p)
+		}
+	}
+	for _, u := range s.Users {
+		for _, p := range u.All {
+			add(p)
+		}
+	}
+	for _, o := range s.Settings.People {
+		add(protocol.Person{ID: o.ID, Name: o.Name})
+	}
+	return all
+}
+
+// users are those that CloudReady named last, of the products that others can use here. One before protocol.Telling names nobody.
 func (c *Control) users() []Users {
 	list := []Users{}
 	for _, one := range c.wanted {
-		if all := c.others(one); len(all) > 0 && c.settings.Product(one.ID) != nil {
+		if all := c.others(one); len(all) > 0 && slices.ContainsFunc(c.settings.Products, func(p settings.Product) bool { return p.ID == one.ID && p.Others == protocol.Yes }) {
 			list = append(list, Users{Product: one.ID, Name: one.Name, All: all, People: max(one.People, len(all))})
 		}
 	}

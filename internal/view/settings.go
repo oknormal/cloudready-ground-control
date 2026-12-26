@@ -1,7 +1,9 @@
 package view
 
 import (
+	"cmp"
 	"slices"
+	"strings"
 
 	"github.com/oknormal/cloudready-outpost/internal/control"
 	"github.com/oknormal/cloudready-outpost/internal/protocol"
@@ -15,6 +17,10 @@ type Settings struct {
 	MostAgents int
 	// Permissions, Sandbox and Others are what agents may do. Others is only there while agents of others can start here.
 	Permissions, Sandbox, Others Group
+	// Users are those who can use the products here, as far as CloudReady names them, and Own is what each of them can have for themselves. It has no values:
+	// those are in User.Is.
+	Users []Users
+	Own   []Setting
 	// Restart is there while agents have earlier settings than these.
 	Restart *Restart
 	// Prompt is what the person wrote for all agents here.
@@ -40,7 +46,27 @@ type Restart struct {
 	Title, Text, Label string
 }
 
-const forAll = "Agents that run get a change when you restart them"
+const (
+	forAll   = "Agents that run get a change when you restart them"
+	forCards = "What uses the graphics card can reach its driver, a large part of the system that the sandbox doesn’t protect"
+	// mostUsers is how many of them are listed, for the same reason as mostAsks. The command line knows all.
+	mostUsers = 300
+)
+
+// Users are those of one product. More is how many of them aren't listed.
+type Users struct {
+	Product string
+	All     []User
+	More    int
+}
+
+// User is one of them. What they can do is as Settings.Own has it.
+type User struct {
+	ID, Name string
+	// Own says that they have permissions of their own, and Is are the values that count for them now, in the order of Settings.Own.
+	Own bool
+	Is  []string
+}
 
 // Group is some settings that belong together.
 type Group struct {
@@ -112,14 +138,16 @@ func settingsOf(s control.State) Settings {
 	shared := slices.ContainsFunc(s.Settings.Products, func(p settings.Product) bool { return p.Others == protocol.Yes })
 	for _, c := range settings.Choices {
 		now, c := c.Get(s.Settings), c.With(s.Sandbox)
-		one := Setting{ID: c.Flag, Label: c.Menu, Value: string(now), Word: c.Word(now)}
-		for _, value := range c.Values {
-			one.Values = append(one.Values, Value{string(value), c.Word(value)})
-		}
+		one := settingOf(c)
+		one.Value, one.Word = string(now), c.Word(now)
 		switch {
+		case c.Flag == settings.GraphicsCard && !s.Graphics && now != protocol.Allow: // there is none, or it is open anyway
 		case c.InSandbox():
 			one.Gray = s.Sandbox != protocol.SandboxOn
 			v.Sandbox.Settings = append(v.Sandbox.Settings, one)
+			if c.Flag == settings.GraphicsCard && !one.Gray {
+				v.Sandbox.Notes = append(v.Sandbox.Notes, forCards)
+			}
 		case c.ForOthers():
 			if shared {
 				v.Others.Settings = append(v.Others.Settings, one)
@@ -135,7 +163,50 @@ func settingsOf(s control.State) Settings {
 	if v.Others.Settings != nil {
 		v.Others.Notes = []string{"They never get more than your own agents"}
 	}
+	if v.Users = usersOf(s); v.Users != nil {
+		v.Others.Notes = append(v.Others.Notes, "In Users, you can give each of them permissions of their own")
+		for _, c := range s.Settings.ChoicesFor() {
+			v.Own = append(v.Own, settingOf(c))
+		}
+	}
 	return v
+}
+
+// settingOf is a choice without its value.
+func settingOf(c settings.Choice) Setting {
+	one := Setting{ID: c.Flag, Label: c.Menu}
+	for _, value := range c.Values {
+		one.Values = append(one.Values, Value{string(value), c.Word(value)})
+	}
+	return one
+}
+
+// usersOf lists the users of each product by name. Those with permissions of their own come first.
+func usersOf(s control.State) (list []Users) {
+	choices := s.Settings.ChoicesFor()
+	for _, u := range s.Users {
+		one := Users{Product: u.Name}
+		for _, p := range u.All {
+			user, now := User{ID: p.ID, Name: p.Name, Own: s.Settings.HasOwn(p.ID)}, s.Settings.For(p.ID)
+			for _, c := range choices {
+				user.Is = append(user.Is, string(c.Get(now)))
+			}
+			one.All = append(one.All, user)
+		}
+		slices.SortStableFunc(one.All, func(a, b User) int {
+			switch {
+			case a.Own != b.Own && a.Own:
+				return -1
+			case a.Own != b.Own:
+				return 1
+			}
+			return cmp.Or(strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)), strings.Compare(a.ID, b.ID))
+		})
+		one.All = one.All[:min(len(one.All), mostUsers/len(s.Users))]
+		one.More = max(0, u.People-len(one.All))
+		list = append(list, one)
+	}
+	return list
 }
 
 func restart(agents []control.Agent) *Restart {
@@ -176,6 +247,15 @@ func sandbox(s control.State) Setting {
 		one.Word, one.Gray, one.Values = "None on this system", true, nil
 	}
 	return one
+}
+
+// changeFor makes the change of a SetFor, or of an AsOthers when there is no id.
+func changeFor(s *settings.Settings, who protocol.Person, id, value string) error {
+	if id == "" {
+		s.LikeOthers(who.ID)
+		return nil
+	}
+	return s.SetFor(who, id, value)
 }
 
 // change makes the change of a Set.

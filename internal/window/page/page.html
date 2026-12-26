@@ -140,7 +140,7 @@ nav small { font-weight: 700; }
   const SETTLE = 600;
   const root = document.getElementById('window'), apart = root.classList.contains('apart');
   if (apart) document.title = 'Outpost settings';
-  let state, view = 'home', page = 'permissions', unfolded = '', settled = 0, order = '', wide = 400, said = '', limit, later = 0;
+  let state, view = 'home', page = 'permissions', unfolded = '', who = '', settled = 0, order = '', wide = 400, said = '', limit, later = 0;
   const chosen = new Map(); // of a question with items: what is chosen, by the id of the question
   const sent = new Set(); // questions that were answered just now
   // The text for all agents: what is typed and not saved, what is on its way with how many came before it, whether one was saved here, and whose instructions are read
@@ -154,7 +154,7 @@ nav small { font-weight: 700; }
     else alert(text); // on Linux the window gets this in place of a dialog
   };
   const say = (what) => pass(JSON.stringify(what));
-  const act = (what, id, value, items) => say({ act: { do: what, id, value, items } });
+  const act = (what, id, value, items, who) => say({ act: { do: what, id, value, items, who } });
 
   // ---- Making and changing what is on the page
   /** An element. `about` has its attributes, and `press` for what happens when it is pressed. What is false or missing isn't there. */
@@ -365,6 +365,28 @@ nav small { font-weight: 700; }
       el(picked.includes(i.id) ? 'b' : 'span', { class: 'grow' }, i.name), i.about && el('small', {}, i.about))));
   }
 
+  /** Settings, each with its value. A press unfolds one, and then its values can be chosen. */
+  const rows = (all, locked, choose) => all.map((one) => [
+    el('div', { class: 'set', key: one.id }, el('span', { class: 'grow', id: `set ${one.id}` }, one.label),
+      el('button', { type: 'button', class: 'link', disabled: locked || one.gray, 'aria-expanded': String(unfolded === one.id), 'aria-label': `${one.label}: ${wordOf(one)}`,
+        press: () => { unfolded = unfolded === one.id ? '' : one.id; draw(); } }, wordOf(one))),
+    unfolded === one.id && !locked && !one.gray && el('div', { class: 'values', role: 'radiogroup', key: `values ${one.id}`, 'aria-label': one.label },
+      one.values.map((v) => button('btn', v.label, () => { if (v.value !== one.value) { later = 0; choose(one.id, v.value); } }, { role: 'radio', 'aria-checked': String(v.value === one.value) }))),
+  ]);
+  const note = (text) => el('p', { class: 'note' }, el('small', {}, text));
+
+  const everyone = () => state.settings.users?.flatMap((u) => u.all) ?? [];
+  const user = () => everyone().find((p) => p.id === who);
+  /** The id is below a name that somebody else has too. */
+  const twice = (p) => everyone().some((other) => other.name === p.name && other.id !== p.id);
+  const show = (id) => () => {
+    who = id;
+    unfolded = '';
+    draw();
+    root.querySelector('.page')?.scrollTo(0, 0);
+    rest().focus();
+  };
+
   // ---- The pages of the settings
   const pages = {
     general: {
@@ -387,14 +409,25 @@ nav small { font-weight: 700; }
     permissions: {
       name: 'Permissions',
       parts() {
-        const s = state.settings, locked = s.locked;
-        return s.groups?.map((g) => el('section', { key: g.name }, g.name !== this.name && el('h2', {}, g.name), g.settings.map((one) => [
-          el('div', { class: 'set', key: one.id }, el('span', { class: 'grow', id: `set ${one.id}` }, one.label),
-            el('button', { type: 'button', class: 'link', disabled: locked || one.gray, 'aria-expanded': String(unfolded === one.id), 'aria-label': `${one.label}: ${wordOf(one)}`,
-              press: () => { unfolded = unfolded === one.id ? '' : one.id; draw(); } }, wordOf(one))),
-          unfolded === one.id && !locked && !one.gray && el('div', { class: 'values', role: 'radiogroup', key: `values ${one.id}`, 'aria-label': one.label },
-            one.values.map((v) => button('btn', v.label, () => { if (v.value !== one.value) { later = 0; act('set', one.id, v.value); } }, { role: 'radio', 'aria-checked': String(v.value === one.value) }))),
-        ]), g.notes?.map((text) => el('p', { class: 'note' }, el('small', {}, text)))));
+        return state.settings.groups?.map((g) => el('section', { key: g.name }, g.name !== this.name && el('h2', {}, g.name),
+          rows(g.settings, state.settings.locked, (id, value) => act('set', id, value)), g.notes?.map(note)));
+      },
+    },
+
+    users: {
+      name: 'Users',
+      is: () => state.settings.users?.length,
+      title: () => user()?.name,
+      parts() {
+        const s = state.settings, p = user();
+        if (!p) return [note('What agents of others may, for each person. They never get more than your own agents.'), s.users.map((u, i) => el('section', { key: `product ${i}` }, el('h2', {}, u.product),
+          u.all.map((one) => el('div', { class: 'set', key: one.id }, el('span', { class: 'grow two' }, one.name, twice(one) && el('small', {}, one.id)), one.own && el('small', { key: 'own' }, 'Own permissions'),
+            button('btn', 'Permissions', show(one.id), { 'aria-label': `Permissions of ${one.name}` }))), u.more && note(u.more)))];
+        return [el('div', { class: 'text', key: 'back' }, twice(p) && el('small', {}, p.id), button('link small', 'All users', show(''))),
+          el('section', { key: `user ${p.id}` }, rows(s.own.map((one, i) => ({ ...one, value: p.is[i] })), s.locked, (id, value) => act('set-for', id, value, undefined, p.id)),
+            note('Their agents never get more than your own. What you take away counts at once, also for agents that run.')),
+          p.own && el('section', { key: 'as others' }, el('div', { class: 'line set' }, el('span', { class: 'grow two' }, 'Own permissions', el('small', {}, 'Without them, they have what all others have')),
+            button('btn', 'Remove', () => { later = 0; act('as-others', undefined, undefined, undefined, p.id); }, { 'aria-label': `Remove the own permissions of ${p.name}`, disabled: s.locked })))];
       },
     },
 
@@ -447,7 +480,7 @@ nav small { font-weight: 700; }
   /** Opens a page. The keyboard stays at the menu. */
   function turn(to) {
     page = to;
-    unfolded = '';
+    unfolded = who = '';
     saved = false;
     if (to === 'prompt') read(state.settings.folders?.[0].id);
     draw();
@@ -461,7 +494,7 @@ nav small { font-weight: 700; }
         return el('button', { type: 'button', key: id, class: mark && 'held', 'aria-current': id === page && 'page', disabled: !!q, press: () => turn(id) }, one.name, mark && el('small', { class: 'held' }, mark));
       })),
       el('div', { key: 'right', class: 'right' }, q ? el('div', { class: 'page', key: 'question', tabindex: '-1' }, asks(q))
-        : [el('div', { class: 'page', key: page, tabindex: '-1' }, el('h1', {}, open.name), open.parts()), s.restart && page !== 'general' && offer(s.restart, s.locked)]),
+        : [el('div', { class: 'page', key: page + who, tabindex: '-1' }, el('h1', {}, open.title?.() || open.name), open.parts()), s.restart && page !== 'general' && offer(s.restart, s.locked)]),
     ];
   }
 
@@ -470,8 +503,9 @@ nav small { font-weight: 700; }
     if (!state) return;
     if (view === 'terminals' && !state.terminals?.length) view = 'home';
     if (pages[page].is && !pages[page].is()) page = 'permissions';
+    if (who && !user()) who = unfolded = ''; // they are gone
     const q = apart ? state.settings.question : state.question;
-    const now = JSON.stringify([q?.id, apart ? page : [view, state.asks?.map((q) => q.id)]]);
+    const now = JSON.stringify([q?.id, apart ? page + who : [view, state.asks?.map((q) => q.id)]]);
     if (now !== order) settled = performance.now() + SETTLE;
     order = now;
     const has = document.activeElement;

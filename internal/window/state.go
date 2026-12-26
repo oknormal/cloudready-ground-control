@@ -165,6 +165,9 @@ type Settings struct {
 	MostAgents int `json:"mostAgents"`
 	// Groups are the permissions, those for agents of others and the sandbox, each below its heading.
 	Groups []Group `json:"groups,omitempty"`
+	// Users are the others who can use the products, and Own the settings that each of them can have for themselves, without a value.
+	Users []Users   `json:"users,omitempty"`
+	Own   []Setting `json:"own,omitempty"`
 	// Restart is there while agents have earlier settings than these.
 	Restart *Restart `json:"restart,omitempty"`
 	// Prompt is what every agent here is told first.
@@ -203,6 +206,22 @@ type Told struct {
 	ID   string `json:"id"` // of the product, as ReadPrompt had it
 	Text string `json:"text,omitempty"`
 	Why  string `json:"why,omitempty"`
+}
+
+// Users are those of one product. More says that not all of them are here.
+type Users struct {
+	Product string `json:"product"`
+	All     []User `json:"all"`
+	More    string `json:"more,omitempty"`
+}
+
+// User is one of them.
+type User struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Own says that they have permissions of their own, and Is what counts for them now, in the order of Settings.Own.
+	Own bool     `json:"own,omitempty"`
+	Is  []string `json:"is"`
 }
 
 // Restart offers to start agents again that have earlier settings.

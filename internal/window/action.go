@@ -30,6 +30,8 @@ const (
 	UndoMove     Do = "undo-move"     // ID is one of the moves
 	FinishMove   Do = "finish-move"   // for projects that are only partly moved
 	Set          Do = "set"           // ID is the setting, and Value what it is from now on
+	SetFor       Do = "set-for"       // the same for the agents of the person Who
+	AsOthers     Do = "as-others"     // the person Who has nothing of their own any more
 	Limit        Do = "limit"         // Value is the number
 	Rename       Do = "rename"        // opens where the site has the name
 	AskProducts  Do = "ask-products"  // brings the questions of Joining back
@@ -45,12 +47,13 @@ type Action struct {
 	ID    string   `json:"id,omitempty"`
 	Value string   `json:"value,omitempty"`
 	Items []string `json:"items,omitempty"`
+	Who   string   `json:"who,omitempty"`
 }
 
-// has says which fields an action has, as "id", "value" and "items". Only Items can be left out, and "text" is a Value that can be empty.
+// has says which fields an action has, as "id", "value", "items" and "who". Only Items can be left out, and "text" is a Value that can be empty.
 var has = map[Do]string{
 	OpenSite: "", OpenSettings: "", OpenChat: "id", OpenPage: "id", Stop: "id", StopAll: "", Restarts: "", Seen: "id", Migrate: "id", TryAgain: "", LogIn: "", LogOut: "", Quit: "",
-	Answer: "id value items", ChooseFolder: "id", UndoMove: "id", FinishMove: "", Set: "id value", Limit: "value", Rename: "", AskProducts: "", AddSite: "id",
+	Answer: "id value items", ChooseFolder: "id", UndoMove: "id", FinishMove: "", Set: "id value", SetFor: "id value who", AsOthers: "who", Limit: "value", Rename: "", AskProducts: "", AddSite: "id",
 	ReadPrompt: "id", KeepPrompt: "text", SavePrompt: "text",
 }
 
@@ -62,7 +65,7 @@ func (a Action) check() error {
 	for _, f := range []struct {
 		name string
 		is   bool
-	}{{"id", a.ID != ""}, {"value", a.Value != ""}} {
+	}{{"id", a.ID != ""}, {"value", a.Value != ""}, {"who", a.Who != ""}} {
 		if f.is != strings.Contains(fields, f.name) && !(f.name == "value" && fields == "text") {
 			return fmt.Errorf("the %s of %q is wrong", f.name, a.Do)
 		}
@@ -116,10 +119,13 @@ func (s State) Allows(a Action) error {
 		ok = slices.ContainsFunc(s.Settings.Moves, func(m Moved) bool { return m.ID == a.ID }) && !s.Settings.Locked
 	case Set:
 		for _, g := range s.Settings.Groups {
-			for _, one := range g.Settings {
-				ok = ok || one.ID == a.ID && !one.Gray && !s.Settings.Locked && slices.ContainsFunc(one.Values, func(v Value) bool { return v.Value == a.Value })
-			}
+			ok = ok || takes(g.Settings, a) && !s.Settings.Locked
 		}
+	case SetFor:
+		ok = s.user(a.Who) != nil && takes(s.Settings.Own, a) && !s.Settings.Locked
+	case AsOthers:
+		one := s.user(a.Who)
+		ok = one != nil && one.Own && !s.Settings.Locked
 	case Limit:
 		n, err := strconv.Atoi(a.Value)
 		ok = err == nil && n >= 1 && n <= s.Settings.MostAgents && !s.Settings.Locked
@@ -140,6 +146,22 @@ func (s State) Allows(a Action) error {
 
 func in(folders []Folder, id string) bool {
 	return slices.ContainsFunc(folders, func(f Folder) bool { return f.ID == id })
+}
+
+// takes says whether one of these settings can get that value.
+func takes(all []Setting, a Action) bool {
+	return slices.ContainsFunc(all, func(one Setting) bool {
+		return one.ID == a.ID && !one.Gray && slices.ContainsFunc(one.Values, func(v Value) bool { return v.Value == a.Value })
+	})
+}
+
+func (s State) user(id string) *User {
+	for _, u := range s.Settings.Users {
+		if i := slices.IndexFunc(u.All, func(one User) bool { return one.ID == id }); i >= 0 {
+			return &u.All[i]
+		}
+	}
+	return nil
 }
 
 func (s State) agent(id string) *Agent {

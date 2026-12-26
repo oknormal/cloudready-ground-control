@@ -86,13 +86,22 @@ func (s Settings) window() window.Settings {
 			if len(set.Values) == 0 { // it can only be read
 				set.Value, set.Values = "", []Value{{"", set.Word}}
 			}
-			as := window.Setting{ID: set.ID, Label: set.Label, Value: set.Value, Gray: set.Gray}
-			for _, v := range set.Values {
-				as.Values = append(as.Values, window.Value{Value: v.Value, Label: v.Word})
-			}
-			one.Settings = append(one.Settings, as)
+			one.Settings = append(one.Settings, set.window())
 		}
 		w.Groups = append(w.Groups, one)
+	}
+	for _, u := range s.Users {
+		one := window.Users{Product: u.Product}
+		if u.More > 0 {
+			one.More = "And " + Number(u.More, "other user") + ". In a terminal: outpost permissions --users"
+		}
+		for _, p := range u.All {
+			one.All = append(one.All, window.User(p))
+		}
+		w.Users = append(w.Users, one)
+	}
+	for _, set := range s.Own {
+		w.Own = append(w.Own, set.window())
 	}
 	if r := s.Restart; r != nil {
 		w.Restart = &window.Restart{Agents: r.Agents, Title: r.Title, Text: r.Text, Label: r.Label}
@@ -117,6 +126,14 @@ func (s Settings) window() window.Settings {
 	return w
 }
 
+func (s Setting) window() window.Setting {
+	one := window.Setting{ID: s.ID, Label: s.Label, Value: s.Value, Gray: s.Gray}
+	for _, v := range s.Values {
+		one.Values = append(one.Values, window.Value{Value: v.Value, Label: v.Word})
+	}
+	return one
+}
+
 // Split offers each product a folder of its own, for as long as some share one and the person didn't say "Later". Otherwise it is nil.
 func (s Settings) Split() *window.Question {
 	i := slices.IndexFunc(s.Folders, func(f Folder) bool { return f.With > 0 })
@@ -136,7 +153,7 @@ func (s Settings) Split() *window.Question {
 
 // Pressed gives what something that was pressed in the window means.
 func (s State) Pressed(a window.Action) Action {
-	is := Action{Do: Do(a.Do), ID: a.ID, Value: a.Value}
+	is := Action{Do: Do(a.Do), ID: a.ID, Value: a.Value, Who: a.Who}
 	switch {
 	case (a.Do == window.ChooseFolder || a.Do == window.ReadPrompt) && a.ID == everything:
 		is.ID = ""

@@ -132,6 +132,26 @@ func TestWhatIsPressed(t *testing.T) {
 		t.Errorf("%+v", s)
 	}
 
+	// For one person, who has to be one of those that CloudReady named
+	nora := Action{Do: SetFor, ID: "commit", Value: "ask", Who: fake.Nora.ID}
+	cant(nora)
+	shop := fake.Shared
+	shop.People, shop.Users = 1, []protocol.Person{fake.Nora}
+	server.Has(shop)
+	fake.Eventually(t, "she is named", func() bool { return len(Of(c.Look()).Settings.Users) == 1 })
+	must(nora)
+	if hello := server.Connected(5); len(hello.People) != 1 || hello.People[0].Commit != protocol.Ask || hello.People[0].Deploy != protocol.NeverMay {
+		t.Errorf("%+v", hello.People)
+	}
+	cant(Action{Do: SetFor, ID: "deploy", Value: "runner", Who: fake.Runs.ID})
+	cant(Action{Do: SetFor, ID: "internet", Value: "never", Who: fake.Nora.ID})
+	cant(Action{Do: SetFor, ID: "commit", Value: "allow", Who: fake.Nora.Name})
+	must(Action{Do: AsOthers, Who: fake.Nora.ID})
+	if s, _ := store.Load(); len(s.People) != 0 {
+		t.Errorf("%+v", s.People)
+	}
+	server.Connected(6)
+
 	server.GiveKeys()
 	must(Action{Do: Restarts})
 	if job := runner.Agent(t, 4).Job; job.Start != "start_2" || job.Settings.OthersDeploy != protocol.NeverMay {

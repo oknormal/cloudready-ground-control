@@ -167,6 +167,20 @@ func Settings() window.Settings {
 					Values: []window.Value{{Value: "allow", Label: "Allow"}, {Value: "listed", Label: "Only these websites"}, {Value: "never", Label: "Never"}}},
 			}},
 		},
+		Users: []window.Users{{Product: "Photo prints", All: []window.User{
+			{ID: "person_1", Name: "Nora Lindqvist", Own: true, Is: []string{"allow", "allow", "ask", "never", "they"}},
+			{ID: "person_2", Name: "Omar Haddad", Is: []string{"allow", "allow", "allow", "you", "you"}},
+			{ID: "person_3", Name: "Omar Haddad", Is: []string{"allow", "allow", "allow", "you", "you"}},
+		}, More: "And 2 other users. In a terminal: outpost permissions --users"}, {Product: "Orchard", All: []window.User{
+			{ID: "person_1", Name: "Nora Lindqvist", Own: true, Is: []string{"allow", "allow", "ask", "never", "they"}},
+		}}},
+		Own: []window.Setting{
+			{ID: "new-chat", Label: "Start an agent for a new chat", Values: all[:2]},
+			{ID: "edit", Label: "Read and edit files in the folder", Values: all},
+			{ID: "commands", Label: "Run commands", Values: all},
+			{ID: "push-main", Label: "Push to main, and merge", Values: others},
+			{ID: "deploy", Label: "Deploy or publish", Values: others},
+		},
 		Folders: Split().Folders, Shared: "2 products share one", Account: "sam@example.com",
 		Moves:   []window.Moved{{ID: "moved_1", Name: "Photo prints", About: "2 projects, from ~/dev to ~/products/photo-prints"}},
 		Refused: []string{"registry.npmjs.org", "fonts.example.com", "xn--80ak6aa92e.com"},
@@ -230,6 +244,7 @@ func Hostile() window.State {
 	s.Products[0].Name = mark
 	s.Products[0].Agents[0].Name = "\u202etxet desrever, " + mark
 	s.Settings.Prompt.Text = mark + "</textarea>" + mark
+	s.Settings.Users[0].Product, s.Settings.Users[0].All[0].Name = mark, mark+" "+strings.Repeat("a_very_long_name", 9)
 	s.Settings.Refused = []string{mark, "a.very.long.name.of.a.website.that.goes.on.and.on.and.does.not.fit.in.one.line.example.com"}
 	return s
 }

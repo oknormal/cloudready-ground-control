@@ -1,6 +1,7 @@
 package view
 
 import (
+	"fmt"
 	"io"
 	"path/filepath"
 	"strings"
@@ -139,7 +140,17 @@ func TestAllOfItFits(t *testing.T) {
 			}
 		}))
 	}
+	for i := range protocol.MaxProducts {
+		one := control.Users{Product: fmt.Sprint("prod_", i), Name: strings.Repeat("𝕊", 200), People: 100_000}
+		for n := range protocol.MaxUsers {
+			one.All = append(one.All, protocol.Person{ID: fmt.Sprintf("person_%057d", n), Name: strings.Repeat("𝕊", 200)})
+		}
+		s.Users = append(s.Users, one)
+	}
 	w := Of(s).Window()
+	if len(w.Settings.Users) != protocol.MaxProducts || len(w.Settings.Users[0].All) != mostUsers/protocol.MaxProducts || w.Settings.Users[0].More == "" {
+		t.Errorf("%d", len(w.Settings.Users))
+	}
 	if err := window.Write(io.Discard, window.Order{State: &w}); err != nil || len(w.Asks)+len(w.Needs) != protocol.MaxAgentLimit+2 {
 		t.Errorf("%d and %d, %v", len(w.Asks), len(w.Needs), err)
 	}

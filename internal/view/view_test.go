@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/oknormal/cloudready-outpost/internal/control"
+	"github.com/oknormal/cloudready-outpost/internal/fake"
 	"github.com/oknormal/cloudready-outpost/internal/link"
 	"github.com/oknormal/cloudready-outpost/internal/protocol"
 	"github.com/oknormal/cloudready-outpost/internal/settings"
@@ -221,6 +222,7 @@ func TestSettings(t *testing.T) {
 
 func TestEverySettingCanBeSet(t *testing.T) {
 	s := state()
+	s.Graphics = true
 	s.Settings.Products, s.Settings.Logins = []settings.Product{{ID: "prod_shop", Others: protocol.Yes}}, []string{"/home/sam/.aws"}
 	v := Of(s).Settings
 	seen := 0
@@ -240,6 +242,19 @@ func TestEverySettingCanBeSet(t *testing.T) {
 				}) {
 					t.Errorf("%s isn't %s", one.ID, value.Value)
 				}
+			}
+		}
+	}
+	// And those of one person
+	s.Users = []control.Users{{Product: "prod_shop", Name: "Shop", All: []protocol.Person{fake.Nora}, People: 1}}
+	for i, one := range Of(s).Settings.Own {
+		for _, value := range one.Values {
+			after := s
+			if err := changeFor(&after.Settings, fake.Nora, one.ID, value.Value); err != nil {
+				t.Errorf("%s %s: %v", one.ID, value.Value, err)
+			}
+			if is := Of(after).Settings.Users[0].All[0].Is[i]; is != value.Value {
+				t.Errorf("%s is %s and not %s", one.ID, is, value.Value)
 			}
 		}
 	}
@@ -268,6 +283,88 @@ func TestLoginsByChat(t *testing.T) {
 		s.Settings.Permissions.Deploy, s.Sandbox, s.Settings.Logins = c.deploy, c.sandbox, c.logins
 		if got := slices.ContainsFunc(Of(s).Settings.Permissions.Settings, func(one Setting) bool { return one.ID == "chat-logins" }); got != c.want {
 			t.Errorf("%+v: %v", c, got)
+		}
+	}
+}
+
+func TestUsers(t *testing.T) {
+	s := state()
+	s.Settings.Products = []settings.Product{{ID: "prod_shop", Others: protocol.Yes}, {ID: "prod_blog", Others: protocol.Yes}}
+	if v := Of(s).Settings; v.Users != nil || v.Own != nil || len(v.Others.Notes) != 1 {
+		t.Errorf("nobody is named, and there are %+v", v.Users)
+	}
+	kim, omar, other := protocol.Person{ID: "person_kim", Name: "kim"}, protocol.Person{ID: "person_omar", Name: "Omar"}, protocol.Person{ID: "person_anna", Name: "Omar"}
+	s.Users = []control.Users{{Product: "prod_shop", Name: "Shop", All: []protocol.Person{omar, fake.Nora, other, kim}, People: 6}, {Product: "prod_blog", Name: "Blog", All: []protocol.Person{fake.Nora}, People: 1}}
+	if err := s.Settings.SetFor(fake.Nora, "deploy", "never"); err != nil {
+		t.Fatal(err)
+	}
+	s.Settings.Permissions.Commands = protocol.Ask
+	v := Of(s)
+	got := ""
+	for _, u := range v.Settings.Users {
+		got += fmt.Sprintf("%s, %d more\n", u.Product, u.More)
+		for _, p := range u.All {
+			got += fmt.Sprintf("  %s %s %v %v\n", p.Name, p.ID, p.Own, p.Is)
+		}
+	}
+	if want := `Shop, 2 more
+  Nora Lindqvist person_nora true [allow allow allow allow ask runner never]
+  kim person_kim false [allow allow allow allow ask runner runner]
+  Omar person_anna false [allow allow allow allow ask runner runner]
+  Omar person_omar false [allow allow allow allow ask runner runner]
+Blog, 0 more
+  Nora Lindqvist person_nora true [allow allow allow allow ask runner never]
+`; got != want {
+		t.Error(got)
+	}
+	w := v.Window()
+	for _, one := range []struct {
+		act  window.Action
+		want bool
+	}{
+		{window.Action{Do: window.SetFor, Who: "person_kim", ID: "deploy", Value: "person"}, true},
+		{window.Action{Do: window.SetFor, Who: "person_kim", ID: "deploy", Value: "allow"}, false},
+		{window.Action{Do: window.SetFor, Who: "person_kim", ID: "commands", Value: "never"}, true},
+		{window.Action{Do: window.SetFor, Who: "person_kim", ID: "commands", Value: "allow"}, false}, // more than the runner
+		{window.Action{Do: window.SetFor, Who: "person_kim", ID: "sandbox", Value: "off"}, false},
+		{window.Action{Do: window.SetFor, Who: "person_else", ID: "deploy", Value: "never"}, false},
+		{window.Action{Do: window.SetFor, ID: "deploy", Value: "never"}, false},
+		{window.Action{Do: window.AsOthers, Who: "person_nora"}, true},
+		{window.Action{Do: window.AsOthers, Who: "person_kim"}, false}, // has nothing of their own
+		{window.Action{Do: window.AsOthers}, false},
+	} {
+		if got := w.Allows(one.act) == nil; got != one.want {
+			t.Errorf("%+v: %v", one.act, got)
+		}
+		if is := v.Pressed(one.act); is != (Action{Do: Do(one.act.Do), ID: one.act.ID, Value: one.act.Value, Who: one.act.Who}) {
+			t.Errorf("%+v", is)
+		}
+	}
+}
+
+// The setting for the graphics card is only there where it does something, or did.
+func TestGraphicsCard(t *testing.T) {
+	for _, c := range []struct {
+		offered bool
+		is      protocol.Permission
+		sandbox protocol.Sandbox
+		want    string
+	}{
+		{false, protocol.Never, protocol.SandboxOn, ""}, {false, protocol.Allow, protocol.SandboxOn, "Allow"}, {true, protocol.Never, protocol.SandboxOn, "Never"},
+		{true, protocol.Allow, protocol.SandboxOn, "Allow"}, {true, protocol.Never, protocol.SandboxOff, "Never, gray"},
+	} {
+		s := state()
+		s.Graphics, s.Settings.Graphics, s.Sandbox = c.offered, c.is, c.sandbox
+		v, got := Of(s).Settings.Sandbox, ""
+		for _, one := range v.Settings {
+			if one.ID == settings.GraphicsCard {
+				if got = one.Word; one.Gray {
+					got += ", gray"
+				}
+			}
+		}
+		if got != c.want || slices.Contains(v.Notes, forCards) != (c.want != "" && c.sandbox == protocol.SandboxOn) {
+			t.Errorf("%+v: %q, %q", c, got, v.Notes)
 		}
 	}
 }
