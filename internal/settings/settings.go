@@ -1,4 +1,5 @@
-// Package settings has what the person chose. It is in a file on this computer, and nothing that CloudReady sends can change it.
+// Package settings has what the person chose. It is in a file on this computer, and nothing that CloudReady sends can change it. It
+// only says who is there: a person who has no access any more is forgotten, with what was chosen for them.
 package settings
 
 import (
