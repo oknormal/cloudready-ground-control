@@ -59,8 +59,6 @@ type App struct {
 	Pick control.Picker
 	// Open shows an address in the browser.
 	Open func(address string) error
-	// Edit has the person change a file in their editor, and comes back when they closed it.
-	Edit func(ctx context.Context, file string) error
 	// Newest gives the version of the latest release. Without it, "status" doesn't look for a newer one.
 	Newest func(context.Context) (string, error)
 	// Problems says what the sandbox needs on this computer and doesn't have. Without it, nothing is checked here.
@@ -106,7 +104,7 @@ func commands() []command {
 		{"folder", "Change the folder of a product, such as: folder --product Shop ~/products/shop", App.folder},
 		{"permissions", "Show what agents may do, or change it, such as: permissions --deploy ask", App.permissions},
 		{"limit", "Show how many agents run at a time, or change it, such as: limit 10", App.limit},
-		{"prompt", "Show what every agent here is told first, or change your part of it with: prompt --edit", App.prompt},
+		{"prompt", "Show what Outpost tells every agent here first. Your part of it is changed in CloudReady", App.prompt},
 		{"websites", "Show the websites for \"Only these websites\", or change them, such as: websites --add example.com", App.websites},
 		{"logins", "Show the logins that agents may read for deploying, or change them, such as: logins --add ~/.aws", App.logins},
 		{"approve", "Answer what waits for you: new chats, and what agents of others want to push or deploy", App.approve},
@@ -298,7 +296,7 @@ func (a App) install(ctx context.Context, arguments []string) error {
 		text += fmt.Sprintf(" Logins that you opened for deploying stay open: %s.", shown(fresh.Logins))
 	}
 	if fresh.Prompt != "" {
-		text += " Your starting prompt stays too, and everyone who can use this Outpost can read it: outpost prompt."
+		text += " Your starting prompt stays too, and everyone who can use this Outpost can read it in CloudReady."
 	}
 	shares := found.Product != nil && found.Product.Others != protocol.Nobody
 	if shares {

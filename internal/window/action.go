@@ -31,12 +31,10 @@ const (
 	FinishMove   Do = "finish-move"   // for projects that are only partly moved
 	Set          Do = "set"           // ID is the setting, and Value what it is from now on
 	Limit        Do = "limit"         // Value is the number
-	Rename       Do = "rename"        // opens where the site has the name
+	Rename       Do = "rename"        // opens where the site has the name and the starting prompt of this computer
 	AskProducts  Do = "ask-products"  // brings the questions of Joining back
 	AddSite      Do = "add-site"      // ID is one of the refused websites
 	ReadPrompt   Do = "read-prompt"   // brings Told, and keeps it as it is now until the window of the settings closes. ID is the product
-	KeepPrompt   Do = "keep-prompt"   // Value is what the person types now, so that it isn't lost. What is saved already is nothing to keep
-	SavePrompt   Do = "save-prompt"   // Value is the text
 )
 
 // Action is one press. It never has an address, a path or a command in it: it names something that the State has, and the program looks up what that is.
@@ -47,11 +45,11 @@ type Action struct {
 	Items []string `json:"items,omitempty"`
 }
 
-// has says which fields an action has, as "id", "value" and "items". Only Items can be left out, and "text" is a Value that can be empty.
+// has says which fields an action has, as "id", "value" and "items". Only Items can be left out.
 var has = map[Do]string{
 	OpenSite: "", OpenSettings: "", OpenChat: "id", OpenPage: "id", Stop: "id", StopAll: "", Restarts: "", Seen: "id", Migrate: "id", TryAgain: "", LogIn: "", LogOut: "", Quit: "",
 	Answer: "id value items", ChooseFolder: "id", UndoMove: "id", FinishMove: "", Set: "id value", Limit: "value", Rename: "", AskProducts: "", AddSite: "id",
-	ReadPrompt: "id", KeepPrompt: "text", SavePrompt: "text",
+	ReadPrompt: "id",
 }
 
 func (a Action) check() error {
@@ -63,7 +61,7 @@ func (a Action) check() error {
 		name string
 		is   bool
 	}{{"id", a.ID != ""}, {"value", a.Value != ""}} {
-		if f.is != strings.Contains(fields, f.name) && !(f.name == "value" && fields == "text") {
+		if f.is != strings.Contains(fields, f.name) {
 			return fmt.Errorf("the %s of %q is wrong", f.name, a.Do)
 		}
 	}
@@ -127,10 +125,6 @@ func (s State) Allows(a Action) error {
 		ok = slices.Contains(s.Settings.Refused, a.ID) && !s.Settings.Locked
 	case ReadPrompt:
 		ok = in(s.Settings.Folders, a.ID)
-	case KeepPrompt:
-		ok = true
-	case SavePrompt:
-		ok = !s.Settings.Locked
 	}
 	if !ok {
 		return errGone

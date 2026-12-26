@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"io"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -26,31 +25,6 @@ func (f *frame) prompt() window.Prompt {
 	return f.state.Settings.Prompt
 }
 
-// What was typed is there until it is saved or given up, whatever else happens.
-func TestWhatIsTypedStays(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		p, f := withFrame()
-		has := func(text string) {
-			t.Helper()
-			if d := f.prompt().Draft; text == "" && d != nil || text != "" && (d == nil || *d != text) {
-				t.Errorf("the draft is %v, and not %q", d, text)
-			}
-		}
-		p.show(view.State{Settings: view.Settings{Prompt: "Saved"}})
-		p.comes(window.Open{Settings: true})
-		synctest.Wait()
-		p.act(window.Apart, window.Action{Do: window.KeepPrompt, Value: "Typed"})
-		has("Typed")
-		p.show(view.State{Settings: view.Settings{Prompt: "Saved", Limit: 7}})
-		f.turns(window.Apart, false)
-		p.comes(window.Open{Settings: true})
-		synctest.Wait()
-		has("Typed")
-		p.act(window.Apart, window.Action{Do: window.KeepPrompt, Value: "Saved"}) // it is as before again
-		has("")
-	})
-}
-
 // nobody is a Control that isn't logged in and runs nothing.
 func nobody(t *testing.T) *control.Control {
 	c, _ := nobodyWith(t, func(*settings.Settings) {})
@@ -67,39 +41,6 @@ func nobodyWith(t *testing.T, has func(*settings.Settings)) (*control.Control, s
 		t.Fatal(err)
 	}
 	return c, store
-}
-
-// What is saved goes through Control, and the window says what came of it.
-func TestSavingInTheWindow(t *testing.T) {
-	c, store := nobodyWith(t, func(s *settings.Settings) { s.Prompt = "Earlier" })
-	p, f := withFrame()
-	p.hands = view.Hands{Control: c, Where: "in the window"}
-	p.prompt.look = func() view.State { return view.Of(c.Look()) }
-	p.show(p.prompt.look())
-	long := strings.Repeat("x", protocol.MaxPrompt+1)
-	p.act(window.Apart, window.Action{Do: window.SavePrompt, Value: long})
-	if got := f.prompt(); got.Text != "Earlier" || got.Draft == nil || *got.Draft != long || got.Wrong != "it has 4,001 characters, and 4,000 is the most" || got.Saves != 1 {
-		t.Errorf("%.300v", got)
-	}
-	p.act(window.Apart, window.Action{Do: window.KeepPrompt, Value: long}) // it is still that one
-	if got := f.prompt(); got.Wrong == "" {
-		t.Error("it no longer says why")
-	}
-	p.act(window.Apart, window.Action{Do: window.KeepPrompt, Value: "Now"})
-	if got := f.prompt(); got.Draft == nil || *got.Draft != "Now" || got.Wrong != "" {
-		t.Errorf("another text isn't wrong: %.300v", got)
-	}
-	p.act(window.Apart, window.Action{Do: window.SavePrompt, Value: "Now\n"})
-	if got := f.prompt(); got.Text != "Now" || got.Draft != nil || got.Wrong != "" || got.Saves != 2 {
-		t.Errorf("%+v", got)
-	}
-	p.act(window.Apart, window.Action{Do: window.SavePrompt})
-	if s, err := store.Load(); err != nil || s.Prompt != "" || f.prompt().Text != "" {
-		t.Error("it can't be taken away again:", s.Prompt, err)
-	}
-	if log, _ := os.ReadFile(store.Log()); !strings.Contains(string(log), "the starting prompt, in the window") || strings.Contains(string(log), "Now") || strings.Contains(string(log), "xxx") {
-		t.Errorf("%.2000s", log)
-	}
 }
 
 func TestToldInTheWindow(t *testing.T) {
@@ -172,14 +113,10 @@ func TestToldInTheWindow(t *testing.T) {
 	})
 }
 
-// The longest that the page gives away and that goes into it fits through the pipe, whatever is in it.
+// The longest that goes into the window fits through the pipe, whatever is in it.
 func TestPromptFits(t *testing.T) {
-	draft := strings.Repeat("\x01", 20_000)
-	s := window.State{Settings: window.Settings{Prompt: window.Prompt{Text: strings.Repeat("<", 4000), Draft: &draft, Told: &window.Told{Text: strings.Repeat("<", longestTold)}}}}
+	s := window.State{Settings: window.Settings{Prompt: window.Prompt{Told: &window.Told{Text: strings.Repeat("<", longestTold)}}}}
 	if err := window.Write(io.Discard, window.Order{State: &s}); err != nil {
-		t.Error(err)
-	}
-	if err := window.Write(io.Discard, window.Event{Act: &window.Action{Do: window.SavePrompt, Value: draft}}); err != nil {
 		t.Error(err)
 	}
 }

@@ -78,13 +78,9 @@ footer { display: flex; justify-content: space-between; gap: 18px; padding: 14px
 .step:hover:enabled { border-color: var(--brand); }
 output { flex: none; min-width: 32px; font-size: 20px; font-weight: 800; text-align: center; }
 .note { padding: 2px var(--side) 8px; }
-textarea, .told { display: block; width: 100%; height: 220px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); font-size: 14px; line-height: 1.45; -webkit-user-select: text; user-select: text; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
-textarea { height: 170px; font-family: inherit; color: inherit; resize: none; cursor: text; }
-textarea:focus-visible { outline-offset: 0; border-radius: 8px; }
-.told { overflow: hidden auto; border-color: var(--line); background: var(--ground); white-space: pre-wrap; cursor: text; }
+.told { width: 100%; height: 220px; overflow: hidden auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--ground); font-size: 14px; line-height: 1.45; white-space: pre-wrap; -webkit-user-select: text; user-select: text; cursor: text; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .two { display: grid; gap: 2px; }
 .two small { font-weight: 400; }
-.saves { display: flex; align-items: center; gap: 14px; }
 .question { display: grid; gap: 14px; padding: 28px; }
 .question h1 { font-size: 22px; line-height: 1.2; }
 .question .answers { justify-content: flex-end; }
@@ -143,8 +139,7 @@ nav small { font-weight: 700; }
   let state, view = 'home', page = 'permissions', unfolded = '', settled = 0, order = '', wide = 400, said = '', limit, later = 0;
   const chosen = new Map(); // of a question with items: what is chosen, by the id of the question
   const sent = new Set(); // questions that were answered just now
-  // The text for all agents: what is typed and not saved, what is on its way with how many came before it, whether one was saved here, and whose instructions are read
-  let typed, saving, saved = false, reading, keeps;
+  let reading; // whose instructions are read, in the starting prompt
 
   // ---- What holds the page. Each system has its own way
   const pass = (text) => {
@@ -161,7 +156,7 @@ nav small { font-weight: 700; }
   function el(tag, about, ...children) {
     const e = document.createElement(tag);
     for (const [key, value] of Object.entries(about ?? {})) {
-      if (key === 'press' || key === 'change' || (key === 'value' && tag === 'textarea')) e[key] = value;
+      if (key === 'press' || key === 'change') e[key] = value;
       else if (value === true) e.setAttribute(key, '');
       else if (value !== undefined && value !== false && value !== '') e.setAttribute(key, value);
     }
@@ -185,10 +180,6 @@ nav small { font-weight: 700; }
     for (const { name, value } of [...will.attributes]) if (is.getAttribute(name) !== value) is.setAttribute(name, value);
     is.press = will.press;
     is.change = will.change;
-    if (is.nodeName === 'TEXTAREA') {
-      if (is.value !== will.value) is.value = will.value; // otherwise the cursor would go to the end
-      return;
-    }
     if (is.type === 'checkbox') is.checked = will.hasAttribute('checked');
     const before = [...is.childNodes];
     let at = is.firstChild;
@@ -278,42 +269,7 @@ nav small { font-weight: 700; }
       button('btn large', 'Not now', () => { later = r.agents; draw(); })));
   };
 
-  // ---- The text for all agents
-  const LONGEST = 20_000; // more isn't given away: a message has an end, and what is that long can't be saved anyway
-  const lengthOf = (text) => [...text].length;
-  const dirty = () => typed !== undefined && typed !== state.settings.prompt.text;
-  /** What is typed is kept outside of the page too, which ends some time after the window was closed. */
-  function keep() {
-    if (!keeps) return;
-    clearTimeout(keeps);
-    keeps = undefined;
-    if (typed.length <= LONGEST) act('keep-prompt', undefined, typed);
-  }
-  function type(text) {
-    typed = text;
-    saved = false;
-    clearTimeout(keeps);
-    keeps = setTimeout(keep, 400);
-    draw();
-  }
-  function save() {
-    if (!dirty() || saving) return;
-    clearTimeout(keeps);
-    keeps = undefined;
-    later = 0;
-    if (typed.length <= LONGEST) {
-      saving = { text: typed, saves: state.settings.prompt.saves };
-      act('save-prompt', undefined, typed);
-    }
-    draw();
-  }
-  function forget() {
-    clearTimeout(keeps);
-    keeps = undefined;
-    typed = undefined;
-    act('keep-prompt', undefined, state.settings.prompt.text);
-    draw();
-  }
+  /** Asks for what Outpost tells an agent of one product. */
   function read(id) {
     reading = id;
     if (id) act('read-prompt', id);
@@ -400,18 +356,12 @@ nav small { font-weight: 700; }
 
     prompt: {
       name: 'Starting prompt',
-      mark: () => dirty() && 'Not saved',
       parts() {
-        const s = state.settings, p = s.prompt, text = typed ?? p.text, n = lengthOf(text), number = (of) => of.toLocaleString('en'), of = s.folders?.find((f) => f.id === reading);
-        const wrong = !dirty() || saving ? '' : text.length > LONGEST ? `it has ${number(n)} characters, and ${number(p.most)} is the most` : p.wrong, told = p.told?.id === reading ? p.told : undefined;
+        const s = state.settings, p = s.prompt, of = s.folders?.find((f) => f.id === reading), told = p.told?.id === reading ? p.told : undefined;
         return [
-          el('section', { key: 'yours' }, el('div', { class: 'text whole' },
-            el('div', { class: 'two' }, el('b', { id: 'yours' }, 'Your part'), el('small', { id: 'about' }, 'Tell agents what this computer has and what they can try.')),
-            el('textarea', { key: 'text', 'aria-labelledby': 'yours', 'aria-describedby': 'about who', spellcheck: 'false', readonly: s.locked, value: text }),
-            wrong && el('div', { class: 'wrong', role: 'alert', key: 'wrong' }, el('i', {}), el('span', {}, `Not saved: ${wrong}`)),
-            el('small', { id: 'who' }, 'Everyone who can use this Outpost can read it, in every product. Don’t put passwords or keys in it.'),
-            el('div', { class: 'saves', key: 'saves' }, button('btn large blue', 'Save', save, { disabled: s.locked || !dirty() || !!saving }), dirty() && !saving && button('link small', 'Don’t save', forget),
-              el('small', { class: 'grow', role: 'status', key: 'status' }, saved && !dirty() && el('b', { class: 'good' }, 'Saved')), n > p.most - 500 && el('small', { class: n > p.most && 'bad', key: 'count' }, `${number(n)} of ${number(p.most)}`)))),
+          el('section', { key: 'yours' }, el('div', { class: 'text' },
+            el('div', { class: 'two' }, el('b', {}, 'Your part'), el('small', {}, 'You change it in CloudReady.')),
+            !s.off && button('link', 'Open CloudReady', () => act('rename')))),
           el('section', { key: 'told' }, el('div', { class: 'text whole' },
             el('div', { class: 'two' }, el('b', { id: 'told' }, 'Outpost’s part'), el('small', {}, 'Outpost writes this from your settings, so it can’t be edited.')),
             s.folders?.length > 1 && el('div', { class: 'answers', role: 'radiogroup', key: 'products', 'aria-label': 'Product' },
@@ -448,7 +398,6 @@ nav small { font-weight: 700; }
   function turn(to) {
     page = to;
     unfolded = '';
-    saved = false;
     if (to === 'prompt') read(state.settings.folders?.[0].id);
     draw();
   }
@@ -506,13 +455,10 @@ nav small { font-weight: 700; }
     const one = e.target.closest?.('button');
     if (one && !one.disabled) one.press?.();
   });
-  document.addEventListener('input', (e) => { if (e.target.nodeName === 'TEXTAREA') type(e.target.value); });
-  addEventListener('blur', keep);
   document.addEventListener('change', (e) => { if (e.target.type === 'checkbox') e.target.change?.(e.target.checked); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !apart) {
       e.preventDefault(); // otherwise WebKit on Linux gives it to the window, which is closed by then, and swallows the next key instead
-      keep();
       say({ close: true });
     }
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], group = e.target.closest?.('[role=radiogroup]');
@@ -527,18 +473,6 @@ nav small { font-weight: 700; }
   window.outpost = Object.freeze({
     /** What is shown from now on. */
     state(next) {
-      const p = next.settings.prompt;
-      if (!state) typed = p.draft;
-      if (saving && p.saves !== saving.saves) {
-        if (!p.wrong) {
-          if (typed === saving.text) {
-            clearTimeout(keeps);
-            keeps = typed = undefined;
-          }
-          saved = true;
-        }
-        saving = undefined;
-      }
       state = next;
       const folders = next.settings.folders;
       if (apart && page === 'prompt' && folders?.length && !folders.some((f) => f.id === reading)) read(folders[0].id); // that product is gone
@@ -550,7 +484,6 @@ nav small { font-weight: 700; }
     /** It opens now, with an Open. */
     open(o) {
       unfolded = '';
-      saved = false;
       order = '';
       if (apart) {
         turn(o.limit ? 'general' : 'permissions');
