@@ -731,6 +731,11 @@ func each[T any](name string, all []T, least, most int, check func(T) error) err
 func (m Connected) check() error {
 	return first(id("connection", m.Connection), line("name", m.Name, 1, maxName), id("runner", m.Runner))
 }
+
+// Check says whether someone can be this. Two people can have the same name.
+func (p Person) Check() error {
+	return first(id("the id of the person", p.ID), line("the name of the person", p.Name, 1, maxName))
+}
 func (m Products) check() error {
 	return each("products", m.Products, 0, MaxProducts, ForProduct.check)
 }

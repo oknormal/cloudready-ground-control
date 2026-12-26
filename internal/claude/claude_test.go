@@ -1401,7 +1401,7 @@ func TestTheToolsAreListed(t *testing.T) {
 }
 
 func TestInstructionsForAnAgentOfSomeoneElse(t *testing.T) {
-	job := agents.Job{By: "Nora Lindqvist", Folder: t.TempDir(), Settings: settings.Defaults().ForOthers(), Logins: []string{"/home/sam/.aws"}, Sandbox: protocol.SandboxOn}
+	job := agents.Job{By: "Nora Lindqvist", Folder: t.TempDir(), Settings: settings.Defaults().For(""), Logins: []string{"/home/sam/.aws"}, Sandbox: protocol.SandboxOn}
 	got := instructions(job, repositories.Found{}, job.Folder, noPorts{}, false)
 	for _, want := range []string{"belongs to someone else", "show screenshots of it in the chat", "Push to main, master or the default branch, and merge pull requests: who runs this computer is asked",
 		"Deploy or publish: who runs this computer is asked", "Who runs this computer chose this"} {
@@ -1415,7 +1415,7 @@ func TestInstructionsForAnAgentOfSomeoneElse(t *testing.T) {
 		}
 	}
 	job.Settings.OthersPushMain, job.Settings.OthersDeploy = protocol.AskThem, protocol.NeverMay
-	job.Settings = job.Settings.ForOthers()
+	job.Settings = job.Settings.For("")
 	got = instructions(job, repositories.Found{}, job.Folder, noPorts{}, false)
 	if !strings.Contains(got, "merge pull requests: the person is asked each time, in the chat") || !strings.Contains(got, "Deploy or publish: no") {
 		t.Error(got)
@@ -1466,14 +1466,14 @@ func TestAnAnswerThatOpensNoLogin(t *testing.T) {
 
 func TestWhoSaidNo(t *testing.T) {
 	r := computer(t, false)
-	r.job.By, r.job.Settings = "Nora Lindqvist", settings.Defaults().ForOthers()
+	r.job.By, r.job.Settings = "Nora Lindqvist", settings.Defaults().For("")
 	r.start()
 	r.host.answers <- false
 	if got := r.may("Bash", map[string]any{"command": "npm run deploy"}); !strings.Contains(got, "Who runs this computer said no") {
 		t.Error(got)
 	}
 	r = computer(t, false)
-	r.job.By, r.job.Settings = "Nora Lindqvist", settings.Defaults().ForOthers()
+	r.job.By, r.job.Settings = "Nora Lindqvist", settings.Defaults().For("")
 	r.job.Settings.Permissions.Deploy = protocol.Never
 	r.start()
 	if got := r.may("Bash", map[string]any{"command": "npm run deploy"}); !strings.Contains(got, "doesn't allow this to agents of others") {

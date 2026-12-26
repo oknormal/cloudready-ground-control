@@ -442,7 +442,7 @@ func (c *Control) otherRights(one *agent) bool {
 	}
 	a, b := one.settings, c.settings
 	if one.by != "" {
-		b = b.ForOthers()
+		b = b.For("")
 	}
 	if a.NeedsLogins() && !slices.Equal(a.Logins, b.Logins) {
 		return true

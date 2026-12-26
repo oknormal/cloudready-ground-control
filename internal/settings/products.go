@@ -178,22 +178,6 @@ func (s Settings) Alone(id string) bool {
 	return own && s.Beside(id) == nil
 }
 
-// ForOthers are the settings for an agent of someone else. It never may more than an agent of the runner, and never pushes to main or deploys without
-// being asked about it.
-func (s Settings) ForOthers() Settings {
-	narrow := func(is *protocol.Permission, others protocol.May) {
-		if others == protocol.NeverMay {
-			*is = protocol.Never
-		} else if *is == protocol.Allow {
-			*is = protocol.Ask
-		}
-	}
-	narrow(&s.Permissions.PushMain, s.OthersPushMain)
-	narrow(&s.Permissions.Deploy, s.OthersDeploy)
-	s.BrowserLocalhost, s.BrowserInternet = protocol.Never, protocol.Never // the window would be on the screen of the runner
-	return s
-}
-
 func (s Settings) checkProducts() error {
 	if s.CommonFolder != "" && !filepath.IsAbs(s.CommonFolder) {
 		return fmt.Errorf("the folder %q has to be a full path", s.CommonFolder)

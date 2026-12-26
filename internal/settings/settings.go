@@ -18,7 +18,7 @@ import (
 const Server = "https://cloudready.dev"
 
 const (
-	version      = 3
+	version      = 4
 	usualAgents  = 6
 	mostWebsites = 1000
 )
@@ -47,9 +47,14 @@ type Settings struct {
 	BrowserLocalhost protocol.Permission `json:"browserLocalhost"`
 	BrowserInternet  protocol.Permission `json:"browserInternet"`
 	Sandbox          protocol.Sandbox    `json:"sandbox"`
-	// OthersPushMain and OthersDeploy say who is asked when an agent of someone else wants to. That agent never may more than one of the runner.
+	// OthersPushMain and OthersDeploy say who is asked when an agent of someone else wants to, unless something else was chosen for that person. That agent
+	// never may more than one of the runner.
 	OthersPushMain protocol.May `json:"othersPushMain"`
 	OthersDeploy   protocol.May `json:"othersDeploy"`
+	// People are those of whom something else was chosen. See For, which says what counts.
+	People []Own `json:"people"`
+	// Graphics is whether what agents run can use the graphics card, in the sandbox. Allow or Never. See sandbox.Config.
+	Graphics protocol.Permission `json:"graphicsForAgents"`
 	// ChatLogins is Ask when an answer in a chat can open a login for deploying, and Never when only an answer at this computer can.
 	ChatLogins protocol.Permission `json:"chatLogins"`
 	// Websites are what agents reach with "Only these websites", as filter.Entry gives them. CloudReady isn't told.
@@ -115,7 +120,12 @@ var Choices = []Choice{
 		func(s *Settings) *protocol.Permission { return &s.BrowserLocalhost }},
 	{"browser-internet", "Browser that agents can open: public internet", "Browser, public internet", []protocol.Permission{protocol.Never, protocol.Ask, protocol.Allow},
 		protocol.Ask, func(s *Settings) *protocol.Permission { return &s.BrowserInternet }},
+	{GraphicsCard, "Agents use the graphics card", "Agents use the graphics card", []protocol.Permission{protocol.Allow, protocol.Never},
+		protocol.Never, func(s *Settings) *protocol.Permission { return &s.Graphics }},
 }
+
+// GraphicsCard is the flag of the choice that is only offered where sandbox.Graphics says so.
+const GraphicsCard = "graphics"
 
 // With gives the choice with the labels that fit this sandbox: without one, agents of the person work in files everywhere, and it counts there too.
 func (c Choice) With(sandbox protocol.Sandbox) Choice {
@@ -130,7 +140,7 @@ func (c Choice) ForOthers() bool { return strings.HasPrefix(c.Flag, "others-") }
 
 // InSandbox says that the choice doesn't count when the sandbox is off.
 func (c Choice) InSandbox() bool {
-	return c.Flag == "internet" || strings.HasPrefix(c.Flag, "browser-")
+	return c.Flag == "internet" || c.Flag == GraphicsCard || strings.HasPrefix(c.Flag, "browser-")
 }
 
 // Word is what people see for a value.
@@ -217,7 +227,7 @@ func (s Settings) AgentLimits() []int {
 // Defaults are the settings when nobody chose anything.
 func Defaults() Settings {
 	s := Settings{Version: version, Server: Server, Sandbox: protocol.SandboxOn, AgentLimit: usualAgents, Logins: []string{}, Products: []Product{},
-		Earlier: []Earlier{}, Websites: slices.Clone(filter.Start)}
+		Earlier: []Earlier{}, People: []Own{}, Websites: slices.Clone(filter.Start)}
 	for _, c := range Choices {
 		*c.of(&s) = c.Default
 	}
@@ -283,6 +293,9 @@ func (s Settings) check() error {
 		return err
 	}
 	if err := s.checkProducts(); err != nil {
+		return err
+	}
+	if err := s.checkPeople(); err != nil {
 		return err
 	}
 	return checkLogins(s.Logins)

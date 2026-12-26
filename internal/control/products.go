@@ -143,7 +143,7 @@ func (c *Control) folderOf(product string) (string, bool) {
 // settingsFor are those that an agent starts with. With `by`, it is one of someone else.
 func (c *Control) settingsFor(by string) settings.Settings {
 	if by != "" {
-		return c.settings.ForOthers()
+		return c.settings.For("")
 	}
 	return c.settings
 }

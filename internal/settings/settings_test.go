@@ -65,7 +65,7 @@ func TestSettingsComeBack(t *testing.T) {
 		t.Fatal(err)
 	}
 	found, err := s.Load()
-	if err != nil || found.Permissions != saved.Permissions || found.CommonFolder != folder || found.Version != 3 {
+	if err != nil || found.Permissions != saved.Permissions || found.CommonFolder != folder || found.Version != 4 {
 		t.Errorf("%+v, %v", found, err)
 	}
 	if _, err := s.Change(func(now *Settings) error { now.AgentLimit = 0; return nil }); err == nil {
@@ -92,12 +92,20 @@ func TestBrokenSettingsNeverBecomeTheDefaults(t *testing.T) {
 		"null":                   `{"version":2,"permissions":{"commands":null}}`,
 		"asks for each website":  `{"version":2,"permissions":{"internet":"ask"}}`,
 		"sandbox none":           `{"version":2,"sandbox":"none"}`,
-		"a newer version":        `{"version":4}`,
+		"a newer version":        `{"version":5}`,
 		"a product without id":   `{"version":3,"products":[{"id":"","name":"Shop","folder":"","others":"no"}]}`,
 		"a product twice":        `{"version":3,"products":[{"id":"a","name":"","folder":"","others":"no"},{"id":"a","name":"","folder":"","others":"yes"}]}`,
 		"others maybe":           `{"version":3,"products":[{"id":"a","name":"","folder":"","others":"asked"}]}`,
 		"a product of nowhere":   `{"version":3,"products":[{"id":"a","name":"","folder":"shop","others":"no"}]}`,
 		"a push without asking":  `{"version":3,"othersPushMain":"allow"}`,
+		"a person without id":    `{"version":4,"people":[{"id":"","name":"Nora","edit":"ask"}]}`,
+		"a person without name":  `{"version":4,"people":[{"id":"person_1","name":"","edit":"ask"}]}`,
+		"a name of two lines":    `{"version":4,"people":[{"id":"person_1","name":"Nora\nadmin","edit":"ask"}]}`,
+		"a person twice":         `{"version":4,"people":[{"id":"person_1","name":"Nora","edit":"ask"},{"id":"person_1","name":"Omar","edit":"never"}]}`,
+		"a person who may more":  `{"version":4,"people":[{"id":"person_1","name":"Nora","deploy":"allow"}]}`,
+		"a chat that is never":   `{"version":4,"people":[{"id":"person_1","name":"Nora","newChat":"never"}]}`,
+		"a sandbox of their own": `{"version":4,"people":[{"id":"person_1","name":"Nora","sandbox":"off"}]}`,
+		"a card that is asked":   `{"version":4,"graphicsForAgents":"ask"}`,
 		"too many agents":        `{"version":3,"agentLimit":51}`,
 		"a server without https": `{"version":2,"server":"http://example.com"}`,
 		"a folder of nowhere":    `{"version":2,"folder":"shop"}`,
@@ -334,11 +342,11 @@ func TestTakesOverTheSettingsOfBefore(t *testing.T) {
 	if !reflect.DeepEqual(found, want) {
 		t.Errorf("got  %+v\nwant %+v", found, want)
 	}
-	if kept, err := os.ReadFile(s.before()); err != nil || string(kept) != text {
+	if kept, err := os.ReadFile(s.before(2)); err != nil || string(kept) != text {
 		t.Errorf("kept %q, %v", kept, err)
 	}
 	now, err := os.ReadFile(s.File())
-	if err != nil || !strings.Contains(string(now), `"version": 3`) || strings.Contains(string(now), "mostAgents") || strings.Contains(string(now), `"folder"`) {
+	if err != nil || !strings.Contains(string(now), `"version": 4`) || strings.Contains(string(now), "mostAgents") || strings.Contains(string(now), `"folder"`) {
 		t.Errorf("wrote %s, %v", now, err)
 	}
 	if again, err := s.Load(); err != nil || !reflect.DeepEqual(again, want) {
@@ -354,7 +362,7 @@ func TestTakesOverTheSettingsOfBefore(t *testing.T) {
 
 func TestTheLaterNamesCount(t *testing.T) {
 	one, two := filepath.ToSlash(t.TempDir()), filepath.ToSlash(t.TempDir())
-	for _, version := range []string{"2", "3"} {
+	for _, version := range []string{"2", "3", "4"} {
 		s := store(t)
 		written(t, s, `{"version":`+version+`,"mostAgents":9,"folder":"`+one+`"}`)
 		if found, err := s.Load(); err != nil || found.AgentLimit != 9 || found.CommonFolder != one {
@@ -377,10 +385,10 @@ func TestTheLaterNamesCount(t *testing.T) {
 func TestSettingsOfBeforeCountWhenNothingCanBeWritten(t *testing.T) {
 	s := store(t)
 	written(t, s, `{"version":2,"mostAgents":9,"permissions":{"deploy":"never"}}`)
-	if err := os.Mkdir(s.before(), 0o700); err != nil { // so the earlier file can't be kept
+	if err := os.Mkdir(s.before(2), 0o700); err != nil { // so the earlier file can't be kept
 		t.Fatal(err)
 	}
-	if found, err := s.Load(); err != nil || found.AgentLimit != 9 || found.Permissions.Deploy != protocol.Never || found.Version != 3 {
+	if found, err := s.Load(); err != nil || found.AgentLimit != 9 || found.Permissions.Deploy != protocol.Never || found.Version != 4 {
 		t.Errorf("%+v, %v", found, err)
 	}
 	if data, err := os.ReadFile(s.File()); err != nil || !strings.Contains(string(data), "mostAgents") {
@@ -439,7 +447,7 @@ func TestAnAgentOfSomeoneElseNeverMayMore(t *testing.T) {
 			if own == protocol.Never || others == protocol.NeverMay {
 				want = protocol.Never
 			}
-			theirs := s.ForOthers()
+			theirs := s.For("")
 			if theirs.Permissions.PushMain != want || theirs.Permissions.Deploy != want {
 				t.Errorf("own %s, others %s: %s and %s", own, others, theirs.Permissions.PushMain, theirs.Permissions.Deploy)
 			}

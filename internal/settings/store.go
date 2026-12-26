@@ -61,8 +61,11 @@ func (s Store) Docker() string {
 	return s.Folder + "-docker"
 }
 
-// before is the file as the version of Outpost before folders for products left it.
-func (s Store) before() string { return s.path("settings-2.json") }
+// Outpost still takes over settings from this version on.
+const oldest = 2
+
+// before is the file as a version of Outpost with other settings left it: 2 is from before folders for products, 3 from before permissions for each person.
+func (s Store) before(version int) string { return s.path(fmt.Sprintf("settings-%d.json", version)) }
 
 func (s Store) Log() string     { return s.path("log") }
 func (s Store) Socket() string  { return s.path("socket") }
@@ -88,10 +91,10 @@ func (s Store) lock() string       { return s.path("settings.lock") }
 // Load reads the settings. ErrNone says that there are none. A file that is broken is an error, and never becomes the defaults: those can allow more
 // than the person did. Only what is missing in it gets its default, because an older version of Outpost didn't know it.
 //
-// A file of version 2 becomes one of version 3 here. When that can't be written, the settings count all the same.
+// A file of an earlier version becomes one of this version here. When that can't be written, the settings count all the same.
 func (s Store) Load() (Settings, error) {
 	found, old, err := s.load()
-	if err == nil && old != nil {
+	if err == nil && old.data != nil {
 		if now, err := s.Change(func(*Settings) error { return nil }); err == nil {
 			return now, nil
 		}
@@ -99,14 +102,21 @@ func (s Store) Load() (Settings, error) {
 	return found, err
 }
 
-// load gives the file too when it is of version 2.
-func (s Store) load() (found Settings, old []byte, err error) {
+// earlier is a file of an earlier version.
+type earlier struct {
+	version int
+	data    []byte
+}
+
+// load gives the file too when it is of an earlier version. All that such a file has means the same now, and what isn't in it gets the default: nobody has
+// permissions of their own, and the graphics card stays closed. So everyone may exactly what they could before.
+func (s Store) load() (found Settings, old earlier, err error) {
 	data, err := private.Read(s.File(), largest)
 	if errors.Is(err, fs.ErrNotExist) {
-		return Settings{}, nil, ErrNone
+		return Settings{}, old, ErrNone
 	}
 	if err != nil {
-		return Settings{}, nil, err
+		return Settings{}, old, err
 	}
 	// Two names are different since version 3. Someone who changes the file by hand can still write the earlier ones, and the later ones count
 	in := struct {
@@ -126,14 +136,14 @@ func (s Store) load() (found Settings, old []byte, err error) {
 		if _, both := names["commonFolder"]; !both && in.Folder != nil {
 			found.CommonFolder = *in.Folder
 		}
-		if found.Version == version-1 {
-			found.Version, old = version, data
+		if found.Version >= oldest && found.Version < version {
+			found.Version, old = version, earlier{found.Version, data}
 		}
 		found.Prompt = tidy(found.Prompt) // somebody can have written it by hand
 		err = found.check()
 	}
 	if err != nil {
-		return Settings{}, nil, fmt.Errorf("the settings in %s are broken: %w", s.File(), err)
+		return Settings{}, earlier{}, fmt.Errorf("the settings in %s are broken: %w", s.File(), err)
 	}
 	return found, old, nil
 }
@@ -174,8 +184,8 @@ func (s Store) Change(change func(*Settings) error) (Settings, error) {
 	if err != nil {
 		return Settings{}, err
 	}
-	if old != nil {
-		if err := private.Write(s.before(), old); err != nil {
+	if old.data != nil {
+		if err := private.Write(s.before(old.version), old.data); err != nil {
 			return Settings{}, err
 		}
 	}
@@ -222,7 +232,7 @@ func remove(path string) error {
 
 // Remove deletes all files of Outpost, and its folder. It only takes away what it knows, so a file of someone else is never lost.
 func (s Store) Remove() error {
-	names := []string{s.File(), s.before(), s.credential(), s.Starts(), s.Projects(), s.Moves(), s.Log(), journal.Before(s.Log()), s.Socket(), s.Running(), s.lock(), s.Agents()}
+	names := []string{s.File(), s.before(2), s.before(3), s.credential(), s.Starts(), s.Projects(), s.Moves(), s.Log(), journal.Before(s.Log()), s.Socket(), s.Running(), s.lock(), s.Agents()}
 	unfinished, _ := filepath.Glob(s.path(private.Unfinished + "*"))
 	drafts, _ := filepath.Glob(s.path(Drafts + "*"))
 	failed := []error{os.RemoveAll(filepath.Join(s.Docker(), "programs")), os.RemoveAll(filepath.Join(s.Docker(), "images")), remove(s.Docker())}
