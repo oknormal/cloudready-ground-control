@@ -61,7 +61,6 @@ func run() error {
 		Desktop: person, Icon: person, Open: person.Open, Runner: &claude.Runner{Store: store, Screen: desktop.Screen}, Service: background.AtLogin{}, Apps: apps.OfPerson{Icon: desktop.AppIcon, Folder: store.Folder}, Tell: person.Tell, Times: link.Usual, Problems: sandbox.Problems,
 		PageProblems:   func() []sandbox.Problem { return browser.Problems(desktop.Screen()) },
 		WindowProblems: person.WindowProblems,
-		Edit:           app.Editor,
 		Repositories:   repositories.Paths, Together: repositories.Together, Pick: person.ChooseFolder, ChooseLimit: person.ChooseLimit,
 		Terminals: func(server string) control.Terminals {
 			return &terminals.Finder{Server: server, Program: claude.Installed, States: claude.States}

@@ -1,13 +1,11 @@
 // Package protocol has the messages between Outpost and CloudReady. PROTOCOL.md says what each of them means and how they are sent.
 //
 // It is the list of all that CloudReady can ask of this computer. Whatever isn't in here is refused: a message that nobody knows, a field too many, a
-// field that is missing, and a value that doesn't fit. No message from CloudReady has a command, a path, a permission or a setting in it. There is one
-// exception, ChangePrompt: the starting prompt only informs agents, and a setting on this computer refuses it.
+// field that is missing, and a value that doesn't fit. No message to an Outpost has a command, a path or a permission, and none changes a setting. The
+// prompt in a Start is text for one agent, as its first message is: it informs the agent and allows it nothing.
 package protocol
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"regexp"
@@ -21,7 +19,7 @@ import (
 // those before it, down to Oldest.
 const (
 	Version = 6 // older.go has what is different before that
-	Telling = 6 // what this computer has and how busy it is, permissions for each person, and ChangePrompt
+	Telling = 6 // what this computer has and how busy it is, permissions for each person, and a prompt that CloudReady keeps
 	Sharing = 5 // a folder for each product, and agents of others
 	Waking  = 4 // Interrupt, Notify and Wake are new
 	Needing = 3 // Needs, Blocked and Choose are new
@@ -102,6 +100,9 @@ type Connected struct {
 	Name string `json:"name"`
 	// Runner is the id of the person who runs this computer.
 	Runner string `json:"runner"`
+	// PromptKept says that CloudReady keeps the starting prompt of this computer, also when that is empty. So Outpost deletes the one that it kept itself
+	// before Telling. Not there before Telling.
+	PromptKept bool `json:"promptKept"`
 }
 
 // Products are all that this computer is connected to, after each Connected and each time that it changes. That one is in here opens nothing: the person
@@ -143,17 +144,6 @@ const (
 	Everyone Wanted = "everyone"
 )
 
-// ChangePrompt is another starting prompt, which the person who runs this computer wrote in CloudReady, or agreed to there. It counts when that is allowed here
-// and Was still is the PromptHash of the one that is here. The answer is a Prompt with this Change, or a Kept.
-type ChangePrompt struct {
-	Change string `json:"change"`
-	Text   string `json:"text"`
-	Was    string `json:"was"`
-	// By is the name of that person, and Agent says that an agent of theirs proposed it. Both are only shown.
-	By    string `json:"by"`
-	Agent bool   `json:"agent"`
-}
-
 // Called says that the computer has another name in CloudReady now.
 type Called struct {
 	Name string `json:"name"`
@@ -187,6 +177,9 @@ type Start struct {
 	// Sharing, By is empty and Own is true, because there are only agents of the runner.
 	By  Person `json:"by"`
 	Own bool   `json:"own"`
+	// Prompt is what who runs this computer wrote in CloudReady for all agents here, those of others too, such as what it has. Empty for none. Outpost gives
+	// it to this agent, and never saves or logs it. Before Telling there is none: Outpost has its own then.
+	Prompt string `json:"prompt"`
 }
 
 type Person struct {
@@ -271,8 +264,9 @@ type Hello struct {
 	Sandbox     Sandbox       `json:"sandbox"`
 	// How many agents can be there at a time.
 	AgentLimit int `json:"agentLimit"`
-	// See Prompt.
-	Prompt string `json:"prompt"`
+	// Prompt is the one that Outpost keeps itself. From Telling on it is only there while Outpost still has one from before, and never empty. CloudReady
+	// takes it when it keeps none. See Connected.PromptKept.
+	Prompt string `json:"prompt,omitzero"`
 	// The agents that are here, and those that ended without CloudReady having heard it.
 	Agents []AgentState `json:"agents"`
 	// See Terminals.
@@ -281,9 +275,8 @@ type Hello struct {
 	Computer Computer `json:"computer"`
 	// Websites is how many are on the list for Listed. Which those are stays on this computer.
 	Websites int `json:"websites"`
-	// GraphicsForAgents says that agents here can use the graphics card, and PromptFrom that a ChangePrompt can count.
+	// GraphicsForAgents says that agents here can use the graphics card.
 	GraphicsForAgents bool `json:"graphicsForAgents"`
-	PromptFrom        bool `json:"promptFrom"`
 	// People are those who have permissions of their own here. All others have what someone new has.
 	People []PersonMay `json:"people"`
 	// Folder is the one that all agents work in, as the person sees it. Only a CloudReady before Sharing gets it, in place of Products, OthersMay,
@@ -364,37 +357,11 @@ type ProductsHere struct {
 	Products []ToldProduct `json:"products"`
 }
 
-// Prompt is what the person who runs this computer wrote for all agents here, each time that it changes. CloudReady shows it to those who can use the
-// computer. Empty when there is none.
+// Prompt is that of an Outpost, each time that it changes. Only a version before Telling has it. CloudReady shows it to those who can use the computer.
+// Empty when there is none.
 type Prompt struct {
 	Prompt string `json:"prompt"`
-	// By is Here, or the id of the ChangePrompt. Empty before Telling.
-	By string `json:"by"`
 }
-
-// Here says that the prompt was changed on this computer.
-const Here = "here"
-
-// PromptHash is what a ChangePrompt names the text by that it is based on: its SHA-256, in hex.
-func PromptHash(text string) string {
-	sum := sha256.Sum256([]byte(text))
-	return hex.EncodeToString(sum[:])
-}
-
-// Kept says that a ChangePrompt changed nothing.
-type Kept struct {
-	Change string  `json:"change"`
-	Why    KeptFor `json:"why"`
-}
-
-type KeptFor string
-
-const (
-	// OtherPrompt: the text here isn't the one any more that the change is based on.
-	OtherPrompt KeptFor = "changed"
-	// PromptOff: the person at this computer doesn't want it changed from CloudReady.
-	PromptOff KeptFor = "off"
-)
 
 // Usage is how busy this computer is: after each Connected, and then when something about it is quite different.
 type Usage struct {
@@ -704,35 +671,33 @@ type Speaks struct {
 
 // ---- What they are called
 
-func (Connected) kind() string    { return "connected" }
-func (Products) kind() string     { return "products" }
-func (ChangePrompt) kind() string { return "change-prompt" }
-func (Called) kind() string       { return "called" }
-func (Show) kind() string         { return "show" }
-func (Start) kind() string        { return "start" }
-func (Key) kind() string          { return "key" }
-func (Name) kind() string         { return "name" }
-func (Stop) kind() string         { return "stop" }
-func (Interrupt) kind() string    { return "interrupt" }
-func (Notify) kind() string       { return "notify" }
-func (End) kind() string          { return "end" }
-func (Answer) kind() string       { return "answer" }
-func (Choose) kind() string       { return "choose" }
+func (Connected) kind() string { return "connected" }
+func (Products) kind() string  { return "products" }
+func (Called) kind() string    { return "called" }
+func (Show) kind() string      { return "show" }
+func (Start) kind() string     { return "start" }
+func (Key) kind() string       { return "key" }
+func (Name) kind() string      { return "name" }
+func (Stop) kind() string      { return "stop" }
+func (Interrupt) kind() string { return "interrupt" }
+func (Notify) kind() string    { return "notify" }
+func (End) kind() string       { return "end" }
+func (Answer) kind() string    { return "answer" }
+func (Choose) kind() string    { return "choose" }
 
-func (Connected) fromServer()    {}
-func (Products) fromServer()     {}
-func (ChangePrompt) fromServer() {}
-func (Called) fromServer()       {}
-func (Show) fromServer()         {}
-func (Start) fromServer()        {}
-func (Key) fromServer()          {}
-func (Name) fromServer()         {}
-func (Stop) fromServer()         {}
-func (Interrupt) fromServer()    {}
-func (Notify) fromServer()       {}
-func (End) fromServer()          {}
-func (Answer) fromServer()       {}
-func (Choose) fromServer()       {}
+func (Connected) fromServer() {}
+func (Products) fromServer()  {}
+func (Called) fromServer()    {}
+func (Show) fromServer()      {}
+func (Start) fromServer()     {}
+func (Key) fromServer()       {}
+func (Name) fromServer()      {}
+func (Stop) fromServer()      {}
+func (Interrupt) fromServer() {}
+func (Notify) fromServer()    {}
+func (End) fromServer()       {}
+func (Answer) fromServer()    {}
+func (Choose) fromServer()    {}
 
 func (Hello) kind() string        { return "hello" }
 func (Agent) kind() string        { return "agent" }
@@ -740,7 +705,6 @@ func (AskPerson) kind() string    { return "ask" }
 func (Answered) kind() string     { return "answered" }
 func (ProductsHere) kind() string { return "products" }
 func (Prompt) kind() string       { return "prompt" }
-func (Kept) kind() string         { return "kept" }
 func (Usage) kind() string        { return "usage" }
 func (Leave) kind() string        { return "leave" }
 func (Needs) kind() string        { return "needs" }
@@ -759,7 +723,6 @@ func (AskPerson) fromComputer()    {}
 func (Answered) fromComputer()     {}
 func (ProductsHere) fromComputer() {}
 func (Prompt) fromComputer()       {}
-func (Kept) fromComputer()         {}
 func (Usage) fromComputer()        {}
 func (Leave) fromComputer()        {}
 func (Needs) fromComputer()        {}
@@ -886,16 +849,13 @@ func (p Person) Check() error { return p.check() }
 func (p Person) check() error {
 	return first(id("the id of the person", p.ID), line("the name of the person", p.Name, 1, maxName))
 }
-func (m ChangePrompt) check() error {
-	return first(id("change", m.Change), CheckPrompt(m.Text), hash("was", m.Was), line("by", m.By, 1, maxName))
-}
 func (m Called) check() error { return line("name", m.Name, 1, maxName) }
 func (m Show) check() error   { return oneOf("what", m.What, AgentLimit) }
 func (m Start) check() error {
 	if !m.Own && (m.Name != "" || m.Takes != "") {
 		return fmt.Errorf("an agent of someone else has a name or takes over") // without either of them
 	}
-	return first(m.checkOwn(), m.By.check())
+	return first(m.checkOwn(), m.By.check(), CheckPrompt(m.Prompt))
 }
 
 // checkOwn is all of it but whose it is, which nothing says before Sharing.
@@ -983,10 +943,7 @@ func (m ProductsHere) check() error {
 		return first(id("product", p.Product), line("folder", p.Folder, 0, maxFolder), oneOf("others", p.Others, Yes, No, StillAsked))
 	})
 }
-func (m Prompt) check() error { return first(CheckPrompt(m.Prompt), id("by", m.By)) }
-func (m Kept) check() error {
-	return first(id("change", m.Change), oneOf("why", m.Why, OtherPrompt, PromptOff))
-}
+func (m Prompt) check() error { return CheckPrompt(m.Prompt) }
 func (m Usage) check() error {
 	return first(between("cpu", m.CPU, 0, 100), bytes("memory", m.Memory), bytes("storage", m.Storage))
 }

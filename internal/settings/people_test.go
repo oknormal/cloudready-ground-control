@@ -95,6 +95,16 @@ func TestTakesOverVersion3(t *testing.T) {
 	if now, err := os.ReadFile(s.File()); err != nil || !strings.Contains(string(now), `"version": 4`) {
 		t.Errorf("wrote %s, %v", now, err)
 	}
+	// Once CloudReady keeps the starting prompt, it is nowhere here, and all else is still in both
+	want.Prompt = ""
+	if now, err := s.DropPrompt(); err != nil || !reflect.DeepEqual(now, want) {
+		t.Errorf("%+v, %v", now, err)
+	}
+	for _, file := range []string{s.File(), s.before(3)} {
+		if text, err := os.ReadFile(file); err != nil || strings.Contains(string(text), "4090") || !strings.Contains(string(text), `"othersPushMain": "person"`) {
+			t.Errorf("%s has %s, %v", file, text, err)
+		}
+	}
 	if err := s.Remove(); err != nil {
 		t.Error(err)
 	}

@@ -73,8 +73,8 @@ type Control struct {
 	runner   string            // who runs this computer, as this connection or the last one said. The one that counts is in the settings
 	called   string            // what this computer is called in CloudReady
 	told     []protocol.ToldProduct
-	prompted string               // the starting prompt that CloudReady was told
-	people   []protocol.PersonMay // and those with permissions of their own
+	prompted string               // the starting prompt that a CloudReady before Telling was told
+	people   []protocol.PersonMay // those with permissions of their own, as CloudReady was told
 	starts   *memory
 	projects *projects
 	choosing bool // a folder is being asked for, in the window
@@ -387,11 +387,9 @@ type Agent struct {
 	Page bool `json:"page"`
 	// Permissions that it has. They can be others than those of now, because one of the runner keeps those that it started with.
 	Permissions protocol.Permissions `json:"permissions"`
-	// Earlier says that it started with other settings than those of now, and keeps them until Restart. With OtherPrompt, one of them is the starting prompt, and
-	// with OtherRights any of the others.
-	Earlier     bool `json:"earlier"`
-	OtherPrompt bool `json:"otherPrompt"`
-	OtherRights bool `json:"otherRights"`
+	// Earlier says that it may do other things than one that starts now, and keeps what it has until Restart. The starting prompt doesn't count: an agent keeps
+	// the one that it started with.
+	Earlier bool `json:"earlier"`
 	// Restarting says that Restart was called for it, and that it isn't back yet.
 	Restarting bool `json:"restarting"`
 	// Takes says that it takes over from an agent in a terminal.
@@ -433,25 +431,16 @@ func (c *Control) Look() State {
 			Restarting: a.due, Takes: a.takes != nil,
 		}
 		if !a.due {
-			one.OtherRights, one.OtherPrompt = c.otherRights(a), c.otherPrompt(a)
-			one.Earlier = one.OtherRights || one.OtherPrompt
+			one.Earlier = c.earlier(a)
 		}
 		s.Agents = append(s.Agents, one)
 	}
 	return s
 }
 
-// earlier says whether an agent may do or was told something else than one that starts now for the same person and product.
-func (c *Control) earlier(one *agent) bool { return c.otherRights(one) || c.otherPrompt(one) }
-
-// otherPrompt is that for the starting prompt.
-func (c *Control) otherPrompt(one *agent) bool {
-	return one.state != protocol.Waiting && one.settings.Prompt != c.settings.Prompt
-}
-
-// otherRights is that for what it may do. Only what an agent keeps counts, and only what is about this one: the list of websites counts at once, and whether a
-// new chat gets an agent is over for one that has it.
-func (c *Control) otherRights(one *agent) bool {
+// earlier says whether an agent may do something else than one that starts now for the same person and product. Only what an agent keeps counts, and only what
+// is about this one: the list of websites counts at once, and whether a new chat gets an agent is over for one that has it.
+func (c *Control) earlier(one *agent) bool {
 	if one.state == protocol.Waiting { // it takes the settings of the moment when it is approved
 		return false
 	}
@@ -616,6 +605,9 @@ func (c *Control) Opened(h protocol.Hello, as protocol.Connected) {
 	} else { // it says nothing about products
 		c.nothingOpen()
 	}
+	if h.Protocol >= protocol.Telling && as.PromptKept {
+		c.dropPrompt()
+	}
 	c.saved(c.starts.told(h.Agents...))
 	close(c.back)
 	c.back = make(chan struct{})
@@ -655,8 +647,6 @@ func (c *Control) Received(m protocol.FromServer) {
 	switch m := m.(type) {
 	case protocol.Products:
 		c.has(m.Products)
-	case protocol.ChangePrompt:
-		c.out.Put(protocol.Kept{Change: m.Change, Why: protocol.PromptOff})
 	case protocol.Called:
 		c.called = m.Name
 		c.tell()
@@ -706,6 +696,7 @@ type agent struct {
 	project           string            // where it works, in folder
 	inside            bool              // it is at work there, and doesn't only wait
 	settings          settings.Settings // that it started with. See may for what counts
+	prompt            string            // what who runs this computer wrote for all agents, as this one gets it. Only in memory
 	logins            []string          // for deploying, that a command of it can get
 	state             protocol.State
 	since             time.Time
@@ -843,6 +834,7 @@ func (c *Control) begin(m protocol.Start) {
 	if a := c.find(m.Start); a != nil {
 		if a.state == protocol.Waiting {
 			a.take(m.Key, m.Lasts)
+			c.prompt(a, m)
 		}
 		c.out.Put(protocol.Agent{Start: a.start, State: a.state})
 		return
@@ -903,6 +895,7 @@ func (c *Control) begin(m protocol.Start) {
 		state: protocol.Starting, since: time.Now(), decided: make(chan bool, 1), gone: make(chan struct{}),
 		interrupted: make(chan struct{}, 1), notified: make(chan struct{}, 1), places: make(chan struct{}, protocol.MaxAsks-kinds),
 	}
+	c.prompt(a, m)
 	if a.settings.Permissions.NewChat != protocol.Allow {
 		a.state = protocol.Waiting
 	}
@@ -1151,6 +1144,7 @@ func (c *Control) work(a *agent) error {
 		Start: a.start, By: a.by, Product: a.product, Address: address, Folder: a.folder, Only: a.only, Project: project, Settings: a.settings,
 		Sandbox: c.sandbox(a.settings), Resume: a.session,
 	}
+	job.Settings.Prompt = a.prompt // the one that it started with, also after a restart
 	c.tell()
 	c.mu.Unlock()
 	job = c.config.withLogins(job, a.about(), c.log)

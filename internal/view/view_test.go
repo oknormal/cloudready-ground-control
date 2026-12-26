@@ -370,14 +370,11 @@ func TestGraphicsCard(t *testing.T) {
 }
 
 func TestRestart(t *testing.T) {
-	early := func(a *control.Agent) { a.Earlier, a.OtherRights = true, true }
-	prompt := func(a *control.Agent) { a.Earlier, a.OtherPrompt = true, true }
+	early := func(a *control.Agent) { a.Earlier = true }
 	for want, s := range map[string]control.State{
 		"": state(runs("a", "Shop", nil), runs("b", "Shop", func(a *control.Agent) { a.Restarting = true })),
 		"1 agent still has the earlier permissions, Restart 1 agent":    state(runs("a", "Shop", early), runs("b", "Shop", nil)),
 		"2 agents still have the earlier permissions, Restart 2 agents": state(runs("a", "Shop", early), noras("Shop", early)),
-		"1 agent still has the earlier prompt, Restart 1 agent":         state(runs("a", "Shop", prompt), runs("b", "Shop", nil)),
-		"2 agents still have the earlier settings, Restart 2 agents":    state(runs("a", "Shop", early), noras("Shop", prompt)),
 	} {
 		v := Of(s).Settings
 		got := ""

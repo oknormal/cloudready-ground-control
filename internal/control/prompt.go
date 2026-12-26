@@ -10,8 +10,9 @@ import (
 	"github.com/oknormal/cloudready-outpost/internal/settings"
 )
 
-// The starting prompt has two parts: what Outpost tells each agent, and what the person wrote for all of them. This is for reading the first and changing the
-// second. Nothing that comes from CloudReady gets here.
+// The starting prompt has two parts: what Outpost tells each agent, and what the person who runs this computer wrote for all of them. CloudReady keeps the second,
+// and sends it in each Start. Outpost keeps it in memory for that agent, and never writes it down. Only with a CloudReady before Telling it is the one in the
+// settings, which was written there by an earlier version of Outpost.
 
 // Told is what Outpost tells an agent of the runner that starts now for a product, with these settings. Without a product, it is for the folder of all. It is
 // also for a command, so it needs no Outpost that runs: of config, it takes Store, Runner, Repositories and NoSandbox.
@@ -43,9 +44,27 @@ func (c *Control) Told(ctx context.Context, product string) (string, error) {
 	return Told(ctx, c.config, c.now(), product)
 }
 
-// SetPrompt changes what the person tells every agent here. An error says why nothing was saved. The text is in no log.
-func (c *Control) SetPrompt(text, where string) error {
-	return c.Change("the starting prompt, "+where, func(s *settings.Settings) error { return s.SetPrompt(text) })
+// prompt gives an agent the text for all agents: the one of its Start. A CloudReady before Telling sends none, so it is the one in the settings then.
+func (c *Control) prompt(a *agent, m protocol.Start) {
+	a.prompt = c.settings.Prompt
+	if c.speaks >= protocol.Telling {
+		a.prompt = m.Prompt
+	}
+}
+
+// dropPrompt deletes the text from the settings: CloudReady keeps it now.
+func (c *Control) dropPrompt() {
+	if c.settings.Prompt == "" {
+		return
+	}
+	found, err := c.config.Store.DropPrompt()
+	if err != nil { // it is tried again with the next connection
+		c.log("The settings couldn't be changed: %v", err)
+		return
+	}
+	c.settings, c.prompted = found, ""
+	c.log("CloudReady keeps the starting prompt now, so it was taken out of the settings on this computer")
+	c.tell()
 }
 
 // sandbox is SandboxNone on a system that has none.

@@ -53,7 +53,9 @@
         "reason": "crashed"
       }
     ],
-    "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+    "terminals": [
+      "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+    ],
     "computer": {
       "system": "Ubuntu 24.04",
       "cpu": "Ryzen 9 7950X",
@@ -71,7 +73,6 @@
     },
     "websites": 42,
     "graphicsForAgents": false,
-    "promptFrom": true,
     "people": [
       {
         "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -114,7 +115,9 @@
         "reason": "crashed"
       }
     ],
-    "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"]
+    "terminals": [
+      "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+    ]
   },
   {
     "type": "hello",
@@ -191,7 +194,9 @@
         "reason": "crashed"
       }
     ],
-    "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"]
+    "terminals": [
+      "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+    ]
   },
   {
     "type": "hello",
@@ -216,7 +221,6 @@
     },
     "sandbox": "none",
     "agentLimit": 6,
-    "prompt": "",
     "agents": [],
     "terminals": [],
     "computer": {
@@ -231,7 +235,6 @@
     },
     "websites": 0,
     "graphicsForAgents": false,
-    "promptFrom": false,
     "people": []
   },
   {
@@ -284,11 +287,15 @@
     "exact": "npm run build &&\n  npm run deploy -- --name \"Größe\"",
     "folder": "~/dev/cloudready",
     "to": "person",
-    "logins": ["AWS"],
+    "logins": [
+      "AWS"
+    ],
     "why": [
       {
         "permission": "deploy",
-        "found": ["npm run deploy"]
+        "found": [
+          "npm run deploy"
+        ]
       }
     ]
   },
@@ -336,11 +343,15 @@
     "why": [
       {
         "permission": "deploy",
-        "found": ["./deploy-prod.sh"]
+        "found": [
+          "./deploy-prod.sh"
+        ]
       },
       {
         "permission": "commit",
-        "found": ["git commit"]
+        "found": [
+          "git commit"
+        ]
       }
     ]
   },
@@ -352,7 +363,9 @@
     "exact": "aws s3 ls",
     "folder": "~/dev/shop",
     "to": "person",
-    "logins": ["AWS"],
+    "logins": [
+      "AWS"
+    ],
     "why": []
   },
   {
@@ -410,7 +423,9 @@
   },
   {
     "type": "terminals",
-    "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"]
+    "terminals": [
+      "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+    ]
   },
   {
     "type": "terminals",
@@ -477,28 +492,11 @@
   },
   {
     "type": "prompt",
-    "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
-    "by": "here"
+    "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos."
   },
   {
     "type": "prompt",
-    "prompt": "",
-    "by": "here"
-  },
-  {
-    "type": "prompt",
-    "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.\nTests need Docker.",
-    "by": "change_d7wq3kz8nt5xb2hm9vrc"
-  },
-  {
-    "type": "kept",
-    "change": "change_d7wq3kz8nt5xb2hm9vrc",
-    "why": "changed"
-  },
-  {
-    "type": "kept",
-    "change": "change_d7wq3kz8nt5xb2hm9vrc",
-    "why": "off"
+    "prompt": ""
   },
   {
     "type": "usage",

@@ -81,7 +81,7 @@ func (t *tray) has(over <-chan struct{}, tried chan<- error) (lost bool) {
 	p := &panel{hands: t.hands, lost: make(chan struct{}), tells: quietly()}
 	p.hands.Where = "in the window"
 	p.fails = func(err error) { t.desktop.Tell("Outpost can’t open", whyNot(err).Error()) }
-	p.prompt.told, p.prompt.look = t.c.Told, func() view.State { return view.Of(t.c.Look()) }
+	p.prompt.told = t.c.Told
 	w := window.New(window.Config{
 		Program: window.Beside(t.desktop.Program), Version: t.desktop.Version, Folder: t.desktop.Folder, Times: window.Usual, Environment: t.desktop.around, Icon: t.desktop.icon(), Act: p.act, Shown: p.shown, Log: t.c.Log,
 		Lost: func(error) {

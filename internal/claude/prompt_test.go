@@ -2,6 +2,7 @@ package claude
 
 import (
 	"context"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -131,6 +132,19 @@ func TestToldIsWhatAnAgentGets(t *testing.T) {
 		if strings.Contains(r.logged(), "RTX") {
 			t.Error("it is in the log")
 		}
+		// Claude Code has read it, so it is in no file of Outpost any more.
+		written := func(text string) (all []string) {
+			filepath.WalkDir(r.runner.Store.Folder, func(path string, d fs.DirEntry, err error) error {
+				if err == nil && d.Type().IsRegular() {
+					if data, _ := os.ReadFile(path); strings.Contains(string(data), text) {
+						all = append(all, path)
+					}
+				}
+				return nil
+			})
+			return all
+		}
+		r.eventually("no file has it", func() bool { return written("RTX") == nil })
 		// After a restart it counts too, and the one of before doesn't.
 		before := r.file("heard")
 		r.job.Settings.Prompt = "The GPU is gone."

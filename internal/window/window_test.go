@@ -106,12 +106,6 @@ func TestAllows(t *testing.T) {
 		{state("well"), window.Action{Do: window.AddSite, ID: "evil.example.com"}, false},
 		{locked, window.Action{Do: window.AddSite, ID: "fonts.example.com"}, false},
 
-		{state("well"), window.Action{Do: window.SavePrompt, Value: "It has an RTX 4090."}, true},
-		{state("well"), window.Action{Do: window.SavePrompt}, true}, // nothing is a text too
-		{state("well"), window.Action{Do: window.SavePrompt, ID: "product_1", Value: "a"}, false},
-		{locked, window.Action{Do: window.SavePrompt, Value: "a"}, false},
-		{locked, window.Action{Do: window.KeepPrompt, Value: "a"}, true}, // that is only typed
-		{state("ending"), window.Action{Do: window.SavePrompt, Value: "a"}, false},
 		{state("well"), window.Action{Do: window.ReadPrompt, ID: "product_2"}, true},
 		{state("well"), window.Action{Do: window.ReadPrompt, ID: "product_9"}, false},
 		{state("well"), window.Action{Do: window.ReadPrompt}, false},

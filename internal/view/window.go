@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/oknormal/cloudready-outpost/internal/protocol"
 	"github.com/oknormal/cloudready-outpost/internal/window"
 )
 
@@ -73,7 +72,7 @@ func (a Agent) window() window.Agent {
 }
 
 func (s Settings) window() window.Settings {
-	w := window.Settings{Limit: s.Limit, MostAgents: s.MostAgents, Refused: s.Refused, Account: s.Account, Locked: s.Locked, Prompt: window.Prompt{Text: s.Prompt, Most: protocol.MaxPrompt}}
+	w := window.Settings{Limit: s.Limit, MostAgents: s.MostAgents, Refused: s.Refused, Account: s.Account, Locked: s.Locked}
 	for _, g := range []struct {
 		name string
 		Group

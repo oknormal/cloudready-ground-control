@@ -78,8 +78,7 @@ func (s Store) Projects() string { return s.path("projects.json") }
 // Moves has the projects that were moved into the folder of their product, and what is needed to bring them back.
 func (s Store) Moves() string { return s.path("moves.json") }
 
-// Drafts is how the names of folders begin in which a starting prompt is while it is edited. One stays when that text couldn't be saved, or when the
-// computer went off meanwhile.
+// Drafts is how the names of folders begin in which Outpost before protocol 6 had a starting prompt edited. One can still be there, and goes with Outpost.
 const Drafts = "prompt-"
 
 // Agents has a folder for each agent that runs now.
@@ -190,6 +189,34 @@ func (s Store) Change(change func(*Settings) error) (Settings, error) {
 		}
 	}
 	return now, private.Write(s.File(), append(data, '\n'))
+}
+
+// DropPrompt takes the starting prompt out of the settings, and before that out of those of an earlier version that are kept beside them.
+func (s Store) DropPrompt() (Settings, error) {
+	for of := oldest; of < version; of++ {
+		data, err := private.Read(s.before(of), largest)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return Settings{}, err
+		}
+		var all map[string]jsontext.Value
+		if err := json.Unmarshal(data, &all); err != nil {
+			return Settings{}, err
+		}
+		if all["prompt"] == nil {
+			continue
+		}
+		delete(all, "prompt")
+		if data, err = json.Marshal(all, jsontext.WithIndent("  "), json.Deterministic(true)); err != nil {
+			return Settings{}, err
+		}
+		if err := private.Write(s.before(of), append(data, '\n')); err != nil {
+			return Settings{}, err
+		}
+	}
+	return s.Change(func(s *Settings) error { s.Prompt = ""; return nil })
 }
 
 // Credential is what this computer proves with that it is itself. It is empty when nobody is logged in.

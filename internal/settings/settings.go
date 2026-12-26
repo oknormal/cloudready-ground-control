@@ -63,8 +63,8 @@ type Settings struct {
 	AgentLimit int `json:"agentLimit"`
 	// Logins are files or folders that agents may read for deploying, as Store.Login gives them. CloudReady isn't told.
 	Logins []string `json:"logins"`
-	// Prompt is what the person tells every agent here, those of others too, such as what this computer has. It only informs: nothing else reads it.
-	// CloudReady gets a copy to show, and has no message that changes it. See SetPrompt.
+	// Prompt is what the person told every agent here, those of others too, with Outpost before protocol 6. CloudReady keeps that now: it stays here until
+	// CloudReady says that it has it, and with an older one it is what agents are told. Nothing changes it any more.
 	Prompt string `json:"prompt"`
 }
 

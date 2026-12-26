@@ -122,11 +122,11 @@ func (c *Control) tellProducts() {
 	}
 }
 
-// tellPrompt says what the person tells every agent here, when that is different.
+// tellPrompt tells a CloudReady before Telling what the person tells every agent here, when somebody changed that in the settings.
 func (c *Control) tellPrompt() {
-	if now := c.settings.Prompt; c.speaks >= protocol.Sharing && now != c.prompted {
+	if now := c.settings.Prompt; c.speaks == protocol.Sharing && now != c.prompted {
 		c.prompted = now
-		c.out.Put(protocol.Prompt{Prompt: now, By: protocol.Here})
+		c.out.Put(protocol.Prompt{Prompt: now})
 	}
 }
 

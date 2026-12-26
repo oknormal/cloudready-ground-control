@@ -52,20 +52,6 @@ func All() []Example {
 				Doing: window.Status{Text: "Didn’t come back after the restart: Claude Code isn’t logged in", Tone: window.Bad}}}
 		})},
 		{"prompt", window.Open{Settings: true}, with(Well(), prompt)},
-		{"prompt-long", window.Open{Settings: true}, with(Well(), func(s *window.State) {
-			prompt(s)
-			s.Settings.Prompt.Text = strings.TrimSpace(strings.Repeat("This computer has an RTX 4090. Use it for training and for rendering videos.\n\tnvidia-smi says what is free\n\n", 36))
-		})},
-		{"prompt-refused", window.Open{Settings: true}, with(Well(), func(s *window.State) {
-			prompt(s)
-			draft := s.Settings.Prompt.Text + "\nIts screen is \u001b[1mnever\u001b[0m off."
-			s.Settings.Prompt.Draft, s.Settings.Prompt.Saves, s.Settings.Prompt.Wrong = &draft, 1, "line 3 has a control character in it (U+001B)"
-		})},
-		{"prompt-earlier", window.Open{Settings: true}, with(Well(), func(s *window.State) {
-			prompt(s)
-			s.Settings.Restart = &window.Restart{Agents: 3, Title: "3 agents still have the earlier prompt",
-				Text: "Restart them to use the new one. They pick up where they left off. A command that runs right now is stopped.", Label: "Restart 3 agents"}
-		})},
 		{"connect", window.Open{}, asks(Connect())},
 		{"folder", window.Open{}, asks(Folder())},
 		{"folder-wrong", window.Open{}, asks(FolderWrong())},
@@ -120,9 +106,8 @@ func NeedsYou() window.State {
 	return s
 }
 
-// prompt has a text of the person, and the part of Outpost as if it was asked for already.
+// prompt has the part of Outpost as if it was asked for already.
 func prompt(s *window.State) {
-	s.Settings.Prompt.Text = "This computer has an RTX 4090.\nUse it for training and for rendering videos."
 	s.Settings.Prompt.Told = &window.Told{ID: "product_1", Text: "You were started by CloudReady Outpost.\n\n# What you may do\n\n- Read and edit files in ~/dev: allowed\n- Push to main or master, and merge: the person is asked\n\n" +
 		strings.Repeat("When something is refused, don't look for another way: say so in the chat, and what you would need it for.\n\n", 8)}
 }
@@ -148,7 +133,7 @@ func Settings() window.Settings {
 	all := []window.Value{{Value: "allow", Label: "Allow"}, {Value: "ask", Label: "Ask"}, {Value: "never", Label: "Never"}}
 	others := []window.Value{{Value: "you", Label: "You are asked"}, {Value: "they", Label: "They are asked"}, {Value: "never", Label: "Never"}}
 	return window.Settings{
-		Limit: 6, MostAgents: 50, Prompt: window.Prompt{Most: 4000},
+		Limit: 6, MostAgents: 50,
 		Groups: []window.Group{
 			{Name: "Permissions", Settings: []window.Setting{
 				{ID: "new-chat", Label: "Start an agent for a new chat", Value: "allow", Values: all[:2]},
@@ -243,8 +228,8 @@ func Hostile() window.State {
 	s.Needs[0].Name = "Workstream agent, " + mark + " with_a_very_long_name_that_has_no_place_to_break_it_anywhere_and_goes_on"
 	s.Products[0].Name = mark
 	s.Products[0].Agents[0].Name = "\u202etxet desrever, " + mark
-	s.Settings.Prompt.Text = mark + "</textarea>" + mark
 	s.Settings.Users[0].Product, s.Settings.Users[0].All[0].Name = mark, mark+" "+strings.Repeat("a_very_long_name", 9)
+	s.Settings.Prompt.Told = &window.Told{ID: "product_1", Text: mark + "</div>" + mark}
 	s.Settings.Refused = []string{mark, "a.very.long.name.of.a.website.that.goes.on.and.on.and.does.not.fit.in.one.line.example.com"}
 	return s
 }

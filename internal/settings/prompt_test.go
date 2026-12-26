@@ -8,35 +8,6 @@ import (
 	"github.com/oknormal/cloudready-outpost/internal/private"
 )
 
-func TestSetPrompt(t *testing.T) {
-	most := strings.Repeat("💻", 4000)
-	for typed, want := range map[string]string{
-		"":                                     "",
-		" \n\t\r\n ":                           "",
-		"\r\n \r\nA GPU.\r\n\r\n\tUse it.\r\n": "A GPU.\n\n\tUse it.",
-		"one\rtwo":                             "one\ntwo",
-		"  - a list\n":                         "  - a list", // the blanks of a line stay
-		"\n" + most + "\n\n":                   most,         // counted without the blank lines, and in characters
-	} {
-		var s Settings
-		if err := s.SetPrompt(typed); err != nil || s.Prompt != want {
-			t.Errorf("%.40q became %.40q, %v", typed, s.Prompt, err)
-		}
-	}
-	for typed, why := range map[string]string{
-		most + "a":            "it has 4,001 characters, and 4,000 is the most",
-		"SECRET\nred\x1b[31m": "line 2 has a control character in it (U+001B)",
-		"SECRET\x00":          "line 1 has a control character in it (U+0000)",
-		"SECRET\u0085":        "line 1 has a control character in it (U+0085)",
-		"SECRET \xff":         "it isn’t text in UTF-8",
-	} {
-		s := Settings{Prompt: "before"}
-		if err := s.SetPrompt(typed); err == nil || err.Error() != why || s.Prompt != "before" {
-			t.Errorf("%.40q: %v, and it is %q", typed, err, s.Prompt)
-		}
-	}
-}
-
 func TestPromptInTheFile(t *testing.T) {
 	s := store(t)
 	private.Folder(s.Folder)
@@ -52,8 +23,17 @@ func TestPromptInTheFile(t *testing.T) {
 			t.Errorf("%q, %v", found.Prompt, err)
 		}
 	}
-	if found, err := read(`{"version":3,"prompt":"\r\nA GPU.\r\nUse it.\n"}`); err != nil || found.Prompt != "A GPU.\nUse it." {
-		t.Errorf("%q, %v", found.Prompt, err)
+	// Somebody can have written it by hand. It goes to CloudReady as tidy as one that Outpost saved.
+	for written, want := range map[string]string{
+		`\r\nA GPU.\r\nUse it.\n`:              "A GPU.\nUse it.",
+		` \n\t\r\n `:                           "",
+		`\r\n \r\nA GPU.\r\n\r\n\tUse it.\r\n`: "A GPU.\n\n\tUse it.",
+		`one\rtwo`:                             "one\ntwo",
+		`  - a list\n`:                         "  - a list", // the blanks of a line stay
+	} {
+		if found, err := read(`{"version":3,"prompt":"` + written + `"}`); err != nil || found.Prompt != want {
+			t.Errorf("%q became %q, %v", written, found.Prompt, err)
+		}
 	}
 	// What can't be is wrong as all else is, and stays as it was written. The error is logged, so it doesn't have the text.
 	for _, wrong := range []string{`"SECRET` + strings.Repeat("a", 4000) + `"`, `"SECRET\u001b"`, "\"SECRET\nx\"", `"SECRET \ud83d"`, `["SECRET"]`, `"SECRET`, `{"SECRET":"SECRET"}`} {

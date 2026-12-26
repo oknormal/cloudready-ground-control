@@ -17,11 +17,11 @@ func ReadFromServer(data []byte, version int) (FromServer, error) {
 	if version < Sharing {
 		return read(data, MaxFromServer, append(known, connected4{}, start4{})...)
 	}
-	known = append(known, Connected{}, Called{}, Start{})
+	known = append(known, Called{})
 	if version < Telling {
-		return read(data, MaxFromServer, append(known, products5{}, Show{})...)
+		return read(data, MaxFromServer, append(known, connected5{}, products5{}, start5{}, Show{})...)
 	}
-	return read(data, MaxFromServer, append(known, Products{}, ChangePrompt{})...)
+	return read(data, MaxFromServer, append(known, Connected{}, Products{}, Start{})...)
 }
 
 // ReadFromComputer is the other side, for tests with a server of their own. A Hello says its version by itself.
@@ -39,9 +39,9 @@ func ReadFromComputer(data []byte, version int) (FromComputer, error) {
 	}
 	known = append(known, AskPerson{}, Answered{}, ProductsHere{}, Leave{}, Migrate{})
 	if version < Telling {
-		return read(data, MaxFromComputer, append(known, hello5{}, prompt5{})...)
+		return read(data, MaxFromComputer, append(known, hello5{}, Prompt{})...)
 	}
-	return read(data, MaxFromComputer, append(known, Hello{}, Prompt{}, Kept{}, Usage{})...)
+	return read(data, MaxFromComputer, append(known, Hello{}, Usage{})...)
 }
 
 // Write gives a message as JSON on one line, for a connection of this version. An error means that the other side would refuse it.
@@ -203,6 +203,9 @@ func complete(data jsontext.Value, t reflect.Type) error {
 					continue
 				}
 				return fmt.Errorf("%s is missing", name)
+			}
+			if option == "omitzero" && string(value) == `""` { // it is left out then
+				return fmt.Errorf("%s is empty", name)
 			}
 			if err := complete(value, f.Type); err != nil {
 				return fmt.Errorf("%s: %w", name, err)

@@ -1,8 +1,6 @@
 package app
 
 import (
-	"context"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -63,16 +61,10 @@ func TestEachSettingOfTheWindowHasACommand(t *testing.T) {
 			t.Error("the limit isn't", limit)
 		}
 	}
-	r.Edit = func(_ context.Context, file string) error {
-		return os.WriteFile(file, []byte("It has an RTX 4090."), 0o600)
-	}
-	if r.must("prompt", "--edit"); see().Prompt != "It has an RTX 4090." {
-		t.Error("the starting prompt is", see().Prompt)
-	}
 	// The rest of what the window has beside agents
 	help := r.must("help")
 	for what, command := range map[string]string{
-		"folders, and moving projects back": "folders", "refused websites": "websites", "the starting prompt": "prompt", "products that wait": "connect", "what agents of others ask": "approve",
+		"folders, and moving projects back": "folders", "refused websites": "websites", "what Outpost tells agents first": "prompt", "products that wait": "connect", "what agents of others ask": "approve",
 		"logging in": "login", "logging out": "logout", "ending it": "stop",
 	} {
 		if !strings.Contains(help, "\n  "+command+" ") {

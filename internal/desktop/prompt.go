@@ -10,15 +10,9 @@ import (
 	"github.com/oknormal/cloudready-outpost/internal/window"
 )
 
-// prompt is the starting prompt in the settings: what the person types there, and what Outpost tells agents. What is typed is only in here until it is saved: in
-// no file, and in no log. All of it is under the lock of the panel.
+// prompt is the starting prompt in the settings: what Outpost tells agents. All of it is under the lock of the panel.
 type prompt struct {
 	told func(ctx context.Context, product string) (string, error)
-	look func() view.State // that of now, right after a change
-
-	draft *string
-	wrong string
-	saves int
 
 	// While the page shows what Outpost tells an agent, that is read again after each change of the settings.
 	reads   bool
@@ -33,47 +27,21 @@ type prompt struct {
 const longestTold = 100_000
 
 // in adds all that to what the window shows.
-func (q *prompt) in(w *window.Prompt) {
-	w.Draft, w.Wrong, w.Saves, w.Told = q.draft, q.wrong, q.saves, q.shows
-}
+func (q *prompt) in(w *window.Prompt) { w.Told = q.shows }
 
-// closed is for when the settings closed. What was typed stays.
+// closed is for when the settings closed.
 func (q *prompt) closed() { q.reads, q.shows = false, nil }
 
 // prompts does what was pressed there, and says whether it was something of that.
 func (p *panel) prompts(state view.State, a window.Action) bool {
-	q := &p.prompt
-	switch a.Do {
-	case window.KeepPrompt:
-		p.mu.Lock()
-		defer p.mu.Unlock()
-		if q.draft != nil && a.Value != *q.draft {
-			q.wrong = "" // that was about the text before
-		}
-		if q.draft = &a.Value; a.Value == p.state.Settings.Prompt {
-			q.draft, q.wrong = nil, ""
-		}
-		p.draw()
-	case window.SavePrompt:
-		err := p.hands.Do(state.Pressed(a))
-		now := q.look() // the window hears of the change itself only later, and would show the earlier text until then
-		p.mu.Lock()
-		defer p.mu.Unlock()
-		q.saves++
-		if q.draft, q.wrong = nil, ""; err != nil {
-			q.draft, q.wrong = &a.Value, err.Error()
-		}
-		p.state = now
-		p.read()
-		p.draw()
-	case window.ReadPrompt:
-		p.mu.Lock()
-		defer p.mu.Unlock()
-		q.reads, q.product, q.named = true, state.Pressed(a).ID, a.ID
-		p.read()
-	default:
+	if a.Do != window.ReadPrompt {
 		return false
 	}
+	q := &p.prompt
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	q.reads, q.product, q.named = true, state.Pressed(a).ID, a.ID
+	p.read()
 	return true
 }
 
