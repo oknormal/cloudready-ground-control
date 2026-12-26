@@ -31,7 +31,7 @@ const patience = 10 * time.Second
 var Quick = link.Times{
 	Pauses:  []time.Duration{5 * time.Millisecond, 10 * time.Millisecond, 20 * time.Millisecond},
 	Settled: time.Minute, Alive: 100 * time.Millisecond, Quiet: 500 * time.Millisecond, Wait: 50 * time.Millisecond, Request: time.Second,
-	Look: time.Second, Login: 5 * time.Millisecond, Search: 5 * time.Millisecond,
+	Look: time.Second, Login: 5 * time.Millisecond, Search: 5 * time.Millisecond, First: 2 * time.Millisecond, Measure: 5 * time.Millisecond, Usage: 50 * time.Millisecond,
 }
 
 // Eventually waits until something is true.
@@ -565,6 +565,94 @@ func (p *Person) Open() int {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return p.open
+}
+
+// Machine is a computer that is as a test says.
+type Machine struct {
+	mu      sync.Mutex
+	has     protocol.Computer
+	used    protocol.Usage
+	broken  error
+	hangs   chan struct{}
+	folders []string
+}
+
+// NewMachine gives one that does little.
+func NewMachine() *Machine {
+	return &Machine{
+		has: protocol.Computer{System: "Ubuntu 24.04", CPU: "Ryzen 9 7950X", Cores: 16, Memory: 1000, Storage: 1000, Graphics: []protocol.Graphics{{Name: "NVIDIA RTX 4090", Memory: 100}},
+			Docker: true, Browser: true},
+		used: protocol.Usage{CPU: 10, Memory: 200, Storage: 300},
+	}
+}
+
+// Has is what it has from now on.
+func (m *Machine) Has(c protocol.Computer) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.has = c
+}
+
+// Does is how busy it is from now on, and Broken that this can't be measured.
+func (m *Machine) Does(u protocol.Usage) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.used, m.broken = u, nil
+}
+
+func (m *Machine) Broken(err error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.broken = err
+}
+
+// Hangs makes looks wait until the function is called that it gives.
+func (m *Machine) Hangs() (on func()) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	hangs := make(chan struct{})
+	m.hangs = hangs
+	return func() { close(hangs) }
+}
+
+// Folders are those that it was asked about.
+func (m *Machine) Folders() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return slices.Clone(m.folders)
+}
+
+func (m *Machine) Look(ctx context.Context, folder string, _ bool) protocol.Computer {
+	m.mu.Lock()
+	hangs := m.hangs
+	m.mu.Unlock()
+	if hangs != nil {
+		select {
+		case <-hangs:
+		case <-ctx.Done():
+		}
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.folders = append(m.folders, folder)
+	return m.has
+}
+
+func (m *Machine) Busy(ctx context.Context, over time.Duration) (float64, error) {
+	select {
+	case <-time.After(over):
+	case <-ctx.Done():
+		return 0, ctx.Err()
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return float64(m.used.CPU), m.broken
+}
+
+func (m *Machine) Used(context.Context, string) (memory, storage int64, err error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.used.Memory, m.used.Storage, nil
 }
 
 // Runner has agents that do nothing until the test ends them.

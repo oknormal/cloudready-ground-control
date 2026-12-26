@@ -50,6 +50,8 @@ type Config struct {
 	Pick Picker
 	// Terminals gives what finds agents in terminals that are connected to this server. Without it, none are found, and none can be ended.
 	Terminals func(server string) Terminals
+	// Machine is this computer, for what it has and how busy it is. Without it, CloudReady hears nothing about that.
+	Machine Machine
 	// Open shows an address in the browser of the person.
 	Open func(address string) error
 	// Graphics says whether there is a graphics card, and whether the sandbox closes it, as sandbox.Graphics.
@@ -103,19 +105,23 @@ type Control struct {
 	migrating map[string]bool            // those of them that the person asked to migrate here
 	blocked   []protocol.BlockedTerminal // those in terminals that wait for something, as CloudReady should know them
 	speaks    int                        // the protocol of this connection, or of the last one
-	link      *link.Link
-	linked    string             // the credential of the link
-	unlink    context.CancelFunc // ends it
-	again     chan struct{}      // not nil while someone logs in: "Log in" was pressed once more
-	notice    string
-	status    link.Status
-	refused   [Refused]refusal
-	ending    bool
-	back      chan struct{} // closes when the connection is back
-	changed   chan struct{} // closes when anything changes that people see
-	working   sync.WaitGroup
-	life      context.Context // ends when Outpost should
-	over      context.CancelFunc
+	// What this computer has, and how busy CloudReady thinks that it is. That is nil until the first time after a hello.
+	parts   protocol.Computer
+	usage   *protocol.Usage
+	usageAt time.Time
+	link    *link.Link
+	linked  string             // the credential of the link
+	unlink  context.CancelFunc // ends it
+	again   chan struct{}      // not nil while someone logs in: "Log in" was pressed once more
+	notice  string
+	status  link.Status
+	refused [Refused]refusal
+	ending  bool
+	back    chan struct{} // closes when the connection is back
+	changed chan struct{} // closes when anything changes that people see
+	working sync.WaitGroup
+	life    context.Context // ends when Outpost should
+	over    context.CancelFunc
 }
 
 // soon is how long a key has to last for an agent that starts now. With less, it gets a new one.
@@ -130,7 +136,7 @@ const goodbye = 3 * time.Second
 func New(config Config) (*Control, error) {
 	c := &Control{
 		config: config, out: link.NewOutbox(), screen: make(chan struct{}, 1), reload: make(chan struct{}, 1), back: make(chan struct{}), changed: make(chan struct{}),
-		status: link.Status{State: link.Connecting}, left: map[string]bool{}, closed: map[string]bool{},
+		status: link.Status{State: link.Connecting}, left: map[string]bool{}, closed: map[string]bool{}, parts: protocol.Computer{Graphics: []protocol.Graphics{}},
 	}
 	c.life, c.over = context.WithCancel(context.Background())
 	var err error
@@ -198,7 +204,7 @@ func (c *Control) stay(ctx context.Context) {
 			client := link.NewClient(server, credential, c.config.Version)
 			line := link.New(client, c, c.out, c.config.Times)
 			here, unlink := context.WithCancel(ctx)
-			searched := c.search(here, server)
+			searched, measured := c.search(here, server), c.measure(here)
 			before = credential
 			c.mu.Lock()
 			if len(c.reload) > 0 { // it can be another credential by now
@@ -209,6 +215,7 @@ func (c *Control) stay(ctx context.Context) {
 			err := line.Run(here)
 			unlink()
 			<-searched
+			<-measured
 			c.mu.Lock()
 			c.link = nil
 			c.mu.Unlock()
@@ -560,9 +567,9 @@ func (c *Control) Hello(version int) protocol.Hello {
 		Permissions: c.settings.Permissions, Sandbox: c.sandbox(c.settings), Agents: []protocol.AgentState{},
 		Products: c.products(), OthersMay: protocol.OthersMay{PushMain: c.settings.OthersPushMain, Deploy: c.settings.OthersDeploy},
 		AgentLimit: c.settings.AgentLimit, Prompt: c.settings.Prompt,
-		Computer: protocol.Computer{Graphics: []protocol.Graphics{}}, Websites: len(c.settings.Websites), GraphicsForAgents: c.graphics(c.settings), People: c.settings.May(),
+		Computer: c.parts, Websites: len(c.settings.Websites), GraphicsForAgents: c.graphics(c.settings), People: c.settings.May(),
 	}
-	c.told, c.prompted, c.people = h.Products, h.Prompt, h.People
+	c.told, c.prompted, c.usage, c.people = h.Products, h.Prompt, nil, h.People
 	if all := c.settings.Folders(); c.settings.CommonFolder != "" {
 		h.Folder = settings.Show(c.settings.CommonFolder)
 	} else if len(all) > 0 { // a CloudReady that only knows one folder starts no agent without it

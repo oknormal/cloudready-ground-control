@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 
 	"github.com/oknormal/cloudready-outpost/internal/app"
@@ -12,6 +13,7 @@ import (
 	"github.com/oknormal/cloudready-outpost/internal/background"
 	"github.com/oknormal/cloudready-outpost/internal/browser"
 	"github.com/oknormal/cloudready-outpost/internal/claude"
+	"github.com/oknormal/cloudready-outpost/internal/computer"
 	"github.com/oknormal/cloudready-outpost/internal/control"
 	"github.com/oknormal/cloudready-outpost/internal/desktop"
 	"github.com/oknormal/cloudready-outpost/internal/docker"
@@ -64,6 +66,16 @@ func run() error {
 		Terminals: func(server string) control.Terminals {
 			return &terminals.Finder{Server: server, Program: claude.Installed, States: claude.States}
 		},
-		Newest: func(ctx context.Context) (string, error) { return newest.Release(ctx, newest.Releases) },
+		Machine: &computer.Machine{Docker: hasDocker, Browser: func() bool { return browser.Supported && len(browser.Problems(desktop.Screen())) == 0 }},
+		Newest:  func(ctx context.Context) (string, error) { return newest.Release(ctx, newest.Releases) },
 	}.Do(context.Background(), os.Args[1:])
+}
+
+// hasDocker says whether agents can use Docker. In the sandbox they have one of their own, and without it that of this computer.
+func hasDocker(sandboxed bool) bool {
+	if sandboxed {
+		return docker.Supported()
+	}
+	_, err := exec.LookPath("docker")
+	return err == nil
 }
