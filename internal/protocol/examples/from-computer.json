@@ -1,6 +1,144 @@
 [
   {
     "type": "hello",
+    "protocol": 6,
+    "version": "0.6.0",
+    "name": "office-desktop",
+    "system": "linux",
+    "products": [
+      {
+        "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+        "folder": "~/products/cloudready",
+        "alone": true,
+        "others": "yes"
+      },
+      {
+        "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+        "folder": "~/dev",
+        "alone": false,
+        "others": "asked"
+      },
+      {
+        "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+        "folder": "",
+        "alone": false,
+        "others": "no"
+      }
+    ],
+    "permissions": {
+      "newChat": "allow",
+      "edit": "allow",
+      "commands": "allow",
+      "internet": "allow",
+      "commit": "allow",
+      "pullRequest": "allow",
+      "pushMain": "never",
+      "deploy": "ask"
+    },
+    "othersMay": {
+      "pushMain": "runner",
+      "deploy": "never"
+    },
+    "sandbox": "on",
+    "agentLimit": 6,
+    "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+    "agents": [
+      {
+        "start": "start_q4z8nw2kfy7cx5hb9mtj",
+        "state": "running"
+      },
+      {
+        "start": "start_k5bx8hw3zt6nq2mv9rdc",
+        "state": "failed",
+        "reason": "crashed"
+      }
+    ],
+    "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+    "computer": {
+      "system": "Ubuntu 24.04",
+      "cpu": "Ryzen 9 7950X",
+      "cores": 16,
+      "memory": 67108864000,
+      "storage": 1967317549056,
+      "graphics": [
+        {
+          "name": "NVIDIA RTX 4090",
+          "memory": 25757220864
+        }
+      ],
+      "docker": true,
+      "browser": true
+    },
+    "websites": 42,
+    "graphicsForAgents": false,
+    "promptFrom": true,
+    "people": [
+      {
+        "id": "person_n4hq8zk2vw7xb5tm9rdc",
+        "newChat": "ask",
+        "edit": "allow",
+        "commands": "allow",
+        "commit": "allow",
+        "pullRequest": "allow",
+        "pushMain": "never",
+        "deploy": "never"
+      }
+    ]
+  },
+  {
+    "type": "hello",
+    "protocol": 4,
+    "version": "0.3.0",
+    "name": "office-desktop",
+    "system": "linux",
+    "folder": "~/dev",
+    "permissions": {
+      "newChat": "allow",
+      "edit": "allow",
+      "commands": "allow",
+      "internet": "allow",
+      "commit": "allow",
+      "pullRequest": "allow",
+      "pushMain": "never",
+      "deploy": "ask"
+    },
+    "sandbox": "on",
+    "agents": [
+      {
+        "start": "start_q4z8nw2kfy7cx5hb9mtj",
+        "state": "running"
+      },
+      {
+        "start": "start_k5bx8hw3zt6nq2mv9rdc",
+        "state": "failed",
+        "reason": "crashed"
+      }
+    ],
+    "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"]
+  },
+  {
+    "type": "hello",
+    "protocol": 2,
+    "version": "0.2.0",
+    "name": "Büro 💻",
+    "system": "windows",
+    "folder": "",
+    "permissions": {
+      "newChat": "ask",
+      "edit": "ask",
+      "commands": "never",
+      "internet": "listed",
+      "commit": "ask",
+      "pullRequest": "ask",
+      "pushMain": "ask",
+      "deploy": "never"
+    },
+    "sandbox": "none",
+    "agents": [],
+    "terminals": []
+  },
+  {
+    "type": "hello",
     "protocol": 5,
     "version": "0.4.0",
     "name": "office-desktop",
@@ -57,11 +195,11 @@
   },
   {
     "type": "hello",
-    "protocol": 4,
-    "version": "0.3.0",
-    "name": "office-desktop",
-    "system": "linux",
-    "folder": "~/dev",
+    "protocol": 6,
+    "version": "0.6.0",
+    "name": "Büro 💻",
+    "system": "windows",
+    "products": [],
     "permissions": {
       "newChat": "allow",
       "edit": "allow",
@@ -72,40 +210,29 @@
       "pushMain": "never",
       "deploy": "ask"
     },
-    "sandbox": "on",
-    "agents": [
-      {
-        "start": "start_q4z8nw2kfy7cx5hb9mtj",
-        "state": "running"
-      },
-      {
-        "start": "start_k5bx8hw3zt6nq2mv9rdc",
-        "state": "failed",
-        "reason": "crashed"
-      }
-    ],
-    "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"]
-  },
-  {
-    "type": "hello",
-    "protocol": 2,
-    "version": "0.2.0",
-    "name": "Büro 💻",
-    "system": "windows",
-    "folder": "",
-    "permissions": {
-      "newChat": "ask",
-      "edit": "ask",
-      "commands": "never",
-      "internet": "listed",
-      "commit": "ask",
-      "pullRequest": "ask",
-      "pushMain": "ask",
+    "othersMay": {
+      "pushMain": "runner",
       "deploy": "never"
     },
     "sandbox": "none",
+    "agentLimit": 6,
+    "prompt": "",
     "agents": [],
-    "terminals": []
+    "terminals": [],
+    "computer": {
+      "system": "",
+      "cpu": "",
+      "cores": 0,
+      "memory": 0,
+      "storage": 0,
+      "graphics": [],
+      "docker": false,
+      "browser": false
+    },
+    "websites": 0,
+    "graphicsForAgents": false,
+    "promptFrom": false,
+    "people": []
   },
   {
     "type": "agent",
@@ -350,11 +477,40 @@
   },
   {
     "type": "prompt",
-    "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos."
+    "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+    "by": "here"
   },
   {
     "type": "prompt",
-    "prompt": ""
+    "prompt": "",
+    "by": "here"
+  },
+  {
+    "type": "prompt",
+    "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.\nTests need Docker.",
+    "by": "change_d7wq3kz8nt5xb2hm9vrc"
+  },
+  {
+    "type": "kept",
+    "change": "change_d7wq3kz8nt5xb2hm9vrc",
+    "why": "changed"
+  },
+  {
+    "type": "kept",
+    "change": "change_d7wq3kz8nt5xb2hm9vrc",
+    "why": "off"
+  },
+  {
+    "type": "usage",
+    "cpu": 37,
+    "memory": 25769803776,
+    "storage": 801234567168
+  },
+  {
+    "type": "usage",
+    "cpu": 0,
+    "memory": 0,
+    "storage": 0
   },
   {
     "type": "leave",

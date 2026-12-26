@@ -555,6 +555,7 @@ func (c *Control) Hello(version int) protocol.Hello {
 		Permissions: c.settings.Permissions, Sandbox: c.sandbox(c.settings), Agents: []protocol.AgentState{},
 		Products: c.products(), OthersMay: protocol.OthersMay{PushMain: c.settings.OthersPushMain, Deploy: c.settings.OthersDeploy},
 		AgentLimit: c.settings.AgentLimit, Prompt: c.settings.Prompt,
+		Computer: protocol.Computer{Graphics: []protocol.Graphics{}}, Websites: len(c.settings.Websites), People: []protocol.PersonMay{},
 	}
 	c.told, c.prompted = h.Products, h.Prompt
 	if all := c.settings.Folders(); c.settings.CommonFolder != "" {
@@ -642,6 +643,8 @@ func (c *Control) Received(m protocol.FromServer) {
 	switch m := m.(type) {
 	case protocol.Products:
 		c.has(m.Products)
+	case protocol.ChangePrompt:
+		c.out.Put(protocol.Kept{Change: m.Change, Why: protocol.PromptOff})
 	case protocol.Called:
 		c.called = m.Name
 		c.tell()

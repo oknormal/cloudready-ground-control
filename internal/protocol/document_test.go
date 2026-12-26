@@ -16,8 +16,10 @@ func TestTheDocumentHasTheExamples(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var sent, told []any
+	var sent, before, told []any
 	example(t, "from-server.json", &sent)
+	example(t, "from-server-5.json", &before)
+	sent = append(sent, before...)
 	example(t, "from-computer.json", &told)
 	all := slices.Concat(sent, told)
 	var setup map[string]map[string]any
@@ -50,8 +52,8 @@ func TestTheDocumentHasTheExamples(t *testing.T) {
 			t.Errorf("not in the examples:\n%s", block[1])
 		}
 	}
-	for _, m := range []Message{Connected{}, Products{}, Called{}, Show{}, Start{}, Key{}, Name{}, Stop{}, Interrupt{}, Notify{}, End{}, Answer{}, Choose{},
-		Hello{}, Agent{}, AskPerson{}, Answered{}, ProductsHere{}, Prompt{}, Leave{}, Needs{}, Withdraw{}, NewKey{}, Wake{}, Terminals{}, Migrate{}, Blocked{}, Ended{}, Alive{}} {
+	for _, m := range []Message{Connected{}, Products{}, ChangePrompt{}, Called{}, Show{}, Start{}, Key{}, Name{}, Stop{}, Interrupt{}, Notify{}, End{}, Answer{}, Choose{},
+		Hello{}, Agent{}, AskPerson{}, Answered{}, ProductsHere{}, Prompt{}, Kept{}, Usage{}, Leave{}, Needs{}, Withdraw{}, NewKey{}, Wake{}, Terminals{}, Migrate{}, Blocked{}, Ended{}, Alive{}} {
 		side := "from the computer"
 		if _, ok := m.(FromServer); ok {
 			side = "from CloudReady"

@@ -2,7 +2,7 @@
   "look": {
     "asks": {
       "key": "7f3ab81c04d94e65a2c7f90b13e8d652",
-      "protocol": 5
+      "protocol": 6
     },
     "gets": {
       "account": "sam@example.com",
@@ -45,7 +45,7 @@
   },
   "protocol": {
     "gets": {
-      "speaks": [1, 2, 3, 4, 5]
+      "speaks": [1, 2, 3, 4, 5, 6]
     }
   }
 }

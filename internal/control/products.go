@@ -119,7 +119,7 @@ func (c *Control) tellProducts() {
 func (c *Control) tellPrompt() {
 	if now := c.settings.Prompt; c.speaks >= protocol.Sharing && now != c.prompted {
 		c.prompted = now
-		c.out.Put(protocol.Prompt{Prompt: now})
+		c.out.Put(protocol.Prompt{Prompt: now, By: protocol.Here})
 	}
 }
 

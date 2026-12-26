@@ -87,12 +87,15 @@ func TestChooseLimit(t *testing.T) {
 	}
 }
 
-// CloudReady can only open it, and not again and again.
+// An older CloudReady can only open it, and not again and again.
 func TestShow(t *testing.T) {
 	shown := make(chan protocol.Shown, 10)
 	r := &trial{show: func(what protocol.Shown) { shown <- what }}
 	r.set(t, nil)
 	r.server.Connected(1)
+	r.server.Speaks(protocol.Sharing) // the last one that asks for it
+	r.server.Drop()
+	r.server.Connected(2)
 	for range 5 {
 		r.server.Send(protocol.Show{What: protocol.AgentLimit})
 	}

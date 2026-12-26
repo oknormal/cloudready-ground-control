@@ -1,10 +1,13 @@
 // Package protocol has the messages between Outpost and CloudReady. PROTOCOL.md says what each of them means and how they are sent.
 //
 // It is the list of all that CloudReady can ask of this computer. Whatever isn't in here is refused: a message that nobody knows, a field too many, a
-// field that is missing, and a value that doesn't fit. No message from CloudReady has a command, a path or a setting in it.
+// field that is missing, and a value that doesn't fit. No message from CloudReady has a command, a path, a permission or a setting in it. There is one
+// exception, ChangePrompt: the starting prompt only informs agents, and a setting on this computer refuses it.
 package protocol
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"regexp"
@@ -17,8 +20,9 @@ import (
 // Version is the number of the protocol. Every change of a message is a new number. With a CloudReady that doesn't know this one, Outpost still speaks
 // those before it, down to Oldest.
 const (
-	Version = 5 // a folder for each product, and agents of others: older.go has what is different before that
-	Sharing = 5
+	Version = 6 // older.go has what is different before that
+	Telling = 6 // what this computer has and how busy it is, permissions for each person, and ChangePrompt
+	Sharing = 5 // a folder for each product, and agents of others
 	Waking  = 4 // Interrupt, Notify and Wake are new
 	Needing = 3 // Needs, Blocked and Choose are new
 	Oldest  = 2
@@ -50,6 +54,15 @@ const (
 	// MaxPrompt is how many characters the starting prompt can have. What is longer is refused, and never cut.
 	MaxPrompt = 4_000
 	maxPeople = 100_000
+	// MaxUsers is how many people CloudReady names for a product, and MaxPeople how many of them can have permissions of their own here.
+	MaxUsers  = 200
+	MaxPeople = 200
+	// MaxGraphics and MaxPartName are for Computer.
+	MaxGraphics = 8
+	MaxPartName = 100
+	maxCores    = 10_000
+	maxWebsites = 100_000
+	maxBytes    = 1<<53 - 1 // what a number in JavaScript can count
 	// MaxLogins and MaxLogin are for AskPerson.Logins.
 	MaxLogins = 10
 	MaxLogin  = 40
@@ -104,7 +117,21 @@ type ForProduct struct {
 	Others Wanted `json:"others"`
 	// People is how many that are now, without the runner. It is only for the question.
 	People int `json:"people"`
+	// Work says whether CloudReady starts new agents of it here. It is only shown: CloudReady is what holds them back. Before Telling it is Open.
+	Work Work `json:"work"`
+	// Users are who these people are. With very many it isn't all of them. Before Telling there are none.
+	Users []Person `json:"users"`
 }
+
+type Work string
+
+const (
+	Open Work = "open"
+	// Paused: those that are here go on, and no new one starts.
+	Paused Work = "paused"
+	// Halted: those that were here were stopped too.
+	Halted Work = "stopped"
+)
 
 type Wanted string
 
@@ -116,12 +143,23 @@ const (
 	Everyone Wanted = "everyone"
 )
 
+// ChangePrompt is another starting prompt, which the person who runs this computer wrote in CloudReady, or agreed to there. It counts when that is allowed here
+// and Was still is the PromptHash of the one that is here. The answer is a Prompt with this Change, or a Kept.
+type ChangePrompt struct {
+	Change string `json:"change"`
+	Text   string `json:"text"`
+	Was    string `json:"was"`
+	// By is the name of that person, and Agent says that an agent of theirs proposed it. Both are only shown.
+	By    string `json:"by"`
+	Agent bool   `json:"agent"`
+}
+
 // Called says that the computer has another name in CloudReady now.
 type Called struct {
 	Name string `json:"name"`
 }
 
-// Show opens a setting in Outpost, for the person to change it there. It changes nothing.
+// Show opens a setting in Outpost, for the person to change it there. It changes nothing. Only a CloudReady before Telling asks for it.
 type Show struct {
 	What Shown `json:"what"`
 }
@@ -239,9 +277,52 @@ type Hello struct {
 	Agents []AgentState `json:"agents"`
 	// See Terminals.
 	Terminals []string `json:"terminals"`
+	// This and all below aren't there before Telling.
+	Computer Computer `json:"computer"`
+	// Websites is how many are on the list for Listed. Which those are stays on this computer.
+	Websites int `json:"websites"`
+	// GraphicsForAgents says that agents here can use the graphics card, and PromptFrom that a ChangePrompt can count.
+	GraphicsForAgents bool `json:"graphicsForAgents"`
+	PromptFrom        bool `json:"promptFrom"`
+	// People are those who have permissions of their own here. All others have what someone new has.
+	People []PersonMay `json:"people"`
 	// Folder is the one that all agents work in, as the person sees it. Only a CloudReady before Sharing gets it, in place of Products, OthersMay,
 	// AgentLimit and Prompt.
 	Folder string `json:"-"`
+}
+
+// Computer is what this computer has. A text is empty and a number 0 where that can't be found out.
+type Computer struct {
+	// System is its name and version, such as "Ubuntu 24.04".
+	System string `json:"system"`
+	// CPU is the name of the processor, such as "Ryzen 9 7950X".
+	CPU   string `json:"cpu"`
+	Cores int    `json:"cores"`
+	// Both in bytes. Storage is that of the disk with the folders of the products.
+	Memory   int64      `json:"memory"`
+	Storage  int64      `json:"storage"`
+	Graphics []Graphics `json:"graphics"`
+	// Docker and Browser say that agents can use one.
+	Docker  bool `json:"docker"`
+	Browser bool `json:"browser"`
+}
+
+// Graphics is a graphics card.
+type Graphics struct {
+	Name   string `json:"name"`
+	Memory int64  `json:"memory"`
+}
+
+// PersonMay is what the agents of one other person may do here. It is what counts, so never more than the runner allows their own agents.
+type PersonMay struct {
+	ID          string     `json:"id"`
+	NewChat     Permission `json:"newChat"`
+	Edit        Permission `json:"edit"`
+	Commands    Permission `json:"commands"`
+	Commit      Permission `json:"commit"`
+	PullRequest Permission `json:"pullRequest"`
+	PushMain    May        `json:"pushMain"`
+	Deploy      May        `json:"deploy"`
 }
 
 // ToldProduct is what CloudReady hears about a product here.
@@ -283,10 +364,45 @@ type ProductsHere struct {
 	Products []ToldProduct `json:"products"`
 }
 
-// Prompt is what the person at this computer wrote for all agents here, each time that it changes. CloudReady shows it to those who can use the computer,
-// and has no message that changes it. Empty when there is none.
+// Prompt is what the person who runs this computer wrote for all agents here, each time that it changes. CloudReady shows it to those who can use the
+// computer. Empty when there is none.
 type Prompt struct {
 	Prompt string `json:"prompt"`
+	// By is Here, or the id of the ChangePrompt. Empty before Telling.
+	By string `json:"by"`
+}
+
+// Here says that the prompt was changed on this computer.
+const Here = "here"
+
+// PromptHash is what a ChangePrompt names the text by that it is based on: its SHA-256, in hex.
+func PromptHash(text string) string {
+	sum := sha256.Sum256([]byte(text))
+	return hex.EncodeToString(sum[:])
+}
+
+// Kept says that a ChangePrompt changed nothing.
+type Kept struct {
+	Change string  `json:"change"`
+	Why    KeptFor `json:"why"`
+}
+
+type KeptFor string
+
+const (
+	// OtherPrompt: the text here isn't the one any more that the change is based on.
+	OtherPrompt KeptFor = "changed"
+	// PromptOff: the person at this computer doesn't want it changed from CloudReady.
+	PromptOff KeptFor = "off"
+)
+
+// Usage is how busy this computer is: after each Connected, and then when something about it is quite different.
+type Usage struct {
+	// CPU is in percent of all cores together, the mean of the last minute.
+	CPU int `json:"cpu"`
+	// What is in use, in bytes. Storage is as in Computer.
+	Memory  int64 `json:"memory"`
+	Storage int64 `json:"storage"`
 }
 
 // Leave says that the person at this computer doesn't want it connected to a product, or not any more.
@@ -539,7 +655,15 @@ type Look struct {
 type Looked struct {
 	Account string `json:"account"`
 	// The one that this computer gets connected to, when the key is for one. Not before Sharing.
-	Product *ForProduct `json:"product,omitzero"`
+	Product *Offered `json:"product,omitzero"`
+}
+
+// Offered is a ForProduct before this computer is connected to it: nobody can have paused it, and nobody works on it here.
+type Offered struct {
+	ID     string `json:"id"`
+	Name   string `json:"name"`
+	Others Wanted `json:"others"`
+	People int    `json:"people"`
 }
 
 // Connect uses the setup key up. This computer makes its credential by itself, see NewCredential.
@@ -580,33 +704,35 @@ type Speaks struct {
 
 // ---- What they are called
 
-func (Connected) kind() string { return "connected" }
-func (Products) kind() string  { return "products" }
-func (Called) kind() string    { return "called" }
-func (Show) kind() string      { return "show" }
-func (Start) kind() string     { return "start" }
-func (Key) kind() string       { return "key" }
-func (Name) kind() string      { return "name" }
-func (Stop) kind() string      { return "stop" }
-func (Interrupt) kind() string { return "interrupt" }
-func (Notify) kind() string    { return "notify" }
-func (End) kind() string       { return "end" }
-func (Answer) kind() string    { return "answer" }
-func (Choose) kind() string    { return "choose" }
+func (Connected) kind() string    { return "connected" }
+func (Products) kind() string     { return "products" }
+func (ChangePrompt) kind() string { return "change-prompt" }
+func (Called) kind() string       { return "called" }
+func (Show) kind() string         { return "show" }
+func (Start) kind() string        { return "start" }
+func (Key) kind() string          { return "key" }
+func (Name) kind() string         { return "name" }
+func (Stop) kind() string         { return "stop" }
+func (Interrupt) kind() string    { return "interrupt" }
+func (Notify) kind() string       { return "notify" }
+func (End) kind() string          { return "end" }
+func (Answer) kind() string       { return "answer" }
+func (Choose) kind() string       { return "choose" }
 
-func (Connected) fromServer() {}
-func (Products) fromServer()  {}
-func (Called) fromServer()    {}
-func (Show) fromServer()      {}
-func (Start) fromServer()     {}
-func (Key) fromServer()       {}
-func (Name) fromServer()      {}
-func (Stop) fromServer()      {}
-func (Interrupt) fromServer() {}
-func (Notify) fromServer()    {}
-func (End) fromServer()       {}
-func (Answer) fromServer()    {}
-func (Choose) fromServer()    {}
+func (Connected) fromServer()    {}
+func (Products) fromServer()     {}
+func (ChangePrompt) fromServer() {}
+func (Called) fromServer()       {}
+func (Show) fromServer()         {}
+func (Start) fromServer()        {}
+func (Key) fromServer()          {}
+func (Name) fromServer()         {}
+func (Stop) fromServer()         {}
+func (Interrupt) fromServer()    {}
+func (Notify) fromServer()       {}
+func (End) fromServer()          {}
+func (Answer) fromServer()       {}
+func (Choose) fromServer()       {}
 
 func (Hello) kind() string        { return "hello" }
 func (Agent) kind() string        { return "agent" }
@@ -614,6 +740,8 @@ func (AskPerson) kind() string    { return "ask" }
 func (Answered) kind() string     { return "answered" }
 func (ProductsHere) kind() string { return "products" }
 func (Prompt) kind() string       { return "prompt" }
+func (Kept) kind() string         { return "kept" }
+func (Usage) kind() string        { return "usage" }
 func (Leave) kind() string        { return "leave" }
 func (Needs) kind() string        { return "needs" }
 func (Withdraw) kind() string     { return "withdraw" }
@@ -631,6 +759,8 @@ func (AskPerson) fromComputer()    {}
 func (Answered) fromComputer()     {}
 func (ProductsHere) fromComputer() {}
 func (Prompt) fromComputer()       {}
+func (Kept) fromComputer()         {}
+func (Usage) fromComputer()        {}
 func (Leave) fromComputer()        {}
 func (Needs) fromComputer()        {}
 func (Withdraw) fromComputer()     {}
@@ -671,6 +801,14 @@ func key(value string, lasts int) error {
 func between(name string, value, least, most int) error {
 	if value < least || value > most {
 		return fmt.Errorf("%s has to be from %d to %d", name, least, most)
+	}
+	return nil
+}
+
+// bytes is how many something has.
+func bytes(name string, value int64) error {
+	if value < 0 || value > maxBytes {
+		return fmt.Errorf("%s has to be from 0 to %d", name, int64(maxBytes))
 	}
 	return nil
 }
@@ -740,7 +878,18 @@ func (m Products) check() error {
 	return each("products", m.Products, 0, MaxProducts, ForProduct.check)
 }
 func (p ForProduct) check() error {
+	return first(
+		Offered{p.ID, p.Name, p.Others, p.People}.check(), oneOf("work", p.Work, Open, Paused, Halted), each("users", p.Users, 0, MaxUsers, Person.check),
+	)
+}
+func (p Offered) check() error {
 	return first(id("id", p.ID), line("name", p.Name, 1, maxName), oneOf("others", p.Others, Nobody, Some, Everyone), between("people", p.People, 0, maxPeople))
+}
+func (p Person) check() error {
+	return first(id("the id of the person", p.ID), line("the name of the person", p.Name, 1, maxName))
+}
+func (m ChangePrompt) check() error {
+	return first(id("change", m.Change), CheckPrompt(m.Text), hash("was", m.Was), line("by", m.By, 1, maxName))
 }
 func (m Called) check() error { return line("name", m.Name, 1, maxName) }
 func (m Show) check() error   { return oneOf("what", m.What, AgentLimit) }
@@ -748,7 +897,7 @@ func (m Start) check() error {
 	if !m.Own && (m.Name != "" || m.Takes != "") {
 		return fmt.Errorf("an agent of someone else has a name or takes over") // without either of them
 	}
-	return first(m.checkOwn(), id("by", m.By.ID), line("the name of the person", m.By.Name, 1, maxName))
+	return first(m.checkOwn(), m.By.check())
 }
 
 // checkOwn is all of it but whose it is, which nothing says before Sharing.
@@ -777,7 +926,17 @@ func (m Choose) check() error {
 
 func (m Hello) check() error {
 	return first(
-		between("protocol", m.Protocol, Sharing, Version),
+		between("protocol", m.Protocol, Telling, Version),
+		m.checkShares(),
+		m.Computer.check(),
+		between("websites", m.Websites, 0, maxWebsites),
+		each("people", m.People, 0, MaxPeople, PersonMay.check),
+	)
+}
+
+// checkShares is what a hello has since Sharing.
+func (m Hello) checkShares() error {
+	return first(
 		m.checkBoth(),
 		ProductsHere{m.Products}.check(),
 		m.OthersMay.check(),
@@ -799,12 +958,40 @@ func (m Hello) checkBoth() error {
 	)
 }
 
+func (c Computer) check() error {
+	return first(
+		line("system", c.System, 0, MaxPartName), line("cpu", c.CPU, 0, MaxPartName), between("cores", c.Cores, 0, maxCores),
+		bytes("memory", c.Memory), bytes("storage", c.Storage),
+		each("graphics", c.Graphics, 0, MaxGraphics, func(g Graphics) error {
+			return first(line("name", g.Name, 1, MaxPartName), bytes("memory", g.Memory))
+		}),
+	)
+}
+
+func (p PersonMay) check() error {
+	return first(
+		id("id", p.ID),
+		oneOf("newChat", p.NewChat, Allow, Ask),
+		oneOf("edit", p.Edit, Allow, Ask, Never),
+		oneOf("commands", p.Commands, Allow, Ask, Never),
+		oneOf("commit", p.Commit, Allow, Ask, Never),
+		oneOf("pullRequest", p.PullRequest, Allow, Ask, Never),
+		OthersMay{p.PushMain, p.Deploy}.check(),
+	)
+}
+
 func (m ProductsHere) check() error {
 	return each("products", m.Products, 0, MaxProducts, func(p ToldProduct) error {
 		return first(id("product", p.Product), line("folder", p.Folder, 0, maxFolder), oneOf("others", p.Others, Yes, No, StillAsked))
 	})
 }
-func (m Prompt) check() error { return CheckPrompt(m.Prompt) }
+func (m Prompt) check() error { return first(CheckPrompt(m.Prompt), id("by", m.By)) }
+func (m Kept) check() error {
+	return first(id("change", m.Change), oneOf("why", m.Why, OtherPrompt, PromptOff))
+}
+func (m Usage) check() error {
+	return first(between("cpu", m.CPU, 0, 100), bytes("memory", m.Memory), bytes("storage", m.Storage))
+}
 
 // CheckPrompt says whether a text can be the starting prompt. The error doesn't have the text in it.
 func CheckPrompt(value string) error {

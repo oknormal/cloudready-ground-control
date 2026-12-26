@@ -12,19 +12,39 @@
         "id": "prod_w5h9kx3nq7tb2mdz8vfr",
         "name": "CloudReady",
         "others": "everyone",
-        "people": 4
+        "people": 2,
+        "work": "open",
+        "users": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "name": "Nora Lindqvist"
+          },
+          {
+            "id": "person_z8tk3xw6hq2mv9nb4rdc",
+            "name": "Omar Haddad"
+          }
+        ]
       },
       {
         "id": "prod_k2m7tq9xw4hvb3n8rzcd",
         "name": "Lumen Shop",
         "others": "people",
-        "people": 1
+        "people": 1,
+        "work": "paused",
+        "users": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "name": "Nora Lindqvist"
+          }
+        ]
       },
       {
         "id": "prod_q8zt4nw6kx3hv9mb2rfc",
         "name": "Home server",
         "others": "none",
-        "people": 0
+        "people": 0,
+        "work": "stopped",
+        "users": []
       }
     ]
   },
@@ -33,12 +53,24 @@
     "products": []
   },
   {
-    "type": "called",
-    "name": "Büro 💻"
+    "type": "change-prompt",
+    "change": "change_d7wq3kz8nt5xb2hm9vrc",
+    "text": "This computer has an RTX 4090.\nUse it for training and for rendering videos.\nTests need Docker.",
+    "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
+    "by": "Sam Rivera",
+    "agent": true
   },
   {
-    "type": "show",
-    "what": "agent-limit"
+    "type": "change-prompt",
+    "change": "change_x2nb6tk9wq4hz7mv3rdc",
+    "text": "",
+    "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
+    "by": "Sam Rivera",
+    "agent": false
+  },
+  {
+    "type": "called",
+    "name": "Büro 💻"
   },
   {
     "type": "start",
