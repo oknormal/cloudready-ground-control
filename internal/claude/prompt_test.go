@@ -132,7 +132,8 @@ func TestToldIsWhatAnAgentGets(t *testing.T) {
 		if strings.Contains(r.logged(), "RTX") {
 			t.Error("it is in the log")
 		}
-		// Claude Code has read it, so it is in no file of Outpost any more.
+		// Claude Code has read it, so it is in no file of Outpost any more. All of the text, because the sandbox of Windows has Outpost itself in there,
+		// which knows the names of graphics cards.
 		written := func(text string) (all []string) {
 			filepath.WalkDir(r.runner.Store.Folder, func(path string, d fs.DirEntry, err error) error {
 				if err == nil && d.Type().IsRegular() {
@@ -144,7 +145,7 @@ func TestToldIsWhatAnAgentGets(t *testing.T) {
 			})
 			return all
 		}
-		r.eventually("no file has it", func() bool { return written("RTX") == nil })
+		r.eventually("no file has it", func() bool { return written("This computer has an RTX 4090.") == nil })
 		// After a restart it has it too, and not in a message: Claude Code writes those down.
 		r.again()
 		r.eventually("it is told what is new", func() bool { return strings.Contains(r.file("heard"), "Outpost started you again") })
