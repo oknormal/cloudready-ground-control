@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/oknormal/cloudready-outpost/internal/agents"
+	"github.com/oknormal/cloudready-outpost/internal/commands"
 	"github.com/oknormal/cloudready-outpost/internal/protocol"
 	"github.com/oknormal/cloudready-outpost/internal/settings"
 )
@@ -62,7 +63,7 @@ func loginsFor(command string) (names []string, rest, why string) {
 
 // withLogins asks whether one command may read logins of this computer, and has it run apart from everything else of the agent then. What the settings
 // never allow was refused before.
-func (s *session) withLogins(ctx context.Context, tool string, fields map[string]jsontext.Value, names []string, command string, reasons []protocol.Why) verdict {
+func (s *session) withLogins(ctx context.Context, tool string, fields map[string]jsontext.Value, names []string, command string, f commands.Found, reasons []protocol.Why) verdict {
 	called := strings.Join(names, " and ")
 	switch {
 	case tool == "Monitor":
@@ -89,7 +90,7 @@ func (s *session) withLogins(ctx context.Context, tool string, fields map[string
 	if v, ok := s.cantOpen(err); !ok {
 		return v
 	}
-	if s.job.Settings.Permissions.Deploy == protocol.Allow && !slices.ContainsFunc(read, func(p string) bool {
+	if s.host.May().Permissions.Deploy == protocol.Allow && !slices.ContainsFunc(read, func(p string) bool {
 		return !slices.ContainsFunc(s.job.Logins, func(has string) bool { return within(p, has) })
 	}) {
 		return no("All your commands can read the login for %s already. Run it without the line \"%s\".", called, loginLine)
@@ -102,6 +103,8 @@ func (s *session) withLogins(ctx context.Context, tool string, fields map[string
 	switch {
 	case errors.Is(err, agents.ErrLoginsClosed):
 		return no("On this computer, an answer in the chat doesn't open logins, so nobody was asked. %s", insteadOf(names[0]))
+	case errors.Is(err, agents.ErrNotAllowed):
+		return s.notAllowed("open a login for a command")
 	case errors.Is(err, agents.ErrCantAsk):
 		return no("This CloudReady is too old to ask for a login, so nobody was asked. %s", insteadOf(names[0]))
 	}
@@ -111,6 +114,11 @@ func (s *session) withLogins(ctx context.Context, tool string, fields map[string
 	}
 	if !v.logins {
 		return no("%s allowed the command, but not the login: that is only opened by an answer on the computer itself, and not in CloudReady. So it didn't run. Say so in the chat.", who)
+	}
+	for of, now := range s.required(f, true) { // so can the permission, while it was asked
+		if now == protocol.Never {
+			return s.notAllowed(label(of))
+		}
 	}
 	// It can have gone or lead elsewhere since the question
 	if read, err = find(); err != nil {

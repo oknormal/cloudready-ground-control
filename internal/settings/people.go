@@ -57,6 +57,28 @@ func (s Settings) For(person string) Settings {
 	return s
 }
 
+// Within are these settings, with which an agent of someone else was started, and as `now` says what one may that starts now. What was taken away since counts at
+// once, and so does who is asked. What was given isn't there before it is started again, because that agent and its sandbox don't know of it.
+func (s Settings) Within(now Settings) Settings {
+	p, n := &s.Permissions, now.Permissions
+	p.Edit = Least(p.Edit, n.Edit)
+	p.Commands = Least(p.Commands, n.Commands)
+	p.Commit = Least(p.Commit, n.Commit)
+	p.PullRequest = Least(p.PullRequest, n.PullRequest)
+	p.PushMain, s.OthersPushMain = asked(Least(p.PushMain, n.PushMain), now.OthersPushMain)
+	p.Deploy, s.OthersDeploy = asked(Least(p.Deploy, n.Deploy), now.OthersDeploy)
+	return s
+}
+
+// Of is the permission that a question is about, as far as it is one of these.
+func (s Settings) Of(asked protocol.Asked) protocol.Permission {
+	p := s.Permissions
+	return map[protocol.Asked]protocol.Permission{
+		protocol.AskedEdit: p.Edit, protocol.AskedCommands: p.Commands, protocol.AskedCommit: p.Commit, protocol.AskedPullRequest: p.PullRequest,
+		protocol.AskedPushMain: p.PushMain, protocol.AskedDeploy: p.Deploy,
+	}[asked]
+}
+
 // Least gives the one that allows less. Empty is one that nobody chose. What it doesn't know allows nothing.
 func Least(one, other protocol.Permission) protocol.Permission {
 	order := []protocol.Permission{protocol.Never, protocol.Ask, protocol.Allow, ""}
@@ -78,6 +100,21 @@ func asked(is protocol.Permission, who protocol.May) (protocol.Permission, proto
 // own is where the permissions of a person are in People, or -1.
 func (s Settings) own(person string) int {
 	return slices.IndexFunc(s.People, func(o Own) bool { return o.ID == person })
+}
+
+// May is what CloudReady hears about those with permissions of their own: what counts now, for each of them.
+func (s Settings) May() []protocol.PersonMay {
+	list := []protocol.PersonMay{}
+	for _, o := range s.People {
+		if o.ID == s.Runner {
+			continue
+		}
+		now := s.For(o.ID)
+		p := now.Permissions
+		list = append(list, protocol.PersonMay{ID: o.ID, NewChat: p.NewChat, Edit: p.Edit, Commands: p.Commands, Commit: p.Commit, PullRequest: p.PullRequest,
+			PushMain: now.OthersPushMain, Deploy: now.OthersDeploy})
+	}
+	return list
 }
 
 // HasOwn says that something was chosen for this person.

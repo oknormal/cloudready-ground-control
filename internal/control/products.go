@@ -62,9 +62,12 @@ func (c *Control) has(all []protocol.ForProduct) {
 	if c.forget(over...) == nil {
 		now.Products = slices.DeleteFunc(now.Products, func(p settings.Product) bool { return gone(p.ID) })
 	}
+	people := c.peopleOf(all)
+	people(&now)
 	if !reflect.DeepEqual(now, c.settings) {
 		found, err := c.config.Store.Change(func(s *settings.Settings) error {
 			s.Runner, s.Products = now.Runner, now.Products
+			people(s)
 			return nil
 		})
 		if err != nil { // the agents of the runner go on without it, and those of others need what is in the file
@@ -72,6 +75,10 @@ func (c *Control) has(all []protocol.ForProduct) {
 			return
 		}
 		c.settings = found
+		c.askAgain()
+		if c.speaks >= protocol.Telling && c.link != nil && !slices.Equal(c.settings.May(), c.people) { // someone was forgotten, and only a hello says it
+			c.link.Renew()
+		}
 	}
 	// A question is over when its product is gone, and another one when it says something else about others
 	if i := slices.IndexFunc(all, func(one protocol.ForProduct) bool { return one.ID == c.asked }); c.asked != "" && (i < 0 || all[i].Others != c.askedOthers) {
@@ -138,14 +145,6 @@ func (c *Control) folderOf(product string) (string, bool) {
 		return c.settings.CommonFolder, false
 	}
 	return c.settings.FolderOf(product)
-}
-
-// settingsFor are those that an agent starts with. With `by`, it is one of someone else.
-func (c *Control) settingsFor(by string) settings.Settings {
-	if by != "" {
-		return c.settings.For("")
-	}
-	return c.settings
 }
 
 // shared says why no agent of someone else can work on a product here, or nothing. It looks at how the folders are now.

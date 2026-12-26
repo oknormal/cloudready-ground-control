@@ -12,6 +12,7 @@ import (
 
 	"mvdan.cc/sh/v3/syntax"
 
+	"github.com/oknormal/cloudready-outpost/internal/protocol"
 	"github.com/oknormal/cloudready-outpost/internal/remote"
 )
 
@@ -162,7 +163,7 @@ func (s *session) use(ctx context.Context, name string, input jsontext.Value) (s
 			s.granted = slices.Delete(s.granted, i, i+1)
 		}
 		s.mu.Unlock()
-		if i < 0 {
+		if i < 0 || s.host.May().Of(a.Permission) == protocol.Never {
 			return "", errors.New("this wasn't allowed")
 		}
 		s.host.Log("Running for the agent: %s", a.Exact)

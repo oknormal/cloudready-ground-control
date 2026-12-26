@@ -420,7 +420,7 @@ func (c *Control) placed(a *agent) error {
 	if a.takes != nil {
 		a.project = takesOverIn(folder, a.takes.Folder)
 	}
-	a.folder, a.only, a.settings = folder, only, c.settingsFor(a.by)
+	a.folder, a.only, a.settings = folder, only, c.settingsFor(a.by, a.whose)
 	return nil
 }
 

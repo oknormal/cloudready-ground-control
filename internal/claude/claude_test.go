@@ -97,6 +97,22 @@ type host struct {
 	choices  chan protocol.Choice
 	old      bool   // CloudReady can't ask for a choice
 	base     string // where CloudReady is, for the addresses with a new key
+	counts   func() settings.Settings
+}
+
+func (h *host) May() settings.Settings {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.counts()
+}
+
+// change is what who runs the computer changes while the agent runs.
+func (r *try) change(how func(*settings.Settings)) {
+	r.host.mu.Lock()
+	defer r.host.mu.Unlock()
+	now := r.host.counts()
+	how(&now)
+	r.host.counts = func() settings.Settings { return now }
 }
 
 func (h *host) Running(string)         { h.mu.Lock(); defer h.mu.Unlock(); h.running++ }
@@ -255,6 +271,7 @@ func computer(t *testing.T, boxed bool) *try {
 	}
 	r := &try{T: t, host: &host{back: make(chan struct{}), now: make(chan struct{}, 1), sent: make(chan struct{}, 1), answers: make(chan bool, 10), choices: make(chan protocol.Choice, 10), base: cloudready}, home: home, folder: filepath.Join(home, "dev", "shop"),
 		runner: &Runner{Store: store, Self: self, Pauses: slices.Repeat([]time.Duration{10 * time.Millisecond}, 4)}}
+	r.host.counts = func() settings.Settings { return r.job.Settings }
 	r.write(".claude/.credentials.json", "SECRET-LOGIN")
 	r.write(".claude/settings.json", "{}")
 	r.write(".claude.json", "{}")
@@ -1461,6 +1478,54 @@ func TestAnAnswerThatOpensNoLogin(t *testing.T) {
 		if same := strings.Contains(string(got.Input), `"`+command+`"`); got.Behavior != "allow" || same != closed {
 			t.Errorf("closed: %v, it gets %+v", closed, got)
 		}
+	}
+}
+
+// What who runs the computer takes away from someone counts for the agent that works, and for a question that it waits for.
+func TestPermissionsAreTakenAway(t *testing.T) {
+	r := computer(t, false)
+	r.job.By, r.job.Settings = "Nora Lindqvist", settings.Defaults().For("")
+	r.start()
+	edit := map[string]any{"file_path": filepath.Join(r.folder, "README.md")}
+	make := map[string]any{"command": "make"}
+	for tool, input := range map[string]map[string]any{"Edit": edit, "Read": edit, "Bash": make} {
+		if got := r.may(tool, input); got != "yes" {
+			t.Errorf("%s: %s", tool, got)
+		}
+	}
+	r.change(func(s *settings.Settings) { s.Permissions.Edit, s.Permissions.Commands = protocol.Never, protocol.Ask })
+	for _, tool := range []string{"Edit", "Read"} {
+		if got := r.may(tool, edit); !strings.Contains(got, "doesn't allow this to agents of others") {
+			t.Errorf("%s: %s", tool, got)
+		}
+	}
+	r.host.answers <- true
+	if got := r.may("Bash", make); got != "yes" || !slices.Equal(r.host.questions(), []string{"commands: make"}) {
+		t.Errorf("%s, asked %q", got, r.host.questions())
+	}
+	// The answer to one question isn't one for what was taken away meanwhile
+	r.change(func(s *settings.Settings) { s.Permissions.Commands = protocol.Allow })
+	step := r.begin(wants("Bash", map[string]any{"command": "make && npm publish"}))
+	r.eventually("the question", func() bool { return len(r.host.questions()) == 2 })
+	r.change(func(s *settings.Settings) { s.Permissions.Commands = protocol.Never })
+	r.host.answers <- true
+	if got := r.read(r.result(step)).Response.Response; got.Behavior != "deny" || !strings.Contains(got.Message, "run commands") {
+		t.Errorf("%+v", got)
+	}
+}
+
+func TestSettingsForAnAgentOfSomeoneElse(t *testing.T) {
+	job := agents.Job{Folder: t.TempDir(), Settings: settings.Defaults(), Sandbox: protocol.SandboxOn}
+	mine := settingsFor(job)
+	job.By, job.Settings = "Nora Lindqvist", job.Settings.For("")
+	theirs := settingsFor(job)
+	for _, tool := range []string{"Read", "Glob", "Grep"} {
+		if slices.Contains(mine.Permissions.Ask, tool) || !slices.Contains(theirs.Permissions.Ask, tool) {
+			t.Errorf("%s: %q and %q", tool, mine.Permissions.Ask, theirs.Permissions.Ask)
+		}
+	}
+	if slices.ContainsFunc(theirs.Permissions.Allow, func(rule string) bool { return strings.HasPrefix(rule, "Edit") }) {
+		t.Errorf("%q", theirs.Permissions.Allow)
 	}
 }
 

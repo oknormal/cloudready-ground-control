@@ -6,6 +6,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -71,20 +72,19 @@ func (s *session) decide(ctx context.Context, tool string, input jsontext.Value)
 
 // permitted goes by one permission, and asks the person when that is Ask. The answer is for this one time.
 func (s *session) permitted(ctx context.Context, of protocol.Asked, exact, folder string, why ...protocol.Why) verdict {
-	p := s.job.Settings.Permissions
-	is, name := map[protocol.Asked]protocol.Permission{
-		protocol.AskedEdit: p.Edit, protocol.AskedCommands: p.Commands, protocol.AskedCommit: p.Commit, protocol.AskedPullRequest: p.PullRequest,
-		protocol.AskedPushMain: p.PushMain, protocol.AskedDeploy: p.Deploy,
-	}[of], label(of)
-	switch is {
+	may, name := s.host.May(), label(of)
+	switch may.Of(of) {
 	case protocol.Allow:
 		return verdict{allow: true}
 	case protocol.Ask:
 		who := "The person"
-		if s.job.AsksRunner(of) {
+		if agents.AsksRunner(s.job.By, may, of) {
 			who = runs
 		}
 		said, err := s.host.Ask(ctx, of, exact, folder, why...)
+		if errors.Is(err, agents.ErrNotAllowed) {
+			return s.notAllowed(name)
+		}
 		return heard(who, said, err)
 	}
 	return s.notAllowed(name)
@@ -149,24 +149,7 @@ func (s *session) command(ctx context.Context, tool string, input jsontext.Value
 	case f.Merge:
 		return no(use, "merge")
 	}
-	p := s.job.Settings.Permissions
-	is := map[protocol.Asked]protocol.Permission{}
-	need := func(of protocol.Asked, now protocol.Permission) { is[of] = now }
-	if f.Other || names != nil {
-		need(protocol.AskedCommands, p.Commands)
-	}
-	if f.Commit {
-		need(protocol.AskedCommit, p.Commit)
-	}
-	if f.Work && p.Commit != protocol.Allow { // is a part of making commits, and changes files otherwise
-		need(protocol.AskedCommands, p.Commands)
-	}
-	if f.Read && (s.box == nil || p.Edit != protocol.Allow) { // without the sandbox, it could read everything
-		need(protocol.AskedCommands, p.Commands)
-	}
-	if f.Deploy || names != nil {
-		need(protocol.AskedDeploy, p.Deploy)
-	}
+	is := s.required(f, names != nil)
 	order := []protocol.Asked{protocol.AskedDeploy, protocol.AskedCommands, protocol.AskedCommit}
 	for _, of := range order {
 		if now, needed := is[of]; needed && now != protocol.Allow && now != protocol.Ask {
@@ -184,7 +167,7 @@ func (s *session) command(ctx context.Context, tool string, input jsontext.Value
 		}
 	}
 	if names != nil {
-		return s.withLogins(ctx, tool, fields, names, command, reasons)
+		return s.withLogins(ctx, tool, fields, names, command, f, reasons)
 	}
 	// One question for all of it, about what matters most: the person sees the whole command
 	logins := false
@@ -193,9 +176,12 @@ func (s *session) command(ctx context.Context, tool string, input jsontext.Value
 		if !v.allow {
 			return v
 		}
+		if !maps.Equal(is, s.required(f, false)) { // something else that it needs was taken away while it was asked
+			return s.command(ctx, tool, input)
+		}
 		logins = v.logins
 	}
-	if f.Deploy && s.box != nil && p.Deploy == protocol.Ask && logins && len(s.job.Logins) > 0 {
+	if f.Deploy && s.box != nil && is[protocol.AskedDeploy] == protocol.Ask && logins && len(s.job.Logins) > 0 {
 		once, err := s.box.Once(command)
 		if err != nil {
 			s.host.Log("The login couldn't be opened for a command: %v", err)
@@ -204,6 +190,28 @@ func (s *session) command(ctx context.Context, tool string, input jsontext.Value
 		return instead(fields, once)
 	}
 	return verdict{allow: true}
+}
+
+// required are the permissions that a command needs, as they are now. With `logins`, it is one that reads a login.
+func (s *session) required(f commands.Found, logins bool) map[protocol.Asked]protocol.Permission {
+	p := s.host.May().Permissions
+	is := map[protocol.Asked]protocol.Permission{}
+	if f.Other || logins {
+		is[protocol.AskedCommands] = p.Commands
+	}
+	if f.Commit {
+		is[protocol.AskedCommit] = p.Commit
+	}
+	if f.Work && p.Commit != protocol.Allow { // is a part of making commits, and changes files otherwise
+		is[protocol.AskedCommands] = p.Commands
+	}
+	if f.Read && (s.box == nil || p.Edit != protocol.Allow) { // without the sandbox, it could read everything
+		is[protocol.AskedCommands] = p.Commands
+	}
+	if f.Deploy || logins {
+		is[protocol.AskedDeploy] = p.Deploy
+	}
+	return is
 }
 
 // instead has the agent run another text in place of its command.
@@ -220,7 +228,7 @@ func instead(fields map[string]jsontext.Value, text string) verdict {
 	return verdict{allow: true, input: input}
 }
 
-// file is for the tools of the agent that open files. On Linux, those in the folder mostly don't come here: the settings allow them.
+// file is for the tools of the agent that open files. On Linux, those of the runner's agents in the folder mostly don't come here: the settings allow them.
 func (s *session) file(ctx context.Context, input jsontext.Value, change bool) verdict {
 	var in struct {
 		File     string `json:"file_path"`
@@ -257,7 +265,7 @@ func (s *session) file(ctx context.Context, input jsontext.Value, change bool) v
 		return no("Agents can't change %s, because the person's own programs run what is in it. Tell them what you would change.", path)
 	}
 	if within(path, s.job.Folder) {
-		of := s.job.Settings.Permissions.Edit
+		of := s.host.May().Permissions.Edit
 		if of == protocol.Ask && !change { // only changes are asked about
 			return verdict{allow: true}
 		}
@@ -268,7 +276,7 @@ func (s *session) file(ctx context.Context, input jsontext.Value, change bool) v
 		return verdict{allow: true}
 	}
 	if s.job.Anywhere() {
-		if !change && s.job.Settings.Permissions.Edit == protocol.Ask {
+		if !change && s.host.May().Permissions.Edit == protocol.Ask {
 			return verdict{allow: true}
 		}
 		return s.permitted(ctx, protocol.AskedEdit, settings.Show(path), s.project.now())

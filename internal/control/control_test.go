@@ -44,6 +44,8 @@ type trial struct {
 	show      func(protocol.Shown)
 	pick      control.Picker
 	together  func(ctx context.Context, folder, path string) ([]string, error)
+	graphics  func() (there, closes bool)
+	has       []protocol.ForProduct // what CloudReady knows, when that isn't what the settings say
 }
 
 func set(t *testing.T, change func(*settings.Settings)) *trial {
@@ -83,7 +85,9 @@ func (r *trial) set(t *testing.T, change func(*settings.Settings)) {
 	if err := r.store.LogIn(credential); err != nil {
 		t.Fatal(err)
 	}
-	r.knows()
+	if r.knows(); r.has != nil {
+		r.server.Has(r.has...)
+	}
 	r.run()
 }
 
@@ -111,7 +115,8 @@ func (r *trial) change(change func(*settings.Settings)) {
 
 func (r *trial) run() {
 	c, err := control.New(control.Config{Version: "0.1.0", Computer: "desk", System: protocol.Linux, Store: r.store, Journal: journal.Open(r.store.Log()),
-		Runner: r.runner, Desktop: r.person, Times: fake.Quick, Repositories: r.repositories, Terminals: r.terminals, Open: r.open, Pick: r.pick, Together: r.together, Show: r.show})
+		Runner: r.runner, Desktop: r.person, Times: fake.Quick, Repositories: r.repositories, Terminals: r.terminals, Open: r.open, Pick: r.pick, Together: r.together, Show: r.show,
+		Graphics: r.graphics})
 	if err != nil {
 		r.t.Fatal(err)
 	}

@@ -68,14 +68,18 @@ func settingsFor(job agents.Job) settingsFile {
 	}}
 	// The sandbox of Claude Code stays off: ours takes its place
 	if in, ok := below(job.Folder); ok {
-		// On other systems, .GIT is .git, and a rule may not know. Outpost answers for each file there
-		if job.Settings.Permissions.Edit == protocol.Allow && runtime.GOOS == "linux" {
+		// On other systems, .GIT is .git, and a rule may not know. Outpost answers for each file there. It also does for an agent of someone else, because
+		// who runs the computer can take that permission away while the agent works
+		if job.Settings.Permissions.Edit == protocol.Allow && runtime.GOOS == "linux" && job.By == "" {
 			s.Permissions.Allow = append(s.Permissions.Allow, "Edit("+in+"/**)")
 		}
 		s.Permissions.Deny = append(s.Permissions.Deny, "Edit("+in+"/**/.git)", "Edit("+in+"/**/.git/**)")
 		for _, name := range protect {
 			s.Permissions.Deny = append(s.Permissions.Deny, "Edit("+in+"/**/"+name+")")
 		}
+	}
+	if job.By != "" { // otherwise it reads in its folder without asking
+		s.Permissions.Ask = append(s.Permissions.Ask, "Read", "Glob", "Grep")
 	}
 	if internet(job) {
 		s.Permissions.Allow = append(s.Permissions.Allow, "WebFetch(domain:*)", "WebSearch")

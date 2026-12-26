@@ -275,6 +275,7 @@ func onTheClock(t *testing.T, do func(r *timed)) {
 		s := &session{runner: &Runner{}, job: agents.Job{Settings: settings.Defaults()}, host: r.host, project: &project{}, in: in, waiting: map[string]chan response{},
 			open: map[string]context.CancelFunc{}, tools: map[string]*use{}, needs: map[protocol.Need]func(){}}
 		s.job.Settings.Permissions.Commands = protocol.Ask
+		r.counts = func() settings.Settings { return s.job.Settings }
 		ctx, stop := context.WithCancel(t.Context())
 		var working sync.WaitGroup
 		working.Go(func() { s.follow(ctx, r.lines, make(chan error, 1), &tail{}, &working) })

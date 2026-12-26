@@ -44,7 +44,8 @@ type Job struct {
 	// Resume is the session to go on with, and empty for a new agent. Another Job had it until now, with other settings: the agent has to know that all that
 	// ran there was stopped, and what it may do now. When it can't go on with it, it starts anew.
 	Resume string
-	// Settings as they were when this agent started: the permissions, and what is still to come. An agent keeps these.
+	// Settings as they were when this agent started: the permissions, and what is still to come. An agent of the runner keeps these. For one of someone else,
+	// ask Host.May each time that a permission counts.
 	Settings settings.Settings
 	// Logins that the person opened for deploying, as full paths. They only count with the sandbox: with Ask, only for a command that was allowed.
 	Logins []string
@@ -71,9 +72,12 @@ type Host interface {
 	// Working says whether the agent does something now, or listens in its chat. The menu shows it, and CloudReady isn't told. Until it is called,
 	// the agent listens.
 	Working(working bool)
+	// May gives the settings that count for the agent right now. For one of the runner, they are Job.Settings. One of someone else can have lost something since,
+	// and somebody else can be the one who is asked.
+	May() settings.Settings
 	// Ask has the person decide in the chat, or who runs this computer when that is what Job.AsksRunner says, and waits, however long that takes. When ctx ends, such as because the turn was interrupted, it takes
 	// the request back. The answer is for this one time: never remember it. An error is never a yes. `exact` is the exact command, or the file, and
-	// never what the agent says about it. ErrTooLong means that nobody was asked. `why` is only for the person to read: the permissions that are set to Ask and
+	// never what the agent says about it. ErrTooLong means that nobody was asked, and ErrNotAllowed that it is set to Never by now. `why` is only for the person to read: the permissions that are set to Ask and
 	// that this needs, when there is more to say than that `permission` is.
 	Ask(ctx context.Context, permission protocol.Asked, exact, folder string, why ...protocol.Why) (Answer, error)
 	// AskLogins is Ask for a command that wants to read logins of this computer. They come by name, from settings.LoginNames, and the person sees which. For an
@@ -123,6 +127,9 @@ var ErrTooLong = errors.New("the command is too long to ask about it")
 
 // ErrCantAsk says that this CloudReady is too old to ask the person what to choose.
 var ErrCantAsk = errors.New("this CloudReady can't ask that yet")
+
+// ErrNotAllowed says that who runs this computer took the permission away, before or while it was asked.
+var ErrNotAllowed = errors.New("this isn't allowed any more")
 
 // ErrLoginsClosed says that an answer in the chat opens no logins on this computer.
 var ErrLoginsClosed = errors.New("answers in the chat don't open logins on this computer")
