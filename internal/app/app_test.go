@@ -642,6 +642,7 @@ func TestLimitWhileOutpostRuns(t *testing.T) {
 	asked := make(chan int, 10)
 	r.ChooseLimit = func(_ context.Context, now int, _ []int) (int, error) { asked <- now; return 7, nil }
 	r.service.app.ChooseLimit = r.ChooseLimit
+	r.server.Speaks(protocol.Sharing)
 	r.person.Answers <- ask.Yes
 	if _, err := r.install(); err != nil {
 		t.Fatal(err)
@@ -651,7 +652,7 @@ func TestLimitWhileOutpostRuns(t *testing.T) {
 	if hello := r.server.Connected(2); hello.AgentLimit != 9 {
 		t.Errorf("%+v", hello)
 	}
-	// The page can open the question of the system, and only the person changes it there
+	// The page of an older CloudReady can open the question of the system, and only the person changes it there
 	r.server.Send(protocol.Show{What: protocol.AgentLimit})
 	if now := <-asked; now != 9 {
 		t.Error(now)

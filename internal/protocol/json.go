@@ -17,7 +17,11 @@ func ReadFromServer(data []byte, version int) (FromServer, error) {
 	if version < Sharing {
 		return read(data, MaxFromServer, append(known, connected4{}, start4{})...)
 	}
-	return read(data, MaxFromServer, append(known, Connected{}, Products{}, Called{}, Show{}, Start{})...)
+	known = append(known, Connected{}, Called{}, Start{})
+	if version < Telling {
+		return read(data, MaxFromServer, append(known, products5{}, Show{})...)
+	}
+	return read(data, MaxFromServer, append(known, Products{}, ChangePrompt{})...)
 }
 
 // ReadFromComputer is the other side, for tests with a server of their own. A Hello says its version by itself.
@@ -33,16 +37,18 @@ func ReadFromComputer(data []byte, version int) (FromComputer, error) {
 	if version < Sharing {
 		return read(data, MaxFromComputer, append(known, hello4{}, ask4{})...)
 	}
-	return read(data, MaxFromComputer, append(known, Hello{}, AskPerson{}, Answered{}, ProductsHere{}, Prompt{}, Leave{}, Migrate{})...)
+	known = append(known, AskPerson{}, Answered{}, ProductsHere{}, Leave{}, Migrate{})
+	if version < Telling {
+		return read(data, MaxFromComputer, append(known, hello5{}, prompt5{})...)
+	}
+	return read(data, MaxFromComputer, append(known, Hello{}, Prompt{}, Kept{}, Usage{})...)
 }
 
 // Write gives a message as JSON on one line, for a connection of this version. An error means that the other side would refuse it.
 func Write(m Message, version int) ([]byte, error) {
-	if version < Sharing {
-		var err error
-		if m, err = before(m); err != nil {
-			return nil, err
-		}
+	m, err := in(m, version)
+	if err != nil {
+		return nil, err
 	}
 	if err := m.check(); err != nil {
 		return nil, fmt.Errorf("%s: %w", m.kind(), err)

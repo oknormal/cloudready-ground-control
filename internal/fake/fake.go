@@ -74,7 +74,7 @@ type Server struct {
 	account    string          // who said yes to that
 	products   []protocol.ForProduct
 	runner     string
-	keyFor     *protocol.ForProduct
+	keyFor     *protocol.Offered
 	gives      bool
 	given      int
 }
@@ -92,7 +92,7 @@ var (
 var Shared = protocol.ForProduct{ID: Product.ID, Name: Product.Name, Others: protocol.Everyone, People: 4}
 
 func NewServer(t *testing.T) *Server {
-	s := &Server{t: t, newest: protocol.Version, runner: Runs.ID, products: []protocol.ForProduct{{ID: Product.ID, Name: Product.Name, Others: protocol.Nobody}}}
+	s := &Server{t: t, newest: protocol.Version, runner: Runs.ID, products: whole(protocol.ForProduct{ID: Product.ID, Name: Product.Name, Others: protocol.Nobody})}
 	s.Server = httptest.NewServer(http.HandlerFunc(s.serve))
 	t.Cleanup(func() {
 		s.Drop()
@@ -132,9 +132,7 @@ func (s *Server) Speaks(newest int) {
 // Has changes the products of the computer, and tells it when it is connected.
 func (s *Server) Has(products ...protocol.ForProduct) {
 	s.t.Helper()
-	if products == nil {
-		products = []protocol.ForProduct{}
-	}
+	products = whole(products...)
 	s.mu.Lock()
 	s.products = products
 	there := s.line != nil
@@ -144,11 +142,22 @@ func (s *Server) Has(products ...protocol.ForProduct) {
 	}
 }
 
+// whole says what most tests have nothing to say about: that agents of a product start.
+func whole(products ...protocol.ForProduct) []protocol.ForProduct {
+	all := []protocol.ForProduct{}
+	for _, p := range products {
+		p.Work = cmp.Or(p.Work, protocol.Open)
+		all = append(all, p)
+	}
+	return all
+}
+
 // KeyFor makes the setup key one for this product.
 func (s *Server) KeyFor(product protocol.ForProduct) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.keyFor, s.products = &product, []protocol.ForProduct{product}
+	s.keyFor = &protocol.Offered{ID: product.ID, Name: product.Name, Others: product.Others, People: product.People}
+	s.products = whole(product)
 }
 
 // RunBy makes it say that someone else runs the computer, from the next connection on.

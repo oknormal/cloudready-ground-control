@@ -4,6 +4,7 @@ import (
 	"embed"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"fmt"
 	"reflect"
 	"slices"
 	"strings"
@@ -34,12 +35,12 @@ func same(t *testing.T, a, b []byte) {
 	}
 }
 
-func reads[M Message](t *testing.T, file string, read func([]byte, int) (M, error), kinds ...string) {
+func reads[M Message](t *testing.T, file string, version int, read func([]byte, int) (M, error), kinds ...string) {
 	var all []jsontext.Value
 	example(t, file, &all)
 	seen := map[string]bool{}
 	for _, one := range all {
-		version := Version
+		version := version
 		var hello struct {
 			Protocol int `json:"protocol"`
 		}
@@ -69,14 +70,15 @@ func reads[M Message](t *testing.T, file string, read func([]byte, int) (M, erro
 }
 
 func TestReadsTheExamples(t *testing.T) {
-	reads(t, "from-server.json", ReadFromServer, "connected", "products", "called", "show", "start", "key", "name", "stop", "interrupt", "notify", "end", "answer", "choose")
-	reads(t, "from-computer.json", ReadFromComputer, "hello", "agent", "ask", "answered", "products", "prompt", "leave", "needs", "withdraw", "new-key", "wake", "terminals", "blocked", "ended", "alive")
+	reads(t, "from-server.json", Version, ReadFromServer, "connected", "products", "change-prompt", "called", "start", "key", "name", "stop", "interrupt", "notify", "end", "answer", "choose")
+	reads(t, "from-server-5.json", Sharing, ReadFromServer, "products", "show")
+	reads(t, "from-computer.json", Version, ReadFromComputer, "hello", "agent", "ask", "answered", "products", "prompt", "kept", "usage", "leave", "needs", "withdraw", "new-key", "wake", "terminals", "blocked", "ended", "alive")
 }
 
 func TestReadsWhatIsInThem(t *testing.T) {
 	var all []jsontext.Value
 	example(t, "from-server.json", &all)
-	m, err := ReadFromServer(all[5], Version)
+	m, err := ReadFromServer(all[6], Version)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -164,13 +166,49 @@ func TestCountsCharactersAndNotBytes(t *testing.T) {
 
 func TestThePromptIsLinesOfText(t *testing.T) {
 	for _, good := range []string{"", "One line", "Two\n\tlines", strings.Repeat("💻", MaxPrompt)} {
-		if _, err := Write(Prompt{good}, Version); err != nil {
+		if _, err := Write(Prompt{good, Here}, Version); err != nil {
 			t.Error(err)
 		}
 	}
 	for _, bad := range []string{strings.Repeat("a", MaxPrompt+1), "a\r\nb", "a\rb", "a\x00b", "\x1b[2J", "a\u0085b", "a\x7f", "half \xff"} {
-		if _, err := Write(Prompt{bad}, Version); err == nil || strings.Contains(err.Error(), bad) {
+		if _, err := Write(Prompt{bad, Here}, Version); err == nil || strings.Contains(err.Error(), bad) {
 			t.Errorf("%.20q: %v", bad, err)
+		}
+	}
+}
+
+func TestNoMoreThanFit(t *testing.T) {
+	people, may := make([]Person, MaxUsers), make([]PersonMay, MaxPeople)
+	for i := range people {
+		people[i] = Person{ID: fmt.Sprintf("person_%d", i), Name: "Nora"}
+		may[i] = PersonMay{people[i].ID, Ask, Ask, Ask, Ask, Ask, AskRunner, AskRunner}
+	}
+	products := func(users []Person) Products {
+		return Products{[]ForProduct{{ID: "prod_a", Name: "Shop", Others: Everyone, People: len(users), Work: Open, Users: users}}}
+	}
+	hello := func(may []PersonMay) Hello {
+		return Hello{Protocol: Version, Version: "0.6.0", Name: "desk", System: Linux, Sandbox: SandboxOn, AgentLimit: 6, OthersMay: OthersMay{AskRunner, AskThem}, People: may,
+			Permissions: Permissions{Allow, Allow, Allow, Allow, Allow, Allow, Ask, Ask}}
+	}
+	for _, fits := range []Message{products(people), hello(may)} {
+		if _, err := Write(fits, Version); err != nil {
+			t.Error(err)
+		}
+	}
+	for _, more := range []Message{products(append(people, people[0])), hello(append(may, may[0]))} {
+		if _, err := Write(more, Version); err == nil {
+			t.Errorf("wrote a %s with more people than fit", more.kind())
+		}
+	}
+}
+
+func TestAPromptIsKnownByItsHash(t *testing.T) {
+	for text, want := range map[string]string{
+		"":      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+		"Größe": "aedc3f80989a6546962705852b2f4a481dbd1e490760693525c3724bacab3f50",
+	} {
+		if got := PromptHash(text); got != want {
+			t.Errorf("%q is %s", text, got)
 		}
 	}
 }
@@ -244,6 +282,50 @@ func TestLine(t *testing.T) {
 		if err := line("it", got, 0, 20); err != nil {
 			t.Error(err)
 		}
+	}
+}
+
+// A CloudReady before Telling hears nothing about this computer, and changes nothing here.
+func TestSpeaksWithOneBeforeTelling(t *testing.T) {
+	const products = `{"type":"products","products":[{"id":"prod_a","name":"Shop","others":"everyone","people":2}]}`
+	if m, err := ReadFromServer([]byte(products), Version); err == nil {
+		t.Errorf("read as %+v", m)
+	}
+	m, err := ReadFromServer([]byte(products), Sharing)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p := m.(Products).Products[0]; p.Work != Open || len(p.Users) != 0 {
+		t.Errorf("got %+v", p)
+	}
+	back, err := Write(m, Sharing)
+	if err != nil {
+		t.Fatal(err)
+	}
+	same(t, []byte(products), back)
+
+	data, err := Write(Prompt{"Use the GPU.", Here}, Sharing)
+	if err != nil {
+		t.Fatal(err)
+	}
+	same(t, []byte(`{"type":"prompt","prompt":"Use the GPU."}`), data)
+	change := ChangePrompt{Change: "change_a", Was: PromptHash(""), By: "Sam"}
+	for _, m := range []Message{change, Kept{"change_a", PromptOff}, Usage{}} {
+		for version := Oldest; version < Telling; version++ {
+			if data, err := Write(m, version); err == nil {
+				t.Errorf("wrote %s for version %d", data, version)
+			}
+		}
+	}
+	data, err = Write(change, Version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m, err := ReadFromServer(data, Sharing); err == nil {
+		t.Errorf("read as %+v", m)
+	}
+	if data, err := Write(Show{AgentLimit}, Version); err == nil {
+		t.Errorf("wrote %s", data)
 	}
 }
 

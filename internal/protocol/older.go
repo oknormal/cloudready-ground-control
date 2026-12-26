@@ -5,14 +5,64 @@ import (
 	"slices"
 )
 
-// What is different on a connection before Sharing: a computer has one folder for all products, and there are only agents of the person who runs it. The
-// rest of Outpost only knows the messages of now, and these are what they are written as and read from.
+// What is different on a connection with an older CloudReady. Before Telling, it hears nothing about what this computer has and how busy it is, and can't change
+// the starting prompt. Before Sharing, a computer has one folder for all products, and there are only agents of the person who runs it. The rest of Outpost
+// only knows the messages of now, and these are what they are written as and read from.
 
 // older is a message as such a connection has it.
 type older interface {
 	Message
 	now() Message
 }
+
+type products5 struct {
+	Products []Offered `json:"products"`
+}
+
+func (products5) kind() string   { return Products{}.kind() }
+func (products5) fromServer()    {}
+func (m products5) check() error { return m.now().(Products).check() }
+func (m products5) now() Message {
+	all := []ForProduct{}
+	for _, p := range m.Products {
+		all = append(all, ForProduct{ID: p.ID, Name: p.Name, Others: p.Others, People: p.People, Work: Open, Users: []Person{}})
+	}
+	return Products{all}
+}
+
+type hello5 struct {
+	Protocol    int           `json:"protocol"`
+	Version     string        `json:"version"`
+	Name        string        `json:"name"`
+	System      System        `json:"system"`
+	Products    []ToldProduct `json:"products"`
+	Permissions Permissions   `json:"permissions"`
+	OthersMay   OthersMay     `json:"othersMay"`
+	Sandbox     Sandbox       `json:"sandbox"`
+	AgentLimit  int           `json:"agentLimit"`
+	Prompt      string        `json:"prompt"`
+	Agents      []AgentState  `json:"agents"`
+	Terminals   []string      `json:"terminals"`
+}
+
+func (hello5) kind() string  { return Hello{}.kind() }
+func (hello5) fromComputer() {}
+func (m hello5) check() error {
+	return first(between("protocol", m.Protocol, Sharing, Telling-1), m.now().(Hello).checkShares())
+}
+func (m hello5) now() Message {
+	return Hello{Protocol: m.Protocol, Version: m.Version, Name: m.Name, System: m.System, Products: m.Products, Permissions: m.Permissions, OthersMay: m.OthersMay,
+		Sandbox: m.Sandbox, AgentLimit: m.AgentLimit, Prompt: m.Prompt, Agents: m.Agents, Terminals: m.Terminals}
+}
+
+type prompt5 struct {
+	Prompt string `json:"prompt"`
+}
+
+func (prompt5) kind() string   { return Prompt{}.kind() }
+func (prompt5) fromComputer()  {}
+func (m prompt5) check() error { return CheckPrompt(m.Prompt) }
+func (m prompt5) now() Message { return Prompt{Prompt: m.Prompt} }
 
 type connected4 struct {
 	Connection string `json:"connection"`
@@ -77,8 +127,41 @@ func (m ask4) now() Message {
 	return AskPerson{Request: m.Request, Start: m.Start, Permission: m.Permission, Exact: m.Exact, Folder: m.Folder, To: ToPerson, Logins: []string{}, Why: []Why{}}
 }
 
-// before gives a message as such a connection has it, and an error for one that it can't have.
-func before(m Message) (Message, error) {
+// in gives a message as a connection of this version has it, and an error for one that it can't have.
+func in(m Message, version int) (Message, error) {
+	switch {
+	case version < Sharing:
+		return before5(m)
+	case version < Telling:
+		return before6(m)
+	}
+	if _, over := m.(Show); over {
+		return nil, fmt.Errorf("%s: only a version before %d knows it", m.kind(), Telling)
+	}
+	return m, nil
+}
+
+// before6 is that for one before Telling.
+func before6(m Message) (Message, error) {
+	switch m := m.(type) {
+	case Products:
+		all := []Offered{}
+		for _, p := range m.Products {
+			all = append(all, Offered{p.ID, p.Name, p.Others, p.People})
+		}
+		return products5{all}, nil
+	case Hello:
+		return hello5{m.Protocol, m.Version, m.Name, m.System, m.Products, m.Permissions, m.OthersMay, m.Sandbox, m.AgentLimit, m.Prompt, m.Agents, m.Terminals}, nil
+	case Prompt:
+		return prompt5{m.Prompt}, nil
+	case ChangePrompt, Kept, Usage:
+		return nil, fmt.Errorf("%s: a version before %d doesn't know it", m.(Message).kind(), Telling)
+	}
+	return m, nil
+}
+
+// before5 is that for one before Sharing.
+func before5(m Message) (Message, error) {
 	switch m := m.(type) {
 	case Connected:
 		return connected4{m.Connection}, nil
@@ -100,7 +183,7 @@ func before(m Message) (Message, error) {
 			return nil, fmt.Errorf("a question for who runs the computer is nothing for a version before %d", Sharing)
 		}
 		return ask4{m.Request, m.Start, m.Permission, m.Exact, m.Folder}, nil
-	case Products, Called, Show, Answered, ProductsHere, Prompt, Leave, Migrate:
+	case Products, Called, Show, Answered, ProductsHere, Prompt, Leave, Migrate, ChangePrompt, Kept, Usage:
 		return nil, fmt.Errorf("%s: a version before %d doesn't know it", m.(Message).kind(), Sharing)
 	}
 	return m, nil

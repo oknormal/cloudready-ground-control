@@ -29,6 +29,117 @@
       }
     },
     {
+      "why": "Another starting prompt that doesn't say what it is based on",
+      "message": {
+        "type": "change-prompt",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "text": "Use the GPU.",
+        "by": "Sam Rivera",
+        "agent": true
+      }
+    },
+    {
+      "why": "Another starting prompt that says with its text what it is based on",
+      "message": {
+        "type": "change-prompt",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "text": "Use the GPU.",
+        "was": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "by": "Sam Rivera",
+        "agent": true
+      }
+    },
+    {
+      "why": "Another starting prompt without its id",
+      "message": {
+        "type": "change-prompt",
+        "text": "Use the GPU.",
+        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
+        "by": "Sam Rivera",
+        "agent": true
+      }
+    },
+    {
+      "why": "Another starting prompt that doesn't say who wrote it",
+      "message": {
+        "type": "change-prompt",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "text": "Use the GPU.",
+        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
+        "by": "",
+        "agent": true
+      }
+    },
+    {
+      "why": "Another starting prompt that doesn't say whether an agent proposed it",
+      "message": {
+        "type": "change-prompt",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "text": "Use the GPU.",
+        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
+        "by": "Sam Rivera"
+      }
+    },
+    {
+      "why": "Another starting prompt with a permission",
+      "message": {
+        "type": "change-prompt",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "text": "Use the GPU.",
+        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
+        "by": "Sam Rivera",
+        "agent": true,
+        "permissions": {
+          "deploy": "allow"
+        }
+      }
+    },
+    {
+      "why": "Another starting prompt for one product",
+      "message": {
+        "type": "change-prompt",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "text": "Use the GPU.",
+        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
+        "by": "Sam Rivera",
+        "agent": true,
+        "product": "prod_w5h9kx3nq7tb2mdz8vfr"
+      }
+    },
+    {
+      "why": "Another starting prompt that is too long",
+      "message": {
+        "type": "change-prompt",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
+        "by": "Sam Rivera",
+        "agent": true
+      }
+    },
+    {
+      "why": "Another starting prompt with a control character",
+      "message": {
+        "type": "change-prompt",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "text": "Use the GPU.\u001b[2J",
+        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
+        "by": "Sam Rivera",
+        "agent": true
+      }
+    },
+    {
+      "why": "Another starting prompt with the line breaks of Windows",
+      "message": {
+        "type": "change-prompt",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "text": "Use the GPU.\r\nIt is fast.",
+        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
+        "by": "Sam Rivera",
+        "agent": true
+      }
+    },
+    {
       "why": "No type",
       "message": {
         "start": "start_q4z8nw2kfy7cx5hb9mtj"
@@ -641,7 +752,9 @@
             "name": "CloudReady",
             "others": "everyone",
             "people": 4,
-            "folder": "~/dev"
+            "folder": "~/dev",
+            "work": "open",
+            "users": []
           }
         ]
       }
@@ -655,7 +768,9 @@
             "id": "prod_w5h9kx3nq7tb2mdz8vfr",
             "name": "CloudReady",
             "others": "yes",
-            "people": 4
+            "people": 4,
+            "work": "open",
+            "users": []
           }
         ]
       }
@@ -669,9 +784,96 @@
             "id": "prod_w5h9kx3nq7tb2mdz8vfr",
             "name": "CloudReady",
             "others": "everyone",
-            "people": ["Nora Lindqvist"]
+            "people": ["Nora Lindqvist"],
+            "work": "open",
+            "users": []
           }
         ]
+      }
+    },
+    {
+      "why": "A product that doesn't say whether agents start there",
+      "message": {
+        "type": "products",
+        "products": [
+          {
+            "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "name": "CloudReady",
+            "others": "everyone",
+            "people": 1,
+            "users": [
+              {
+                "id": "person_n4hq8zk2vw7xb5tm9rdc",
+                "name": "Nora Lindqvist"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "why": "A product that is in a state that there isn't",
+      "message": {
+        "type": "products",
+        "products": [
+          {
+            "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "name": "CloudReady",
+            "others": "everyone",
+            "people": 1,
+            "work": "deleted",
+            "users": [
+              {
+                "id": "person_n4hq8zk2vw7xb5tm9rdc",
+                "name": "Nora Lindqvist"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "why": "A product that doesn't say who its people are",
+      "message": {
+        "type": "products",
+        "products": [
+          {
+            "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "name": "CloudReady",
+            "others": "everyone",
+            "people": 1,
+            "work": "open"
+          }
+        ]
+      }
+    },
+    {
+      "why": "A person of a product with a permission",
+      "message": {
+        "type": "products",
+        "products": [
+          {
+            "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "name": "CloudReady",
+            "others": "everyone",
+            "people": 1,
+            "work": "open",
+            "users": [
+              {
+                "id": "person_n4hq8zk2vw7xb5tm9rdc",
+                "name": "Nora Lindqvist",
+                "deploy": "person"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "why": "Opening a setting, which only version 5 knows",
+      "message": {
+        "type": "show",
+        "what": "agent-limit"
       }
     },
     {
@@ -918,7 +1120,7 @@
       "why": "Another protocol",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.2.0",
         "name": "Büro 💻",
         "system": "windows",
@@ -2104,35 +2306,40 @@
     {
       "why": "A starting prompt without its text",
       "message": {
-        "type": "prompt"
+        "type": "prompt",
+        "by": "here"
       }
     },
     {
       "why": "A starting prompt that is null",
       "message": {
         "type": "prompt",
-        "prompt": null
+        "prompt": null,
+        "by": "here"
       }
     },
     {
       "why": "A starting prompt that is too long",
       "message": {
         "type": "prompt",
-        "prompt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "prompt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "by": "here"
       }
     },
     {
       "why": "A starting prompt with a control character",
       "message": {
         "type": "prompt",
-        "prompt": "Use the GPU.\u001b[2J"
+        "prompt": "Use the GPU.\u001b[2J",
+        "by": "here"
       }
     },
     {
       "why": "A starting prompt with the line breaks of Windows",
       "message": {
         "type": "prompt",
-        "prompt": "Use the GPU.\r\nIt is fast."
+        "prompt": "Use the GPU.\r\nIt is fast.",
+        "by": "here"
       }
     },
     {
@@ -2140,7 +2347,1254 @@
       "message": {
         "type": "prompt",
         "prompt": "Use the GPU.",
-        "product": "prod_w5h9kx3nq7tb2mdz8vfr"
+        "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+        "by": "here"
+      }
+    },
+    {
+      "why": "A starting prompt that says with a sentence where it was changed",
+      "message": {
+        "type": "prompt",
+        "prompt": "Use the GPU.",
+        "by": "in the window"
+      }
+    },
+    {
+      "why": "A change that wasn't taken for a reason that there isn't",
+      "message": {
+        "type": "kept",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "why": "too-long"
+      }
+    },
+    {
+      "why": "A change that wasn't taken, with the text that is there",
+      "message": {
+        "type": "kept",
+        "change": "change_d7wq3kz8nt5xb2hm9vrc",
+        "why": "changed",
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos."
+      }
+    },
+    {
+      "why": "More of the processor than there is",
+      "message": {
+        "type": "usage",
+        "cpu": 101,
+        "memory": 1,
+        "storage": 1
+      }
+    },
+    {
+      "why": "A part of a percent",
+      "message": {
+        "type": "usage",
+        "cpu": 3.5,
+        "memory": 1,
+        "storage": 1
+      }
+    },
+    {
+      "why": "Less than no memory in use",
+      "message": {
+        "type": "usage",
+        "cpu": 3,
+        "memory": -1,
+        "storage": 1
+      }
+    },
+    {
+      "why": "More storage than a number can count",
+      "message": {
+        "type": "usage",
+        "cpu": 3,
+        "memory": 1,
+        "storage": 9007199254740992
+      }
+    },
+    {
+      "why": "What the programs of the computer use",
+      "message": {
+        "type": "usage",
+        "cpu": 3,
+        "memory": 1,
+        "storage": 1,
+        "programs": []
+      }
+    },
+    {
+      "why": "A hello of version 6 that says nothing about the computer",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "websites": 42,
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "What the computer has, in a version that doesn't know it",
+      "message": {
+        "type": "hello",
+        "protocol": 5,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "A computer with its serial number",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true,
+          "serial": "4CE0460D0G"
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "A system with a line break",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu\n24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "A graphics card without a name",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "",
+              "memory": 0
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "More graphics cards than fit",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 0
+            },
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 0
+            },
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 0
+            },
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 0
+            },
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 0
+            },
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 0
+            },
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 0
+            },
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 0
+            },
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 0
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "The websites of the list, and not how many",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": ["example.com"],
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "No word about whether agents use the graphics card",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "No word about whether the prompt can be changed from CloudReady",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "A person by name",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never",
+            "name": "Nora Lindqvist"
+          }
+        ]
+      }
+    },
+    {
+      "why": "A person with a permission that is the same for everyone",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never",
+            "internet": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "why": "A person whose new chats never start",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "never",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "A person who may deploy without anyone being asked",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "promptFrom": true,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "allow"
+          }
+        ]
       }
     }
   ]

@@ -1,0 +1,29 @@
+[
+  {
+    "type": "products",
+    "products": [
+      {
+        "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+        "name": "CloudReady",
+        "others": "everyone",
+        "people": 4
+      },
+      {
+        "id": "prod_k2m7tq9xw4hvb3n8rzcd",
+        "name": "Lumen Shop",
+        "others": "people",
+        "people": 1
+      },
+      {
+        "id": "prod_q8zt4nw6kx3hv9mb2rfc",
+        "name": "Home server",
+        "others": "none",
+        "people": 0
+      }
+    ]
+  },
+  {
+    "type": "show",
+    "what": "agent-limit"
+  }
+]
