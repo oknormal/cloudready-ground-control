@@ -75,6 +75,8 @@ type App struct {
 	Repositories func(ctx context.Context, folder string) ([]string, error)
 	// Terminals gives what finds agents in terminals that are connected to a CloudReady. Without it, none are found, and none can be ended.
 	Terminals func(server string) control.Terminals
+	// Machine is this computer, for what it has and how busy it is. Without it, CloudReady hears nothing about that.
+	Machine control.Machine
 	// ChooseLimit is the question of the system for the agent limit. Without it, CloudReady can't open that here.
 	ChooseLimit control.LimitPicker
 }
@@ -1006,7 +1008,7 @@ func (a App) run(ctx context.Context, arguments []string) error {
 	}
 	c, err = control.New(control.Config{
 		Version: a.Version, Computer: computer(), System: system(), NoSandbox: noSandbox(), Store: a.Store, Journal: a.journal(), Runner: a.Runner,
-		Desktop: a.Desktop, Times: a.Times, Programs: a.programs(), Repositories: a.Repositories, Terminals: a.Terminals, Open: a.Open,
+		Desktop: a.Desktop, Times: a.Times, Programs: a.programs(), Repositories: a.Repositories, Terminals: a.Terminals, Machine: a.Machine, Open: a.Open,
 		Together: a.Together, Pick: a.Pick, Show: show,
 	})
 	if err != nil {

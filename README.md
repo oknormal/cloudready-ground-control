@@ -289,6 +289,7 @@ With "Only these websites", everything that isn't on your list is refused. Add w
 - On macOS, devices in your local network can reach a server of an agent that listens on all addresses (`0.0.0.0`), whatever the internet is set to.
 - Use a login for deploying that has no other rights.
 - A command that you allow to read a login runs code of the project, such as its scripts and packages. All of that can read the login while the command runs, and could send it away.
+- CloudReady shows people who can see this Outpost what the computer has (system, processor, memory, disk, graphics cards, and whether agents have Docker and a browser), and how busy it is. It isn't told which programs run or what is on the disk.
 - Protect your main branch in your Git host, in addition to the permission here.
 
 ## Commands

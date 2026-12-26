@@ -83,12 +83,15 @@ type Times struct {
 	Look    time.Duration   // how often it looks whether the computer was asleep or has another network
 	Login   time.Duration   // how often it asks whether the person said yes to a login
 	Search  time.Duration   // how often it looks for agents in terminals, while it is connected
+	First   time.Duration   // how long it measures for the first time how busy the computer is, so that CloudReady hears it soon
+	Measure time.Duration   // and how long each time after that
+	Usage   time.Duration   // how far back the mean of that goes, and how long CloudReady hears nothing new about it at least
 }
 
 var Usual = Times{
 	Pauses:  []time.Duration{time.Second, 2 * time.Second, 4 * time.Second, 8 * time.Second, 16 * time.Second, 32 * time.Second, time.Minute},
 	Settled: time.Minute, Alive: 20 * time.Second, Quiet: 45 * time.Second, Wait: time.Minute, Request: 15 * time.Second, Look: 5 * time.Second,
-	Login: 2 * time.Second, Search: 10 * time.Second,
+	Login: 2 * time.Second, Search: 10 * time.Second, First: 3 * time.Second, Measure: 15 * time.Second, Usage: time.Minute,
 }
 
 // longestWait is the most that CloudReady can make this computer wait.
