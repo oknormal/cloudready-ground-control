@@ -77,6 +77,10 @@ type Config struct {
 	// Closed is checked at each start, besides the home folder, such as other products that are elsewhere
 	Closed []string
 
+	// Graphics opens the graphics card, as far as rendering and computing need it. The driver behind it is a large part of the kernel, and what is in the
+	// sandbox can then talk to it. See Graphics for where this changes something
+	Graphics bool
+
 	// Docker gives commands a Docker of their own, on Linux. Without it, they have none
 	Docker *Docker
 

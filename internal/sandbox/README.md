@@ -72,6 +72,17 @@ With `Config.Docker`, commands on Linux have a `docker` of their own. The socket
 - Images are saved for the next agent of the product in one file. Commands of the agent can change that file, so a command with a login trusts what the agent built, as it trusts the code in the folder.
 - A command of `Box.Lend` has a daemon of its own, with the images that were saved last. It saves none.
 
+## Graphics card
+
+`Config.Graphics` opens the graphics card for the agent and its commands, also for one of `Box.Lend`. `Graphics` says whether there is one, and whether the sandbox closes it without that.
+
+The driver is then within reach of everything in the box. It is a large part of the kernel, and an error in it can be a way out. So it is only open when the person wants that.
+
+- On Linux, the box has the files that rendering and computing need: `/dev/dri/renderD*`, `/dev/nvidia` with a number, `/dev/nvidiactl`, `/dev/nvidia-uvm` and `/dev/nvidia-uvm-tools`. Those that also set what a screen shows stay closed: `/dev/dri/card*` and `/dev/nvidia-modeset`. Of `/sys`, it has the few files that say which card it is, for reading.
+- On Linux, Docker in the box has no card.
+- On macOS, commands can connect to the driver and to the service that compiles for Metal.
+- On Windows, nothing closes the card but the limit for everything that draws, without which many programs don't start.
+
 ## Network
 
 | Mode | Commands | Agent |

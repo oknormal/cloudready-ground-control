@@ -59,6 +59,15 @@ func TestSeatbeltProfile(t *testing.T) {
 	if out := `(allow network-outbound (remote ip "*:*"))`; strings.Contains(never, out) || !strings.Contains(allow, out) {
 		t.Error("the internet isn't as it was set")
 	}
+	// The graphics card is only open when it was set, and what is closed for everyone still comes after it
+	s.denied, s.graphics = 0, true
+	card := s.String()
+	if strings.Contains(never, "IOAccelerator") || strings.Contains(never, "MTLCompiler") || strings.Replace(card, seatbeltGraphics, "", 1) != never {
+		t.Error("the graphics card isn't all that is different")
+	}
+	if strings.Index(card, seatbeltGraphics) > strings.Index(card, "(deny appleevent-send)") || strings.Count(card, "(") != strings.Count(card, ")") {
+		t.Error("the rules for the graphics card aren't where they belong")
+	}
 	if strings.Contains(never, "mDNSResponder") {
 		t.Error("names can be looked up, which is a way out")
 	}

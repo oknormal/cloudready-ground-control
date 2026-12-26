@@ -96,7 +96,7 @@ func (b *box) build() error {
 	}
 	opened := append([]string{c.Folder}, b.outside()...)
 	home, tmp := filepath.Join(b.Dir, "home"), filepath.Join(b.Dir, "tmp")
-	s := seatbelt{denied: denied, internet: c.Internet == Allow, write: slices.Concat(opened, []string{home, tmp}, c.Open.Write),
+	s := seatbelt{denied: denied, internet: c.Internet == Allow, graphics: c.Graphics, write: slices.Concat(opened, []string{home, tmp}, c.Open.Write),
 		read: slices.Concat(c.Programs, c.Open.Read, []string{c.Helper})}
 	for _, p := range []string{".gitconfig", ".config/git/config", ".config/git/ignore"} {
 		if p, err := filepath.EvalSymlinks(filepath.Join(b.Home, p)); err == nil {

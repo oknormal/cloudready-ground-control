@@ -92,6 +92,20 @@ const seatbeltBase = `(version 1)
 (allow file-read* file-write* file-ioctl (literal "/dev/ptmx") (regex #"^/dev/ttys[0-9]+$"))
 `
 
+// What Metal needs: a connection to the driver, and the service that compiles for it. Safari and Chrome open the same for the part of them that draws. What sets
+// the screens isn't in it.
+const seatbeltGraphics = `
+; The graphics card
+(allow iokit-open
+  (iokit-connection "IOAccelerator")
+  (iokit-user-client-class "AGXDeviceUserClient")
+  (iokit-user-client-class "IOAccelerationUserClient")
+  (iokit-user-client-class "IOSurfaceRootUserClient"))
+(allow mach-lookup
+  (global-name "com.apple.MTLCompilerService")
+  (xpc-service-name "com.apple.MTLCompilerService"))
+`
+
 // No other program is started or told something, such as the person's browser with an address that has data in it. The services
 // come last, so that nothing above opens them. Denying the programs alone would do nothing: an agent can bring a copy.
 const seatbeltOthers = `
@@ -118,6 +132,7 @@ type seatbelt struct {
 	keeps       []keep
 	frozen      []string // Can't be renamed or removed
 	internet    bool
+	graphics    bool
 	denied      int // A port of this computer, or 0
 }
 
@@ -271,6 +286,9 @@ func (s seatbelt) String() string {
 	}
 	if s.denied > 0 {
 		fmt.Fprintf(&b, "(deny network-outbound (remote ip \"localhost:%d\"))\n", s.denied)
+	}
+	if s.graphics {
+		b.WriteString(seatbeltGraphics)
 	}
 	b.WriteString(seatbeltOthers)
 	return b.String()

@@ -370,6 +370,7 @@ func (s *session) makeBox(dir, self string) (sandbox.Box, error) {
 		// What the person's own Claude Code runs or takes as instructions. The agent has no business in there
 		AgentRead: there(".claude/settings.json", ".claude/settings.local.json", ".claude/CLAUDE.md", ".claude/agents", ".claude/commands", ".claude/skills",
 			".claude/hooks", ".claude/plugins", ".claude/output-styles", ".claude/rules", ".claude/workflows"),
+		Graphics: s.job.Settings.Graphics == protocol.Allow,
 	}
 	// Everything else is Never. With a list, New refuses to go on without both filters
 	if is := s.job.Settings.Permissions.Internet; is == protocol.Allow {

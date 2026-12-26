@@ -280,3 +280,39 @@ func TestManyProjectsOnAMac(t *testing.T) {
 		})
 	}
 }
+
+// The first call of every program that uses the card.
+func TestGraphicsCardOnAMac(t *testing.T) {
+	const card = ` -c 'import ctypes, sys
+f = ctypes.CDLL("/System/Library/Frameworks/Metal.framework/Metal").MTLCreateSystemDefaultDevice
+f.restype = ctypes.c_void_p
+sys.exit(0 if f() else 3)'`
+	if out, err := exec.Command("/bin/bash", "-c", python(t)+card).CombinedOutput(); err != nil {
+		t.Skipf("no graphics card outside of the sandbox either: %v %s", err, out)
+	}
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HOME", home)
+	os.MkdirAll(home+"/dev/shop", 0o755)
+	for _, on := range []bool{false, true} {
+		box, err := New(Config{Dir: home + "/box", Folder: home + "/dev/shop", Graphics: on, Helper: helper})
+		if err != nil {
+			t.Fatal(err)
+		}
+		agent := box.Agent("/bin/sleep", "60")
+		if err := box.Start(agent); err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.Command(box.Prefix(), python(t)+card)
+		cmd.Dir, cmd.Env = home+"/dev/shop", agent.Env
+		if out, err := cmd.CombinedOutput(); (err == nil) != on {
+			t.Errorf("with Graphics %v: %v %s", on, err, out)
+		}
+		if err := box.Close(); err != nil {
+			t.Error(err)
+		}
+		agent.Wait()
+	}
+}

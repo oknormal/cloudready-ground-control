@@ -229,6 +229,7 @@ The sandbox is on by default.
 | Agent's internet | Allow, Only these websites, Never | Allow |
 | Browser, localhost | Never, Restricted ports, Allow all | Restricted ports |
 | Browser, public internet | Never, Ask, Allow | Ask |
+| Agents use the graphics card | Allow, Never | Never |
 
 It uses [bubblewrap](https://github.com/containers/bubblewrap) and [pasta](https://passt.top) on Linux, Seatbelt on macOS, and the process sandbox of Windows 11. Older versions of Windows and Windows Server have no sandbox, and agents run without one there.
 
@@ -244,6 +245,17 @@ You can turn it off, in the settings of Outpost or with `outpost permissions --s
 - **A change counts for agents that start afterwards.** One that runs keeps what it started with until you [restart it](#after-a-change), in both directions.
 
 On a system that has no sandbox, you didn't choose to go without. So the tools of Outpost stay in the folder there, but commands can open whatever you can.
+
+### The graphics card
+
+With "Agents use the graphics card", what agents run can render and compute on it, such as Blender or a training with CUDA. It is for all agents on this computer, those of others too. It is there on Linux and macOS, when there is a card.
+
+**It is off because of the driver.** A driver is a large piece of code in the kernel, with all rights on the computer. With the setting on, everything that an agent runs can talk to it, and an error in the driver can be a way out of the sandbox. It also takes time and memory of the card from your other programs.
+
+- **On Linux,** the sandbox gets the files of the card for rendering and computing (`/dev/dri/renderD*`, `/dev/nvidia0` and so on, `/dev/nvidiactl`, `/dev/nvidia-uvm` and `/dev/nvidia-uvm-tools`), and can read which card it is. The screens, the keyboard and the mouse stay closed. Containers don't get the card.
+- **On macOS,** commands get what Metal needs.
+- **On Windows,** the sandbox doesn't close the graphics card, so there is no setting.
+- An agent that runs keeps what it started with until you [restart it](#after-a-change).
 
 ### Guarded browser
 

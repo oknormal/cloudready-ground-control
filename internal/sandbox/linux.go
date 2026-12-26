@@ -163,6 +163,11 @@ func (b *box) build() (err error) {
 	if resolv, err := filepath.EvalSymlinks("/etc/resolv.conf"); err == nil {
 		system = append(system, mount{"--ro-bind", filepath.Join(b.Dir, "resolv.conf"), resolv})
 	}
+	devices := []mount{}
+	if c.Graphics {
+		opened, both := graphics()
+		devices, system = opened, append(system, both...)
+	}
 	shared := bind("--ro-bind", c.Programs...)
 	for _, p := range []string{".gitconfig", ".config/git/config", ".config/git/ignore"} {
 		p = filepath.Join(b.Home, p)
@@ -241,7 +246,7 @@ func (b *box) build() (err error) {
 		return err
 	}
 	ways, back = append(ways, doorOut...), append(back, doorIn...)
-	outer := slices.Concat(system, []mount{{"--tmpfs", "", b.Home}, {"--bind", b.Dir + "/tmp", "/tmp"}}, bind("--bind", b.Dir),
+	outer := slices.Concat(system, devices, []mount{{"--tmpfs", "", b.Home}, {"--bind", b.Dir + "/tmp", "/tmp"}}, bind("--bind", b.Dir),
 		bind("--ro-bind", b.Dir+"/box.json"), []mount{{"--ro-bind", b.Dir + "/box.json", boxFile}},
 		shared, once, bind("--bind", c.Agent...), bind("--ro-bind", c.AgentRead...), standing, ways)
 	// The inner box is made in the outer one, where this program is elsewhere
