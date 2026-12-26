@@ -450,7 +450,9 @@ func (s *session) follow(ctx context.Context, lines <-chan message, ended chan e
 			case "system":
 				if m.Subtype == "init" {
 					begun.Stop()
-					os.Remove(s.written)   // it has the starting prompt in it, which is kept on no disk
+					if err := gone(s.written); err != nil { // it has the starting prompt in it, which is kept on no disk
+						s.host.Log("The file with its instructions is still there: %v", err)
+					}
 					if s.id != m.Session { // told again with each turn
 						s.id = m.Session
 						s.host.Running(s.id)

@@ -20,6 +20,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/url"
 	"os"
@@ -193,6 +194,21 @@ func removed(dir string) {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
+}
+
+// gone deletes a file. On Windows that doesn't work while something has it open, such as a program that looks for viruses. When it stays open, the file is
+// emptied, which works then.
+func gone(file string) (err error) {
+	for range 50 {
+		if err = os.Remove(file); err == nil || errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if os.Truncate(file, 0) == nil {
+		return nil
+	}
+	return err
 }
 
 func (r *Runner) self() (string, error) {
