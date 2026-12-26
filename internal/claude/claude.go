@@ -260,6 +260,7 @@ func (s *session) start(work string, cmd **exec.Cmd, said *tail) (end func(), er
 	if err != nil {
 		return nil, err
 	}
+	s.written = filepath.Join(own, "instructions.md")
 	argv := append(append([]string{s.program}, args...), s.runner.More...)
 	// The box on Linux ends everything by itself. Elsewhere something has to be in between
 	holding := s.box == nil || s.box.Limits().AgentOutside

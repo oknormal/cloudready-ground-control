@@ -39,6 +39,7 @@ type session struct {
 	// It goes on with the session of an earlier Job, and hears what is different: `about` are its instructions, without those of its project.
 	restarted bool
 	about     string
+	written   string           // the file with its instructions, which goes once Claude Code has read it
 	id        string           // of the session, to go on with it after a crash
 	box       sandbox.Box      // nil without a sandbox
 	direct    bool             // CloudReady is on this computer, and its port open in the box
@@ -449,6 +450,7 @@ func (s *session) follow(ctx context.Context, lines <-chan message, ended chan e
 			case "system":
 				if m.Subtype == "init" {
 					begun.Stop()
+					os.Remove(s.written)   // it has the starting prompt in it, which is kept on no disk
 					if s.id != m.Session { // told again with each turn
 						s.id = m.Session
 						s.host.Running(s.id)
