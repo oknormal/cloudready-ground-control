@@ -3,7 +3,15 @@
     "type": "connected",
     "connection": "connection_7k2mq9xw4hvb3n8rt5pd",
     "name": "office-desktop",
-    "runner": "person_7c2xk9wd4hn8rpzvb3tq"
+    "runner": "person_7c2xk9wd4hn8rpzvb3tq",
+    "promptKept": true
+  },
+  {
+    "type": "connected",
+    "connection": "connection_7k2mq9xw4hvb3n8rt5pd",
+    "name": "office-desktop",
+    "runner": "person_7c2xk9wd4hn8rpzvb3tq",
+    "promptKept": false
   },
   {
     "type": "products",
@@ -53,22 +61,6 @@
     "products": []
   },
   {
-    "type": "change-prompt",
-    "change": "change_d7wq3kz8nt5xb2hm9vrc",
-    "text": "This computer has an RTX 4090.\nUse it for training and for rendering videos.\nTests need Docker.",
-    "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-    "by": "Sam Rivera",
-    "agent": true
-  },
-  {
-    "type": "change-prompt",
-    "change": "change_x2nb6tk9wq4hz7mv3rdc",
-    "text": "",
-    "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-    "by": "Sam Rivera",
-    "agent": false
-  },
-  {
     "type": "called",
     "name": "Büro 💻"
   },
@@ -88,7 +80,8 @@
       "id": "person_7c2xk9wd4hn8rpzvb3tq",
       "name": "Sam Rivera"
     },
-    "own": true
+    "own": true,
+    "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos."
   },
   {
     "type": "start",
@@ -106,7 +99,8 @@
       "id": "person_7c2xk9wd4hn8rpzvb3tq",
       "name": "Sam Rivera"
     },
-    "own": true
+    "own": true,
+    "prompt": ""
   },
   {
     "type": "start",
@@ -124,7 +118,8 @@
       "id": "person_7c2xk9wd4hn8rpzvb3tq",
       "name": "Sam Rivera"
     },
-    "own": true
+    "own": true,
+    "prompt": ""
   },
   {
     "type": "start",
@@ -142,7 +137,8 @@
     "own": false,
     "key": "5a0e9c27d4b1436f8e72b0c5d9f3a618",
     "lasts": 600000,
-    "takes": ""
+    "takes": "",
+    "prompt": ""
   },
   {
     "type": "end",

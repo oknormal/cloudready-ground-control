@@ -42,10 +42,13 @@ func reads[M Message](t *testing.T, file string, version int, read func([]byte, 
 	for _, one := range all {
 		version := version
 		var hello struct {
-			Protocol int `json:"protocol"`
+			Type     string `json:"type"`
+			Protocol int    `json:"protocol"`
 		}
 		if json.Unmarshal(one, &hello) == nil && hello.Protocol != 0 {
 			version = hello.Protocol
+		} else if hello.Type == (Prompt{}).kind() { // only a version before Telling has it
+			version = Sharing
 		}
 		m, err := read(one, version)
 		if err != nil {
@@ -70,15 +73,15 @@ func reads[M Message](t *testing.T, file string, version int, read func([]byte, 
 }
 
 func TestReadsTheExamples(t *testing.T) {
-	reads(t, "from-server.json", Version, ReadFromServer, "connected", "products", "change-prompt", "called", "start", "key", "name", "stop", "interrupt", "notify", "end", "answer", "choose")
-	reads(t, "from-server-5.json", Sharing, ReadFromServer, "products", "show")
-	reads(t, "from-computer.json", Version, ReadFromComputer, "hello", "agent", "ask", "answered", "products", "prompt", "kept", "usage", "leave", "needs", "withdraw", "new-key", "wake", "terminals", "blocked", "ended", "alive")
+	reads(t, "from-server.json", Version, ReadFromServer, "connected", "products", "called", "start", "key", "name", "stop", "interrupt", "notify", "end", "answer", "choose")
+	reads(t, "from-server-5.json", Sharing, ReadFromServer, "connected", "start", "products", "show")
+	reads(t, "from-computer.json", Version, ReadFromComputer, "hello", "agent", "ask", "answered", "products", "prompt", "usage", "leave", "needs", "withdraw", "new-key", "wake", "terminals", "blocked", "ended", "alive")
 }
 
 func TestReadsWhatIsInThem(t *testing.T) {
 	var all []jsontext.Value
 	example(t, "from-server.json", &all)
-	m, err := ReadFromServer(all[6], Version)
+	m, err := ReadFromServer(all[5], Version)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,6 +90,7 @@ func TestReadsWhatIsInThem(t *testing.T) {
 		Product: Product{ID: "prod_w5h9kx3nq7tb2mdz8vfr", Name: "CloudReady"},
 		Key:     "3f9a1c7e5b2d4860af13c92e7b6d5048", Lasts: 600_000,
 		By: Person{ID: "person_7c2xk9wd4hn8rpzvb3tq", Name: "Sam Rivera"}, Own: true,
+		Prompt: "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
 	}
 	if m != want {
 		t.Errorf("got %+v", m)
@@ -166,12 +170,13 @@ func TestCountsCharactersAndNotBytes(t *testing.T) {
 
 func TestThePromptIsLinesOfText(t *testing.T) {
 	for _, good := range []string{"", "One line", "Two\n\tlines", strings.Repeat("💻", MaxPrompt)} {
-		if _, err := Write(Prompt{good, Here}, Version); err != nil {
+		m := Start{Start: "start_a", Chat: "chat_a", Product: Product{"prod_a", "Shop"}, Key: strings.Repeat("a", 32), Lasts: 1, By: Person{"person_a", "Sam"}, Own: true, Prompt: good}
+		if _, err := Write(m, Version); err != nil {
 			t.Error(err)
 		}
 	}
 	for _, bad := range []string{strings.Repeat("a", MaxPrompt+1), "a\r\nb", "a\rb", "a\x00b", "\x1b[2J", "a\u0085b", "a\x7f", "half \xff"} {
-		if _, err := Write(Prompt{bad, Here}, Version); err == nil || strings.Contains(err.Error(), bad) {
+		if _, err := Write(Prompt{bad}, Sharing); err == nil || strings.Contains(err.Error(), bad) {
 			t.Errorf("%.20q: %v", bad, err)
 		}
 	}
@@ -198,17 +203,6 @@ func TestNoMoreThanFit(t *testing.T) {
 	for _, more := range []Message{products(append(people, people[0])), hello(append(may, may[0]))} {
 		if _, err := Write(more, Version); err == nil {
 			t.Errorf("wrote a %s with more people than fit", more.kind())
-		}
-	}
-}
-
-func TestAPromptIsKnownByItsHash(t *testing.T) {
-	for text, want := range map[string]string{
-		"":      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-		"Größe": "aedc3f80989a6546962705852b2f4a481dbd1e490760693525c3724bacab3f50",
-	} {
-		if got := PromptHash(text); got != want {
-			t.Errorf("%q is %s", text, got)
 		}
 	}
 }
@@ -304,28 +298,36 @@ func TestSpeaksWithOneBeforeTelling(t *testing.T) {
 	}
 	same(t, []byte(products), back)
 
-	data, err := Write(Prompt{"Use the GPU.", Here}, Sharing)
+	// It keeps no starting prompt: it hears the one of this computer, and sends none with a start
+	data, err := Write(Prompt{"Use the GPU."}, Sharing)
 	if err != nil {
 		t.Fatal(err)
 	}
 	same(t, []byte(`{"type":"prompt","prompt":"Use the GPU."}`), data)
-	change := ChangePrompt{Change: "change_a", Was: PromptHash(""), By: "Sam"}
-	for _, m := range []Message{change, Kept{"change_a", PromptOff}, Usage{}} {
-		for version := Oldest; version < Telling; version++ {
-			if data, err := Write(m, version); err == nil {
-				t.Errorf("wrote %s for version %d", data, version)
-			}
+	start := Start{Start: "start_a", Chat: "chat_a", Product: Product{"prod_a", "Shop"}, Key: strings.Repeat("a", 32), Lasts: 1, By: Person{"person_a", "Sam"}, Own: true,
+		Prompt: "Use the GPU."}
+	for _, m := range []Message{Connected{Connection: "connection_a", Name: "desk", Runner: "person_a", PromptKept: true}, start} {
+		data, err := Write(m, Sharing)
+		if err != nil || strings.Contains(string(data), "prompt") || strings.Contains(string(data), "GPU") {
+			t.Errorf("wrote %s, %v", data, err)
+		}
+		if read, err := ReadFromServer(data, Version); err == nil {
+			t.Errorf("read as %+v", read)
+		}
+		if data, err = Write(m, Version); err != nil {
+			t.Fatal(err)
+		}
+		if read, err := ReadFromServer(data, Sharing); err == nil {
+			t.Errorf("read as %+v", read)
 		}
 	}
-	data, err = Write(change, Version)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if m, err := ReadFromServer(data, Sharing); err == nil {
-		t.Errorf("read as %+v", m)
-	}
-	if data, err := Write(Show{AgentLimit}, Version); err == nil {
+	if data, err := Write(Usage{}, Sharing); err == nil {
 		t.Errorf("wrote %s", data)
+	}
+	for _, m := range []Message{Show{AgentLimit}, Prompt{}} {
+		if data, err := Write(m, Version); err == nil {
+			t.Errorf("wrote %s", data)
+		}
 	}
 }
 
@@ -353,7 +355,7 @@ func TestSpeaksWithAnOlderCloudReady(t *testing.T) {
 		}
 		same(t, []byte(data), back)
 	}
-	now := strings.Replace(start, `"takes":""`, `"takes":"","by":{"id":"person_a","name":"Nora Lindqvist"},"own":false`, 1)
+	now := strings.Replace(start, `"takes":""`, `"takes":"","by":{"id":"person_a","name":"Nora Lindqvist"},"own":false,"prompt":""`, 1)
 	if _, err := ReadFromServer([]byte(now), Version); err != nil {
 		t.Error(err)
 	}

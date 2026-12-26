@@ -74,6 +74,7 @@ type Server struct {
 	account    string          // who said yes to that
 	products   []protocol.ForProduct
 	runner     string
+	keeps      bool
 	keyFor     *protocol.Offered
 	gives      bool
 	given      int
@@ -165,6 +166,13 @@ func (s *Server) RunBy(person string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.runner = person
+}
+
+// KeepsPrompt has each Connected from now on say that CloudReady keeps the starting prompt of the computer.
+func (s *Server) KeepsPrompt() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.keeps = true
 }
 
 // version is the protocol of the connection that is there.
@@ -443,7 +451,7 @@ func (s *Server) connect(w http.ResponseWriter, r *http.Request, body []byte) {
 			s.got = append(s.got, m)
 		}
 	}
-	begin := []protocol.FromServer{protocol.Connected{Connection: id, Name: "office-desktop", Runner: s.runner}}
+	begin := []protocol.FromServer{protocol.Connected{Connection: id, Name: "office-desktop", Runner: s.runner, PromptKept: s.keeps}}
 	if hello.Protocol >= protocol.Sharing {
 		begin = append(begin, protocol.Products{Products: s.products})
 	}

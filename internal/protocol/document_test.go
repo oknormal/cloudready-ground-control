@@ -52,8 +52,8 @@ func TestTheDocumentHasTheExamples(t *testing.T) {
 			t.Errorf("not in the examples:\n%s", block[1])
 		}
 	}
-	for _, m := range []Message{Connected{}, Products{}, ChangePrompt{}, Called{}, Show{}, Start{}, Key{}, Name{}, Stop{}, Interrupt{}, Notify{}, End{}, Answer{}, Choose{},
-		Hello{}, Agent{}, AskPerson{}, Answered{}, ProductsHere{}, Prompt{}, Kept{}, Usage{}, Leave{}, Needs{}, Withdraw{}, NewKey{}, Wake{}, Terminals{}, Migrate{}, Blocked{}, Ended{}, Alive{}} {
+	for _, m := range []Message{Connected{}, Products{}, Called{}, Show{}, Start{}, Key{}, Name{}, Stop{}, Interrupt{}, Notify{}, End{}, Answer{}, Choose{},
+		Hello{}, Agent{}, AskPerson{}, Answered{}, ProductsHere{}, Prompt{}, Usage{}, Leave{}, Needs{}, Withdraw{}, NewKey{}, Wake{}, Terminals{}, Migrate{}, Blocked{}, Ended{}, Alive{}} {
 		side := "from the computer"
 		if _, ok := m.(FromServer); ok {
 			side = "from CloudReady"

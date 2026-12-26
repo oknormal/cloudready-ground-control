@@ -1,5 +1,83 @@
 [
   {
+    "type": "connected",
+    "connection": "connection_7k2mq9xw4hvb3n8rt5pd",
+    "name": "office-desktop",
+    "runner": "person_7c2xk9wd4hn8rpzvb3tq"
+  },
+  {
+    "type": "start",
+    "start": "start_q4z8nw2kfy7cx5hb9mtj",
+    "chat": "chat_m3vb7tq2xk9wd4hn8rpz",
+    "name": "Agent interactions",
+    "product": {
+      "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+      "name": "CloudReady"
+    },
+    "key": "3f9a1c7e5b2d4860af13c92e7b6d5048",
+    "lasts": 600000,
+    "takes": "",
+    "by": {
+      "id": "person_7c2xk9wd4hn8rpzvb3tq",
+      "name": "Sam Rivera"
+    },
+    "own": true
+  },
+  {
+    "type": "start",
+    "start": "start_x7r2dv5mbq9tk3wz8nhc",
+    "chat": "chat_h8nz4wk6tb3qx9mv2dcr",
+    "name": "",
+    "product": {
+      "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+      "name": "CloudReady"
+    },
+    "key": "c04e8b27d19f4a63b5e07f8216dc93ab",
+    "lasts": 600000,
+    "takes": "",
+    "by": {
+      "id": "person_7c2xk9wd4hn8rpzvb3tq",
+      "name": "Sam Rivera"
+    },
+    "own": true
+  },
+  {
+    "type": "start",
+    "start": "start_n6tk3hx9vq2wz8bm4rdf",
+    "chat": "chat_z5mb8rx3kw7qt2hn9vdc",
+    "name": "Faster payment queue",
+    "product": {
+      "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+      "name": "CloudReady"
+    },
+    "key": "e82b5d0c7f4149a6b3d81c60f7a295e4",
+    "lasts": 600000,
+    "takes": "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04",
+    "by": {
+      "id": "person_7c2xk9wd4hn8rpzvb3tq",
+      "name": "Sam Rivera"
+    },
+    "own": true
+  },
+  {
+    "type": "start",
+    "start": "start_b2wd9hk4xz7qm5tv8nrc",
+    "chat": "other_v8nq3tz6xk2wm9hb4rdc",
+    "name": "",
+    "product": {
+      "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+      "name": "CloudReady"
+    },
+    "by": {
+      "id": "person_n4hq8zk2vw7xb5tm9rdc",
+      "name": "Nora Lindqvist"
+    },
+    "own": false,
+    "key": "5a0e9c27d4b1436f8e72b0c5d9f3a618",
+    "lasts": 600000,
+    "takes": ""
+  },
+  {
     "type": "products",
     "products": [
       {

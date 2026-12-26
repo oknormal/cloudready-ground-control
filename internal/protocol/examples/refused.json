@@ -29,117 +29,6 @@
       }
     },
     {
-      "why": "Another starting prompt that doesn't say what it is based on",
-      "message": {
-        "type": "change-prompt",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "text": "Use the GPU.",
-        "by": "Sam Rivera",
-        "agent": true
-      }
-    },
-    {
-      "why": "Another starting prompt that says with its text what it is based on",
-      "message": {
-        "type": "change-prompt",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "text": "Use the GPU.",
-        "was": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
-        "by": "Sam Rivera",
-        "agent": true
-      }
-    },
-    {
-      "why": "Another starting prompt without its id",
-      "message": {
-        "type": "change-prompt",
-        "text": "Use the GPU.",
-        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-        "by": "Sam Rivera",
-        "agent": true
-      }
-    },
-    {
-      "why": "Another starting prompt that doesn't say who wrote it",
-      "message": {
-        "type": "change-prompt",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "text": "Use the GPU.",
-        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-        "by": "",
-        "agent": true
-      }
-    },
-    {
-      "why": "Another starting prompt that doesn't say whether an agent proposed it",
-      "message": {
-        "type": "change-prompt",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "text": "Use the GPU.",
-        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-        "by": "Sam Rivera"
-      }
-    },
-    {
-      "why": "Another starting prompt with a permission",
-      "message": {
-        "type": "change-prompt",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "text": "Use the GPU.",
-        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-        "by": "Sam Rivera",
-        "agent": true,
-        "permissions": {
-          "deploy": "allow"
-        }
-      }
-    },
-    {
-      "why": "Another starting prompt for one product",
-      "message": {
-        "type": "change-prompt",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "text": "Use the GPU.",
-        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-        "by": "Sam Rivera",
-        "agent": true,
-        "product": "prod_w5h9kx3nq7tb2mdz8vfr"
-      }
-    },
-    {
-      "why": "Another starting prompt that is too long",
-      "message": {
-        "type": "change-prompt",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-        "by": "Sam Rivera",
-        "agent": true
-      }
-    },
-    {
-      "why": "Another starting prompt with a control character",
-      "message": {
-        "type": "change-prompt",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "text": "Use the GPU.\u001b[2J",
-        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-        "by": "Sam Rivera",
-        "agent": true
-      }
-    },
-    {
-      "why": "Another starting prompt with the line breaks of Windows",
-      "message": {
-        "type": "change-prompt",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "text": "Use the GPU.\r\nIt is fast.",
-        "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-        "by": "Sam Rivera",
-        "agent": true
-      }
-    },
-    {
       "why": "No type",
       "message": {
         "start": "start_q4z8nw2kfy7cx5hb9mtj"
@@ -147,7 +36,10 @@
     },
     {
       "why": "Not an object",
-      "message": ["stop", "start_q4z8nw2kfy7cx5hb9mtj"]
+      "message": [
+        "stop",
+        "start_q4z8nw2kfy7cx5hb9mtj"
+      ]
     },
     {
       "why": "A start with a command",
@@ -168,7 +60,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -190,7 +83,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -214,7 +108,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -236,7 +131,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -257,7 +153,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -278,7 +175,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -299,7 +197,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -320,7 +219,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -341,7 +241,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -362,7 +263,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -382,7 +284,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -403,7 +306,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -424,7 +328,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -481,7 +386,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -502,7 +408,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -523,7 +430,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -544,7 +452,8 @@
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -651,7 +560,8 @@
         "own": false,
         "key": "5a0e9c27d4b1436f8e72b0c5d9f3a618",
         "lasts": 600000,
-        "takes": ""
+        "takes": "",
+        "prompt": ""
       }
     },
     {
@@ -672,7 +582,8 @@
         "own": false,
         "key": "5a0e9c27d4b1436f8e72b0c5d9f3a618",
         "lasts": 600000,
-        "takes": "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        "takes": "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04",
+        "prompt": ""
       }
     },
     {
@@ -689,7 +600,8 @@
         "key": "3f9a1c7e5b2d4860af13c92e7b6d5048",
         "lasts": 600000,
         "takes": "",
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -709,7 +621,8 @@
         "by": {
           "id": "person_7c2xk9wd4hn8rpzvb3tq",
           "name": "Sam Rivera"
-        }
+        },
+        "prompt": ""
       }
     },
     {
@@ -731,7 +644,8 @@
           "name": "Sam Rivera",
           "email": "sam@example.com"
         },
-        "own": true
+        "own": true,
+        "prompt": ""
       }
     },
     {
@@ -739,7 +653,8 @@
       "message": {
         "type": "connected",
         "connection": "connection_7k2mq9xw4hvb3n8rt5pd",
-        "name": "office-desktop"
+        "name": "office-desktop",
+        "promptKept": true
       }
     },
     {
@@ -784,7 +699,9 @@
             "id": "prod_w5h9kx3nq7tb2mdz8vfr",
             "name": "CloudReady",
             "others": "everyone",
-            "people": ["Nora Lindqvist"],
+            "people": [
+              "Nora Lindqvist"
+            ],
             "work": "open",
             "users": []
           }
@@ -902,6 +819,135 @@
       "why": "A message of the computer",
       "message": {
         "type": "alive"
+      }
+    },
+    {
+      "why": "A start that doesn't say what the starting prompt is",
+      "message": {
+        "type": "start",
+        "start": "start_q4z8nw2kfy7cx5hb9mtj",
+        "chat": "chat_m3vb7tq2xk9wd4hn8rpz",
+        "name": "Agent interactions",
+        "product": {
+          "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+          "name": "CloudReady"
+        },
+        "key": "3f9a1c7e5b2d4860af13c92e7b6d5048",
+        "lasts": 600000,
+        "takes": "",
+        "by": {
+          "id": "person_7c2xk9wd4hn8rpzvb3tq",
+          "name": "Sam Rivera"
+        },
+        "own": true
+      }
+    },
+    {
+      "why": "A start with a starting prompt that is too long",
+      "message": {
+        "type": "start",
+        "start": "start_q4z8nw2kfy7cx5hb9mtj",
+        "chat": "chat_m3vb7tq2xk9wd4hn8rpz",
+        "name": "Agent interactions",
+        "product": {
+          "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+          "name": "CloudReady"
+        },
+        "key": "3f9a1c7e5b2d4860af13c92e7b6d5048",
+        "lasts": 600000,
+        "takes": "",
+        "by": {
+          "id": "person_7c2xk9wd4hn8rpzvb3tq",
+          "name": "Sam Rivera"
+        },
+        "own": true,
+        "prompt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "why": "A start with a starting prompt that has a control character",
+      "message": {
+        "type": "start",
+        "start": "start_q4z8nw2kfy7cx5hb9mtj",
+        "chat": "chat_m3vb7tq2xk9wd4hn8rpz",
+        "name": "Agent interactions",
+        "product": {
+          "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+          "name": "CloudReady"
+        },
+        "key": "3f9a1c7e5b2d4860af13c92e7b6d5048",
+        "lasts": 600000,
+        "takes": "",
+        "by": {
+          "id": "person_7c2xk9wd4hn8rpzvb3tq",
+          "name": "Sam Rivera"
+        },
+        "own": true,
+        "prompt": "Use the GPU.\u001b[2J"
+      }
+    },
+    {
+      "why": "A start with a starting prompt that has the line breaks of Windows",
+      "message": {
+        "type": "start",
+        "start": "start_q4z8nw2kfy7cx5hb9mtj",
+        "chat": "chat_m3vb7tq2xk9wd4hn8rpz",
+        "name": "Agent interactions",
+        "product": {
+          "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+          "name": "CloudReady"
+        },
+        "key": "3f9a1c7e5b2d4860af13c92e7b6d5048",
+        "lasts": 600000,
+        "takes": "",
+        "by": {
+          "id": "person_7c2xk9wd4hn8rpzvb3tq",
+          "name": "Sam Rivera"
+        },
+        "own": true,
+        "prompt": "Use the GPU.\r\nIt is fast."
+      }
+    },
+    {
+      "why": "A start with a starting prompt that is null",
+      "message": {
+        "type": "start",
+        "start": "start_q4z8nw2kfy7cx5hb9mtj",
+        "chat": "chat_m3vb7tq2xk9wd4hn8rpz",
+        "name": "Agent interactions",
+        "product": {
+          "id": "prod_w5h9kx3nq7tb2mdz8vfr",
+          "name": "CloudReady"
+        },
+        "key": "3f9a1c7e5b2d4860af13c92e7b6d5048",
+        "lasts": 600000,
+        "takes": "",
+        "by": {
+          "id": "person_7c2xk9wd4hn8rpzvb3tq",
+          "name": "Sam Rivera"
+        },
+        "own": true,
+        "prompt": null
+      }
+    },
+    {
+      "why": "A connection that doesn't say whether the starting prompt is kept",
+      "message": {
+        "type": "connected",
+        "connection": "connection_7k2mq9xw4hvb3n8rt5pd",
+        "name": "office-desktop",
+        "runner": "person_7c2xk9wd4hn8rpzvb3tq"
+      }
+    },
+    {
+      "why": "A connection with the starting prompt itself",
+      "message": {
+        "type": "connected",
+        "connection": "connection_7k2mq9xw4hvb3n8rt5pd",
+        "name": "office-desktop",
+        "runner": "person_7c2xk9wd4hn8rpzvb3tq",
+        "promptKept": true,
+        "prompt": "Use the GPU."
       }
     }
   ],
@@ -1021,7 +1067,9 @@
         "products": [
           {
             "id": "prod_w5h9kx3nq7tb2mdz8vfr",
-            "folders": ["~/dev/cloudready"]
+            "folders": [
+              "~/dev/cloudready"
+            ]
           }
         ],
         "permissions": {
@@ -1258,7 +1306,9 @@
       "why": "The key of an agent in a terminal, and not its hash",
       "message": {
         "type": "terminals",
-        "terminals": ["b7d2049fc16e4a538e0d7261fa93c5b8"]
+        "terminals": [
+          "b7d2049fc16e4a538e0d7261fa93c5b8"
+        ]
       }
     },
     {
@@ -1576,7 +1626,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "folder": "~/dev"
       }
     },
@@ -1636,7 +1688,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "folder": "~/dev"
       }
     },
@@ -1722,7 +1776,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"]
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ]
       }
     },
     {
@@ -1781,7 +1837,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"]
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ]
       }
     },
     {
@@ -1840,7 +1898,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"]
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ]
       }
     },
     {
@@ -1853,7 +1913,9 @@
         "exact": "npm run build &&\n  npm run deploy -- --name \"Größe\"",
         "folder": "~/dev/cloudready",
         "to": "admin",
-        "logins": ["AWS"],
+        "logins": [
+          "AWS"
+        ],
         "why": []
       }
     },
@@ -1867,7 +1929,9 @@
         "exact": "npm run build &&\n  npm run deploy -- --name \"Größe\"",
         "folder": "~/dev/cloudready",
         "to": "person",
-        "logins": ["AWS"],
+        "logins": [
+          "AWS"
+        ],
         "why": [],
         "login": "~/.aws"
       }
@@ -1921,7 +1985,9 @@
         "why": [
           {
             "permission": "deploy",
-            "found": ["npm publish"]
+            "found": [
+              "npm publish"
+            ]
           }
         ]
       }
@@ -1940,7 +2006,9 @@
         "why": [
           {
             "permission": "deploy",
-            "found": ["NPM run deploy"]
+            "found": [
+              "NPM run deploy"
+            ]
           }
         ]
       }
@@ -1959,7 +2027,9 @@
         "why": [
           {
             "permission": "deploy",
-            "found": ["build && npm run"]
+            "found": [
+              "build && npm run"
+            ]
           }
         ]
       }
@@ -1978,7 +2048,9 @@
         "why": [
           {
             "permission": "deploy",
-            "found": [""]
+            "found": [
+              ""
+            ]
           }
         ]
       }
@@ -1997,7 +2069,9 @@
         "why": [
           {
             "permission": "deploy",
-            "found": ["./deploy-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.sh"]
+            "found": [
+              "./deploy-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.sh"
+            ]
           }
         ]
       }
@@ -2016,7 +2090,12 @@
         "why": [
           {
             "permission": "deploy",
-            "found": ["npm", "run", "build", "deploy"]
+            "found": [
+              "npm",
+              "run",
+              "build",
+              "deploy"
+            ]
           }
         ]
       }
@@ -2082,7 +2161,9 @@
           },
           {
             "permission": "deploy",
-            "found": ["npm run deploy"]
+            "found": [
+              "npm run deploy"
+            ]
           }
         ]
       }
@@ -2216,7 +2297,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"]
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ]
       }
     },
     {
@@ -2275,7 +2358,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"]
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ]
       }
     },
     {
@@ -2306,40 +2391,35 @@
     {
       "why": "A starting prompt without its text",
       "message": {
-        "type": "prompt",
-        "by": "here"
+        "type": "prompt"
       }
     },
     {
       "why": "A starting prompt that is null",
       "message": {
         "type": "prompt",
-        "prompt": null,
-        "by": "here"
+        "prompt": null
       }
     },
     {
       "why": "A starting prompt that is too long",
       "message": {
         "type": "prompt",
-        "prompt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "by": "here"
+        "prompt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
     },
     {
       "why": "A starting prompt with a control character",
       "message": {
         "type": "prompt",
-        "prompt": "Use the GPU.\u001b[2J",
-        "by": "here"
+        "prompt": "Use the GPU.\u001b[2J"
       }
     },
     {
       "why": "A starting prompt with the line breaks of Windows",
       "message": {
         "type": "prompt",
-        "prompt": "Use the GPU.\r\nIt is fast.",
-        "by": "here"
+        "prompt": "Use the GPU.\r\nIt is fast."
       }
     },
     {
@@ -2347,33 +2427,7 @@
       "message": {
         "type": "prompt",
         "prompt": "Use the GPU.",
-        "product": "prod_w5h9kx3nq7tb2mdz8vfr",
-        "by": "here"
-      }
-    },
-    {
-      "why": "A starting prompt that says with a sentence where it was changed",
-      "message": {
-        "type": "prompt",
-        "prompt": "Use the GPU.",
-        "by": "in the window"
-      }
-    },
-    {
-      "why": "A change that wasn't taken for a reason that there isn't",
-      "message": {
-        "type": "kept",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "why": "too-long"
-      }
-    },
-    {
-      "why": "A change that wasn't taken, with the text that is there",
-      "message": {
-        "type": "kept",
-        "change": "change_d7wq3kz8nt5xb2hm9vrc",
-        "why": "changed",
-        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos."
+        "product": "prod_w5h9kx3nq7tb2mdz8vfr"
       }
     },
     {
@@ -2478,10 +2532,11 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "websites": 42,
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -2552,7 +2607,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu 24.04",
           "cpu": "Ryzen 9 7950X",
@@ -2570,7 +2627,6 @@
         },
         "websites": 42,
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -2641,7 +2697,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu 24.04",
           "cpu": "Ryzen 9 7950X",
@@ -2660,7 +2718,6 @@
         },
         "websites": 42,
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -2731,7 +2788,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu\n24.04",
           "cpu": "Ryzen 9 7950X",
@@ -2749,7 +2808,6 @@
         },
         "websites": 42,
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -2820,7 +2878,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu 24.04",
           "cpu": "Ryzen 9 7950X",
@@ -2838,7 +2898,6 @@
         },
         "websites": 42,
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -2909,7 +2968,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu 24.04",
           "cpu": "Ryzen 9 7950X",
@@ -2959,7 +3020,6 @@
         },
         "websites": 42,
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -3030,7 +3090,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu 24.04",
           "cpu": "Ryzen 9 7950X",
@@ -3046,9 +3108,10 @@
           "docker": true,
           "browser": true
         },
-        "websites": ["example.com"],
+        "websites": [
+          "example.com"
+        ],
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -3119,7 +3182,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu 24.04",
           "cpu": "Ryzen 9 7950X",
@@ -3136,95 +3201,6 @@
           "browser": true
         },
         "websites": 42,
-        "promptFrom": true,
-        "people": [
-          {
-            "id": "person_n4hq8zk2vw7xb5tm9rdc",
-            "newChat": "ask",
-            "edit": "allow",
-            "commands": "allow",
-            "commit": "allow",
-            "pullRequest": "allow",
-            "pushMain": "never",
-            "deploy": "never"
-          }
-        ]
-      }
-    },
-    {
-      "why": "No word about whether the prompt can be changed from CloudReady",
-      "message": {
-        "type": "hello",
-        "protocol": 6,
-        "version": "0.6.0",
-        "name": "office-desktop",
-        "system": "linux",
-        "products": [
-          {
-            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
-            "folder": "~/products/cloudready",
-            "alone": true,
-            "others": "yes"
-          },
-          {
-            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
-            "folder": "~/dev",
-            "alone": false,
-            "others": "asked"
-          },
-          {
-            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
-            "folder": "",
-            "alone": false,
-            "others": "no"
-          }
-        ],
-        "permissions": {
-          "newChat": "allow",
-          "edit": "allow",
-          "commands": "allow",
-          "internet": "allow",
-          "commit": "allow",
-          "pullRequest": "allow",
-          "pushMain": "never",
-          "deploy": "ask"
-        },
-        "othersMay": {
-          "pushMain": "runner",
-          "deploy": "never"
-        },
-        "sandbox": "on",
-        "agentLimit": 6,
-        "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
-        "agents": [
-          {
-            "start": "start_q4z8nw2kfy7cx5hb9mtj",
-            "state": "running"
-          },
-          {
-            "start": "start_k5bx8hw3zt6nq2mv9rdc",
-            "state": "failed",
-            "reason": "crashed"
-          }
-        ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
-        "computer": {
-          "system": "Ubuntu 24.04",
-          "cpu": "Ryzen 9 7950X",
-          "cores": 16,
-          "memory": 67108864000,
-          "storage": 1967317549056,
-          "graphics": [
-            {
-              "name": "NVIDIA RTX 4090",
-              "memory": 25757220864
-            }
-          ],
-          "docker": true,
-          "browser": true
-        },
-        "websites": 42,
-        "graphicsForAgents": false,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -3295,7 +3271,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu 24.04",
           "cpu": "Ryzen 9 7950X",
@@ -3313,7 +3291,6 @@
         },
         "websites": 42,
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -3385,7 +3362,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu 24.04",
           "cpu": "Ryzen 9 7950X",
@@ -3403,7 +3382,6 @@
         },
         "websites": 42,
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -3475,7 +3453,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu 24.04",
           "cpu": "Ryzen 9 7950X",
@@ -3493,7 +3473,6 @@
         },
         "websites": 42,
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -3564,7 +3543,9 @@
             "reason": "crashed"
           }
         ],
-        "terminals": ["a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
         "computer": {
           "system": "Ubuntu 24.04",
           "cpu": "Ryzen 9 7950X",
@@ -3582,7 +3563,6 @@
         },
         "websites": 42,
         "graphicsForAgents": false,
-        "promptFrom": true,
         "people": [
           {
             "id": "person_n4hq8zk2vw7xb5tm9rdc",
@@ -3593,6 +3573,186 @@
             "pullRequest": "allow",
             "pushMain": "never",
             "deploy": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "why": "An empty starting prompt in the hello of 6",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
+          }
+        ]
+      }
+    },
+    {
+      "why": "A starting prompt with a control character, in the hello of 6",
+      "message": {
+        "type": "hello",
+        "protocol": 6,
+        "version": "0.6.0",
+        "name": "office-desktop",
+        "system": "linux",
+        "products": [
+          {
+            "product": "prod_w5h9kx3nq7tb2mdz8vfr",
+            "folder": "~/products/cloudready",
+            "alone": true,
+            "others": "yes"
+          },
+          {
+            "product": "prod_k2m7tq9xw4hvb3n8rzcd",
+            "folder": "~/dev",
+            "alone": false,
+            "others": "asked"
+          },
+          {
+            "product": "prod_q8zt4nw6kx3hv9mb2rfc",
+            "folder": "",
+            "alone": false,
+            "others": "no"
+          }
+        ],
+        "permissions": {
+          "newChat": "allow",
+          "edit": "allow",
+          "commands": "allow",
+          "internet": "allow",
+          "commit": "allow",
+          "pullRequest": "allow",
+          "pushMain": "never",
+          "deploy": "ask"
+        },
+        "othersMay": {
+          "pushMain": "runner",
+          "deploy": "never"
+        },
+        "sandbox": "on",
+        "agentLimit": 6,
+        "prompt": "Use the GPU.\u001b[2J",
+        "agents": [
+          {
+            "start": "start_q4z8nw2kfy7cx5hb9mtj",
+            "state": "running"
+          },
+          {
+            "start": "start_k5bx8hw3zt6nq2mv9rdc",
+            "state": "failed",
+            "reason": "crashed"
+          }
+        ],
+        "terminals": [
+          "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04"
+        ],
+        "computer": {
+          "system": "Ubuntu 24.04",
+          "cpu": "Ryzen 9 7950X",
+          "cores": 16,
+          "memory": 67108864000,
+          "storage": 1967317549056,
+          "graphics": [
+            {
+              "name": "NVIDIA RTX 4090",
+              "memory": 25757220864
+            }
+          ],
+          "docker": true,
+          "browser": true
+        },
+        "websites": 42,
+        "graphicsForAgents": false,
+        "people": [
+          {
+            "id": "person_n4hq8zk2vw7xb5tm9rdc",
+            "newChat": "ask",
+            "edit": "allow",
+            "commands": "allow",
+            "commit": "allow",
+            "pullRequest": "allow",
+            "pushMain": "never",
+            "deploy": "never"
           }
         ]
       }

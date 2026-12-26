@@ -15,12 +15,11 @@ This document describes all messages between CloudReady and Outpost. CloudReady 
 | [`name`](#name) | Call the chat something else in Outpost |
 | [`products`](#products) | Say which products this computer is connected to. A new one makes Outpost ask the person there |
 | [`called`](#called) | Call the computer something else in Outpost |
-| [`change-prompt`](#change-prompt) | Use another starting prompt, which the person who runs this computer wrote or agreed to in CloudReady |
 | [`show`](#show) | Only from a CloudReady before protocol 6: open the setting for the number of agents, for the person to change it there |
 
-**No message from CloudReady has a command, a path, a permission or a setting in it, with one exception.** What it sends is ids, a key for the chat, yes or no, one of two choices, names to show, whether a product is paused, and who can use it. The folder of a product and the permissions are looked up on the computer, and only change there.
+**No message to an Outpost has a command, a path or a permission, and none changes a setting.** What CloudReady sends is ids, a key for the chat, yes or no, one of two choices, names to show, whether a product is paused, who can use it, and the starting prompt. The folder of a product and the permissions are looked up on the computer, and only change there. Outpost says by itself which agents run, so there is no message that asks for it.
 
-**The one exception is the starting prompt.** [`change-prompt`](#change-prompt) has another text for it. That text only informs agents: what they may do is checked by Outpost, whatever it says. Only the person who runs the computer can change it in CloudReady, Outpost says it on the desktop each time, and the setting "Prompt changed from CloudReady" on the computer refuses it. Outpost says by itself which agents run, so there is no message that asks for it.
+**The starting prompt is text for one agent, as its first message is.** The person who runs the computer writes it in CloudReady, which keeps it and sends it with each [`start`](#start). It informs the agent and allows it nothing: what an agent may do is checked by Outpost, whatever the text says.
 
 **The only program that CloudReady can have ended, apart from the agents of Outpost, is a Claude Code in a terminal** that is connected to this same CloudReady, and only after an agent was started to take over from it. [`end`](#end) says what Outpost checks before that.
 
@@ -69,7 +68,7 @@ The computer sends its messages one after another, in the order in which things 
 
 When someone presses "Disconnect" in CloudReady, the server closes the connection. The computer tries to connect again about a second later, gets 401, and stops its agents. When the connection was lost before in the last minute, that try can come [later](#losing-the-connection). There is no message for it. A computer that is offline then hears it when it is back, and until then its agents have only lost their chats.
 
-**One connection for each computer.** A new one takes the place of the one before, which CloudReady closes. When something in the `hello` changes, such as a permission, Outpost connects anew with another `hello`. Its agents don't notice. When only its products are different, it sends [`products`](#products-1), and when only the starting prompt is, [`prompt`](#prompt). How busy it is says [`usage`](#usage).
+**One connection for each computer.** A new one takes the place of the one before, which CloudReady closes. When something in the `hello` changes, such as a permission, Outpost connects anew with another `hello`. Its agents don't notice. When only its products are different, it sends [`products`](#products-1). How busy it is says [`usage`](#usage).
 
 ## What is refused
 
@@ -77,7 +76,7 @@ Both sides refuse a message when any of this is true. Then nothing in it counts:
 
 - Its `type` isn't in this document, or belongs to the other side
 - It has a field that isn't here. `path` in a `start` isn't ignored: the whole message is refused
-- A field is missing or `null`. Only `reason` and `resets` can be missing, and only where it says so
+- A field is missing or `null`. Only `reason`, `resets` and the `prompt` of a `hello` can be missing, and only where it says so. Where they are, they aren't empty
 - A value doesn't fit, or it is too large
 
 Outpost writes in its log that it refused something, and of what type, but not what was in it: that could be a key. The connection stays. CloudReady answers with 400.
@@ -104,7 +103,8 @@ The first message on every connection.
   "type": "connected",
   "connection": "connection_7k2mq9xw4hvb3n8rt5pd",
   "name": "office-desktop",
-  "runner": "person_7c2xk9wd4hn8rpzvb3tq"
+  "runner": "person_7c2xk9wd4hn8rpzvb3tq",
+  "promptKept": true
 }
 ```
 
@@ -113,6 +113,9 @@ The first message on every connection.
 | `connection` | Id. Goes in the address for the computer's messages |
 | `name` | What the computer is called in CloudReady. Line, 1 to 200 characters |
 | `runner` | Id of the person who runs this computer: the one of the account that it is connected to |
+| `promptKept` | Whether CloudReady keeps the [starting prompt](#start) of this computer, also when that is empty |
+
+**With `promptKept`, Outpost deletes the starting prompt that it kept itself before protocol 6** from its settings. Until then it is in each [`hello`](#hello).
 
 **Outpost keeps the first `runner` that it hears** after a setup, a login, or the update to a version that knows this. When a later one is somebody else, no agent starts until the person logs out and in again, and the log says why. After a login with another account, all agreements about agents of others are over.
 
@@ -179,7 +182,8 @@ Start an agent for a chat.
   "lasts": 600000,
   "takes": "",
   "by": { "id": "person_7c2xk9wd4hn8rpzvb3tq", "name": "Sam Rivera" },
-  "own": true
+  "own": true,
+  "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos."
 }
 ```
 
@@ -194,6 +198,11 @@ Start an agent for a chat.
 | `takes` | The agent in a terminal that this one takes over from: 64 of `0-9 a-f`, one of those in [`terminals`](#terminals). Empty when there is none, and always with `own` false. It can work outside of the folder |
 | `by` | The person of the chat: `id`, and `name`, a line of 1 to 200 characters |
 | `own` | Whether that is the person who runs this computer |
+| `prompt` | The starting prompt of the computer. Empty when there is none |
+
+**The starting prompt** is what the person who runs the computer wrote for all agents on it, such as what it has and what they can try. CloudReady keeps it, and sends it with every `start`, also for agents of others. It has 0 to 4,000 characters. It can have line breaks (`\n`) and tabs, and no other control characters, so a `\r` is refused too. What is too long is refused on both sides, and never cut.
+
+Outpost gives it to this agent, after what Outpost itself tells it, and marked as words of that person. It doesn't keep it in its settings, in what it remembers of starts, or in its log. An agent has the one of its `start` for as long as it is there, also when Outpost starts its program again, such as for other permissions. After Outpost itself was started again, the agents that were there are `cut-off`, and a new `start` has the prompt anew.
 
 **Outpost doesn't believe `own`.** It compares `by` with the `runner` that it keeps. When both don't say the same, nothing starts, and the start gets `failed` with `not-shared`.
 
@@ -210,7 +219,8 @@ Start an agent for a chat.
   "own": false,
   "key": "5a0e9c27d4b1436f8e72b0c5d9f3a618",
   "lasts": 600000,
-  "takes": ""
+  "takes": "",
+  "prompt": ""
 }
 ```
 
@@ -239,7 +249,8 @@ Start an agent for a chat.
   "lasts": 600000,
   "takes": "a5b8ad99093d6d25d05606a8cf13af974719bb6753971c2740836753eeed4a04",
   "by": { "id": "person_7c2xk9wd4hn8rpzvb3tq", "name": "Sam Rivera" },
-  "own": true
+  "own": true,
+  "prompt": ""
 }
 ```
 
@@ -360,36 +371,6 @@ The computer has another name in CloudReady now. It is only shown.
 { "type": "called", "name": "Büro 💻" }
 ```
 
-### `change-prompt`
-
-Another [starting prompt](#prompt). The person who runs the computer wrote it in CloudReady, or pressed the button for one that an agent of theirs proposed. CloudReady takes it from nobody else.
-
-```json
-{
-  "type": "change-prompt",
-  "change": "change_d7wq3kz8nt5xb2hm9vrc",
-  "text": "This computer has an RTX 4090.\nUse it for training and for rendering videos.\nTests need Docker.",
-  "was": "7c165f1857d021d90556b0aeb2413559e139dcd956308d8508b35c84b9952d42",
-  "by": "Sam Rivera",
-  "agent": true
-}
-```
-
-| Field | |
-| --- | --- |
-| `change` | Id of this change |
-| `text` | All of the new text, 0 to 4,000 characters, as in [`prompt`](#prompt). Empty takes the prompt away |
-| `was` | The SHA-256 of the text that this one is based on, as UTF-8 and in hex: 64 of `0-9 a-f` |
-| `by` | The name of the person who runs the computer. Line, 1 to 200 characters. It is only shown |
-| `agent` | Whether an agent proposed it. It is only shown |
-
-It counts only when both of these are true, and Outpost checks them on the computer:
-
-1. The setting "Prompt changed from CloudReady" is on there. It is on at first. No message changes it.
-2. `was` is the hash of the text that is there now. So when it was changed on the computer and in CloudReady at the same time, the first one counts, and nobody loses a text without knowing.
-
-Then Outpost saves the text, shows on the desktop that it was changed and by whom, and answers with a [`prompt`](#prompt) that has this id in `by`. Otherwise nothing is changed, and it answers with [`kept`](#kept). The new text is for agents that start after that. Those that run keep the one that they have.
-
 ### `show`
 
 Only a CloudReady before protocol 6 sends it. Opens a setting in Outpost, because the person who runs the computer pressed "Change" in CloudReady. It changes nothing: that is up to the person there.
@@ -446,7 +427,6 @@ Opens a connection, and says all that CloudReady knows about the computer.
   "websites": 42,
   "graphicsForAgents": false,
   "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.",
-  "promptFrom": true,
   "computer": {
     "system": "Ubuntu 24.04",
     "cpu": "Ryzen 9 7950X",
@@ -479,8 +459,7 @@ Opens a connection, and says all that CloudReady knows about the computer.
 | `agentLimit` | How many agents can be there at a time, 1 to 50 |
 | `websites` | How many websites are on the list for "Only these websites", 0 to 100,000. Which those are isn't sent |
 | `graphicsForAgents` | Whether agents here can use the graphics card |
-| `prompt` | As in [`prompt`](#prompt) |
-| `promptFrom` | Whether a [`change-prompt`](#change-prompt) can count: the setting "Prompt changed from CloudReady" |
+| `prompt` | Only while Outpost still has a [starting prompt](#start) of its own from before protocol 6, and never empty. CloudReady takes it when it keeps none, and says with `promptKept` in [`connected`](#connected) that Outpost can delete it. With protocol 5 it is always there, as in [`prompt`](#prompt) |
 | `computer` | What this computer has. See below |
 | `agents` | At most 100: `start`, `state` and `reason` as in [`agent`](#agent). Those that are here, and those that ended without a message about it having arrived |
 | `terminals` | As in [`terminals`](#terminals) |
@@ -543,33 +522,17 @@ The `products` of the [`hello`](#hello), when nothing else changed.
 
 ### `prompt`
 
-The starting prompt: what the person at this computer wrote for all agents on it, such as what it has and what they can try. It comes each time that it changes, and is in the [`hello`](#hello).
+Only with a CloudReady before protocol 6, which keeps no [starting prompt](#start) itself: Outpost uses the one in its settings, from before it was changed in CloudReady. It is in the [`hello`](#hello), and this comes when somebody changed it in the file.
 
 ```json
-{ "type": "prompt", "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos.", "by": "here" }
+{ "type": "prompt", "prompt": "This computer has an RTX 4090.\nUse it for training and for rendering videos." }
 ```
 
 | Field | |
 | --- | --- |
-| `prompt` | All of the text. See below |
-| `by` | `here` when it was changed on the computer, and the id of the [`change-prompt`](#change-prompt) when it was changed in CloudReady |
+| `prompt` | All of the text, as in a [`start`](#start). Empty when there is none. Outpost takes blank lines at both ends away |
 
-The text has 0 to 4,000 characters. It can have line breaks (`\n`) and tabs, and no other control characters, so a `\r` is refused too. Empty when there is none. Outpost takes blank lines at both ends away before it stores and sends the text. What is too long is refused on both sides, and never cut.
-
-CloudReady keeps a copy, to show it to those who can use the computer. **Only the person who runs the computer changes it:** on the computer, or in CloudReady with a [`change-prompt`](#change-prompt). It only informs: what an agent may do is checked by Outpost, whatever this says. What Outpost itself tells each agent isn't sent.
-
-### `kept`
-
-A [`change-prompt`](#change-prompt) changed nothing.
-
-```json
-{ "type": "kept", "change": "change_d7wq3kz8nt5xb2hm9vrc", "why": "changed" }
-```
-
-| `why` | |
-| --- | --- |
-| `changed` | The text on the computer isn't the one any more that the change is based on. CloudReady has the newer one from a [`prompt`](#prompt) or a [`hello`](#hello) |
-| `off` | The setting "Prompt changed from CloudReady" is off there |
+CloudReady shows it to those who can use the computer.
 
 ### `usage`
 
@@ -875,8 +838,6 @@ Outpost tries again after about 1, 2, 4, 8, 16 and 32 seconds, and then once a m
 | `ask`, `needs`, `new-key` | The computer sends those that are open again |
 | `end` | CloudReady sends it again until it hears an `ended`. One that was done already gets the same `ended` again |
 | `terminals`, `prompt`, `products` of the computer | They are in the `hello` |
-| `change-prompt` | It doesn't. The `hello` has the text that counts, so CloudReady sees whether the change arrived. The person can make it again |
-| `kept` | It doesn't. The `hello` has the text that counts |
 | `usage` | The computer sends it again after each `connected` |
 | `products` of CloudReady, `called` | They come after each `connected`, which has the name |
 | `show` | It doesn't. The person can press it again |
@@ -899,14 +860,14 @@ An agent that CloudReady thought was there, and that isn't in the `hello`, isn't
 
 | `protocol` | |
 | --- | --- |
-| 6 | What the computer has, how busy it is, and permissions for each person. New: `usage`, `change-prompt` and `kept`; `computer`, `websites`, `graphicsForAgents`, `promptFrom` and `people` in `hello`; `by` in `prompt`; `work` and `users` in `products` of CloudReady. There is no `show` any more |
+| 6 | What the computer has, how busy it is, permissions for each person, and a starting prompt that CloudReady keeps. New: `usage`; `computer`, `websites`, `graphicsForAgents` and `people` in `hello`, where `prompt` is only there while Outpost still has one of its own; `prompt` in `start`; `promptKept` in `connected`; `work` and `users` in `products` of CloudReady. There is no `show` and no `prompt` any more |
 | 5 | A folder for each product, and agents of others. New: `products` of both sides, `called`, `show`, `answered`, `prompt`, `leave` and `migrate`; `name` and `runner` in `connected`; `by` and `own` in `start`; `products`, `othersMay`, `agentLimit` and `prompt` in `hello`, which has no `folder` any more; `to`, `logins` and `why` in `ask`; the state `cut-off` and the reason `not-shared`; `product` in the answer about a setup key. A message from CloudReady can have 64 KB and not 16 |
 | 4 | New: `interrupt`, `notify` and `wake` |
 | 3 | New: `needs`, `blocked` and `choose` |
 | 2 | One folder for all products, `terminals`, `takes`, `end` and `ended` |
 
 - **Every change is a new number**, also a new field or a new reason, because both sides refuse what they don't know.
-- **Outpost speaks 6, 5, 4, 3 and 2.** It says `hello` with 6 first, on each connection. With 5 it says nothing about what the computer has and how busy it is, and the starting prompt only changes on the computer. With 4 there are no agents of others, and a `folder` in the `hello` in place of what is new there: the one that all products share, or the first one of a product. With 3 there also is no `interrupt` and no `notify`, so an agent only hears of a message to read now the next time that it uses its chat, and of any other when it listens. There is no `wake` either: CloudReady tells such an agent to wait for its commands before it listens. With 2 it sends no `needs` and no `blocked`, and ignores a `choose`: everything else works as before. A message that Claude's safeguards flagged isn't done then, and no other model gets it.
+- **Outpost speaks 6, 5, 4, 3 and 2.** It says `hello` with 6 first, on each connection. With 5 it says nothing about what the computer has and how busy it is, and the starting prompt is the one in its settings, which it tells in the `hello` and with `prompt`. With 4 there are no agents of others, and a `folder` in the `hello` in place of what is new there: the one that all products share, or the first one of a product. With 3 there also is no `interrupt` and no `notify`, so an agent only hears of a message to read now the next time that it uses its chat, and of any other when it listens. There is no `wake` either: CloudReady tells such an agent to wait for its commands before it listens. With 2 it sends no `needs` and no `blocked`, and ignores a `choose`: everything else works as before. A message that Claude's safeguards flagged isn't done then, and no other model gets it.
 - **CloudReady speaks several at once**, and to each computer only the one that its `hello` has. Someone who doesn't update keeps what they have.
 - **CloudReady reads `type` and `protocol` first**, before it checks the rest. Those two stay as they are in every version.
 - When it doesn't speak that one, it answers with 409 and those that it does: `{ "speaks": [1, 2, 3, 4, 5] }`. Outpost then:

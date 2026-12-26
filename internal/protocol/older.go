@@ -5,8 +5,8 @@ import (
 	"slices"
 )
 
-// What is different on a connection with an older CloudReady. Before Telling, it hears nothing about what this computer has and how busy it is, and can't change
-// the starting prompt. Before Sharing, a computer has one folder for all products, and there are only agents of the person who runs it. The rest of Outpost
+// What is different on a connection with an older CloudReady. Before Telling, it hears nothing about what this computer has and how busy it is, and keeps no
+// starting prompt: Outpost tells it the one of its own. Before Sharing, a computer has one folder for all products, and there are only agents of the person who runs it. The rest of Outpost
 // only knows the messages of now, and these are what they are written as and read from.
 
 // older is a message as such a connection has it.
@@ -55,14 +55,37 @@ func (m hello5) now() Message {
 		Sandbox: m.Sandbox, AgentLimit: m.AgentLimit, Prompt: m.Prompt, Agents: m.Agents, Terminals: m.Terminals}
 }
 
-type prompt5 struct {
-	Prompt string `json:"prompt"`
+type connected5 struct {
+	Connection string `json:"connection"`
+	Name       string `json:"name"`
+	Runner     string `json:"runner"`
 }
 
-func (prompt5) kind() string   { return Prompt{}.kind() }
-func (prompt5) fromComputer()  {}
-func (m prompt5) check() error { return CheckPrompt(m.Prompt) }
-func (m prompt5) now() Message { return Prompt{Prompt: m.Prompt} }
+func (connected5) kind() string   { return Connected{}.kind() }
+func (connected5) fromServer()    {}
+func (m connected5) check() error { return m.now().(Connected).check() }
+func (m connected5) now() Message {
+	return Connected{Connection: m.Connection, Name: m.Name, Runner: m.Runner}
+}
+
+type start5 struct {
+	Start   string  `json:"start"`
+	Chat    string  `json:"chat"`
+	Name    string  `json:"name"`
+	Product Product `json:"product"`
+	Key     string  `json:"key"`
+	Lasts   int     `json:"lasts"`
+	Takes   string  `json:"takes"`
+	By      Person  `json:"by"`
+	Own     bool    `json:"own"`
+}
+
+func (start5) kind() string   { return Start{}.kind() }
+func (start5) fromServer()    {}
+func (m start5) check() error { return m.now().(Start).check() }
+func (m start5) now() Message {
+	return Start{Start: m.Start, Chat: m.Chat, Name: m.Name, Product: m.Product, Key: m.Key, Lasts: m.Lasts, Takes: m.Takes, By: m.By, Own: m.Own}
+}
 
 type connected4 struct {
 	Connection string `json:"connection"`
@@ -135,7 +158,8 @@ func in(m Message, version int) (Message, error) {
 	case version < Telling:
 		return before6(m)
 	}
-	if _, over := m.(Show); over {
+	switch m.(type) {
+	case Show, Prompt:
 		return nil, fmt.Errorf("%s: only a version before %d knows it", m.kind(), Telling)
 	}
 	return m, nil
@@ -150,12 +174,14 @@ func before6(m Message) (Message, error) {
 			all = append(all, Offered{p.ID, p.Name, p.Others, p.People})
 		}
 		return products5{all}, nil
+	case Connected:
+		return connected5{m.Connection, m.Name, m.Runner}, nil
+	case Start:
+		return start5{m.Start, m.Chat, m.Name, m.Product, m.Key, m.Lasts, m.Takes, m.By, m.Own}, nil
 	case Hello:
 		return hello5{m.Protocol, m.Version, m.Name, m.System, m.Products, m.Permissions, m.OthersMay, m.Sandbox, m.AgentLimit, m.Prompt, m.Agents, m.Terminals}, nil
-	case Prompt:
-		return prompt5{m.Prompt}, nil
-	case ChangePrompt, Kept, Usage:
-		return nil, fmt.Errorf("%s: a version before %d doesn't know it", m.(Message).kind(), Telling)
+	case Usage:
+		return nil, fmt.Errorf("%s: a version before %d doesn't know it", m.kind(), Telling)
 	}
 	return m, nil
 }
@@ -183,7 +209,7 @@ func before5(m Message) (Message, error) {
 			return nil, fmt.Errorf("a question for who runs the computer is nothing for a version before %d", Sharing)
 		}
 		return ask4{m.Request, m.Start, m.Permission, m.Exact, m.Folder}, nil
-	case Products, Called, Show, Answered, ProductsHere, Prompt, Leave, Migrate, ChangePrompt, Kept, Usage:
+	case Products, Called, Show, Answered, ProductsHere, Prompt, Leave, Migrate, Usage:
 		return nil, fmt.Errorf("%s: a version before %d doesn't know it", m.(Message).kind(), Sharing)
 	}
 	return m, nil

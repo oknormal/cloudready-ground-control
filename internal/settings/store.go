@@ -75,8 +75,7 @@ func (s Store) Projects() string { return s.path("projects.json") }
 // Moves has the projects that were moved into the folder of their product, and what is needed to bring them back.
 func (s Store) Moves() string { return s.path("moves.json") }
 
-// Drafts is how the names of folders begin in which a starting prompt is while it is edited. One stays when that text couldn't be saved, or when the
-// computer went off meanwhile.
+// Drafts is how the names of folders begin in which Outpost before protocol 6 had a starting prompt edited. One can still be there, and goes with Outpost.
 const Drafts = "prompt-"
 
 // Agents has a folder for each agent that runs now.
