@@ -30,7 +30,8 @@ func TestEachSettingOfTheWindowHasACommand(t *testing.T) {
 			s.Products = []settings.Product{{ID: "prod_shop"}}
 		}
 		s.Products[0].Others = protocol.Yes // so that those for agents of others are there
-		return view.Of(control.State{Settings: s, Sandbox: s.Sandbox, Graphics: true}).Settings
+		// Without the sandbox nothing closes the graphics card, so there is no setting for it
+		return view.Of(control.State{Settings: s, Sandbox: s.Sandbox, Graphics: !noSandbox()}).Settings
 	}
 	now, tried := see(), 0
 	for _, g := range []view.Group{now.Permissions, now.Sandbox, now.Others} {
