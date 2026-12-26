@@ -117,6 +117,20 @@ func TestEachPermissionOfAPersonHasACommand(t *testing.T) {
 	}
 }
 
+// Whoever may less goes on to may less, also when the computer is connected anew.
+func TestPermissionsOfAPersonAfterANewInstall(t *testing.T) {
+	r := shared(t, fake.Nora)
+	r.must("permissions", "--user", fake.Nora.ID, "--deploy", "never")
+	r.must("logout")
+	r.person.Answers <- ask.Yes
+	if _, err := r.install("--deploy", "ask"); err != nil {
+		t.Fatal(err)
+	}
+	if s, err := r.Store.Load(); err != nil || s.For(fake.Nora.ID).OthersDeploy != protocol.NeverMay || s.For("").OthersDeploy != protocol.AskRunner {
+		t.Errorf("%+v, %v", s.People, err)
+	}
+}
+
 func TestTheGraphicsCardOnTheCommandLine(t *testing.T) {
 	r := set(t)
 	r.person.Answers <- ask.Yes

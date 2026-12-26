@@ -303,6 +303,9 @@ func (a App) install(ctx context.Context, arguments []string) error {
 		return err
 	}
 	fresh.Logins, fresh.Prompt = before.Logins, before.Prompt // they are of the computer, not of an account
+	if len(before.People) > 0 { // nobody gets more by this. Who isn't there any more is forgotten once CloudReady says who is
+		fresh.People = before.People
+	}
 	found, err := client.Look(ctx, key)
 	if err != nil {
 		return err
