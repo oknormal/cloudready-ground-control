@@ -106,6 +106,13 @@ func (s Settings) window() window.Settings {
 	for _, set := range s.Own {
 		w.Own = append(w.Own, set.window())
 	}
+	if u := s.Update; u != nil {
+		w.Update = &window.Update{Version: u.Version, Text: u.Text, Late: u.Late, Offered: u.Offered}
+		if u.Itself != nil {
+			one := u.Itself.window()
+			w.Update.Itself = &one
+		}
+	}
 	if r := s.Restart; r != nil {
 		w.Restart = &window.Restart{Agents: r.Agents, Title: r.Title, Text: r.Text, Label: r.Label}
 	}

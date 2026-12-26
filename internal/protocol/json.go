@@ -41,6 +41,9 @@ func ReadFromComputer(data []byte, version int) (FromComputer, error) {
 	if version < Telling {
 		return read(data, MaxFromComputer, append(known, hello5{}, Prompt{})...)
 	}
+	if version >= Updating {
+		known = append(known, Update{})
+	}
 	return read(data, MaxFromComputer, append(known, Hello{}, Usage{})...)
 }
 

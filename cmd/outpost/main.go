@@ -3,10 +3,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"time"
 
 	"github.com/oknormal/cloudready-outpost/internal/app"
 	"github.com/oknormal/cloudready-outpost/internal/apps"
@@ -25,10 +27,17 @@ import (
 	"github.com/oknormal/cloudready-outpost/internal/sandbox"
 	"github.com/oknormal/cloudready-outpost/internal/settings"
 	"github.com/oknormal/cloudready-outpost/internal/terminals"
+	"github.com/oknormal/cloudready-outpost/internal/update"
 )
 
 // version is set by the build of a release.
 var version = "0.2.0-dev"
+
+// Where new versions are looked for and downloaded. A build to try updates can have another place, with -ldflags. What comes from there is checked all the same.
+var (
+	list      = newest.List
+	downloads = update.Downloads
+)
 
 func main() {
 	// These have to be first: this program is also what runs in the sandbox of an agent and of a window, and what holds an agent.
@@ -37,6 +46,9 @@ func main() {
 	browser.Hook()
 	hold.Hook()
 	if err := run(); err != nil {
+		if code := app.Ended(0); errors.As(err, &code) {
+			os.Exit(int(code))
+		}
 		fmt.Fprintln(os.Stderr, "outpost:", err)
 		os.Exit(1)
 	}
@@ -55,9 +67,18 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	kept := os.Getenv(update.Kept) != ""
+	os.Unsetenv(update.Kept)
+	updates := &app.Updates{
+		Find: func(ctx context.Context, own string, now time.Time) (string, error) {
+			return newest.Find(ctx, list, own, now)
+		},
+		Get:   update.Release{Downloads: downloads}.Get,
+		Times: update.Usual, Patience: 2 * time.Minute, Settles: 5 * time.Second, Kept: kept,
+	}
 	person := &desktop.Desktop{Program: program, Version: version, Folder: filepath.Join(store.Folder, "window")}
 	return app.App{
-		Version: version, Out: os.Stdout, Store: store, Folder: folder, Program: program, Administrator: private.Administrator(),
+		Version: version, Out: os.Stdout, Store: store, Folder: folder, Program: program, Updates: updates, Administrator: private.Administrator(),
 		Desktop: person, Icon: person, Open: person.Open, Runner: &claude.Runner{Store: store, Screen: desktop.Screen}, Service: background.AtLogin{}, Apps: apps.OfPerson{Icon: desktop.AppIcon, Folder: store.Folder}, Tell: person.Tell, Times: link.Usual, Problems: sandbox.Problems,
 		PageProblems:   func() []sandbox.Problem { return browser.Problems(desktop.Screen()) },
 		WindowProblems: person.WindowProblems,

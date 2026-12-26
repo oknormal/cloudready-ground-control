@@ -119,7 +119,8 @@ type message struct {
 	Owned      bool   `json:"owned_by_subagent"`
 	Background *bool  `json:"is_backgrounded"`
 	Patch      struct {
-		Background bool `json:"is_backgrounded"`
+		Background bool   `json:"is_backgrounded"`
+		Status     string `json:"status"`
 	} `json:"patch"`
 }
 
@@ -347,7 +348,8 @@ func (s *session) follow(ctx context.Context, lines <-chan message, ended chan e
 	s.send(map[string]any{"type": "control_request", "request_id": own, "request": map[string]any{"subtype": "initialize", "sdkMcpServers": []string{own},
 		"supportedDialogKinds": []string{flagged}}})
 	defer s.fine()
-	s.news = news{front: map[string]string{}}
+	s.news = news{front: map[string]string{}, runs: map[string]bool{}}
+	s.host.Left(false)
 	switch {
 	case s.resume == "":
 		s.say(first)
@@ -423,6 +425,7 @@ func (s *session) follow(ctx context.Context, lines <-chan message, ended chan e
 				notified()
 			}
 			s.follows(m, idle)
+			s.leaves(m)
 			switch m.Type {
 			case "control_request":
 				if s.needs[protocol.Unknown] != nil && m.Request.waits() {

@@ -158,9 +158,13 @@ func in(m Message, version int) (Message, error) {
 	case version < Telling:
 		return before6(m)
 	}
-	switch m.(type) {
+	switch m := m.(type) {
+	case Update:
+		if version < Updating {
+			return nil, fmt.Errorf("%s: a version before %d doesn't know it", m.kind(), Updating)
+		}
 	case Show, Prompt:
-		return nil, fmt.Errorf("%s: only a version before %d knows it", m.kind(), Telling)
+		return nil, fmt.Errorf("%s: only a version before %d knows it", m.(Message).kind(), Telling)
 	}
 	return m, nil
 }
@@ -180,8 +184,8 @@ func before6(m Message) (Message, error) {
 		return start5{m.Start, m.Chat, m.Name, m.Product, m.Key, m.Lasts, m.Takes, m.By, m.Own}, nil
 	case Hello:
 		return hello5{m.Protocol, m.Version, m.Name, m.System, m.Products, m.Permissions, m.OthersMay, m.Sandbox, m.AgentLimit, m.Prompt, m.Agents, m.Terminals}, nil
-	case Usage:
-		return nil, fmt.Errorf("%s: a version before %d doesn't know it", m.kind(), Telling)
+	case Usage, Update:
+		return nil, fmt.Errorf("%s: a version before %d doesn't know it", m.(Message).kind(), Telling)
 	}
 	return m, nil
 }
@@ -209,7 +213,7 @@ func before5(m Message) (Message, error) {
 			return nil, fmt.Errorf("a question for who runs the computer is nothing for a version before %d", Sharing)
 		}
 		return ask4{m.Request, m.Start, m.Permission, m.Exact, m.Folder}, nil
-	case Products, Called, Show, Answered, ProductsHere, Prompt, Leave, Migrate, Usage:
+	case Products, Called, Show, Answered, ProductsHere, Prompt, Leave, Migrate, Usage, Update:
 		return nil, fmt.Errorf("%s: a version before %d doesn't know it", m.(Message).kind(), Sharing)
 	}
 	return m, nil

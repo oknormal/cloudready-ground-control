@@ -35,6 +35,12 @@ func All() []Example {
 		})},
 		{"ending", window.Open{}, with(Well(), func(s *window.State) { s.Status, s.Ending = window.Status{Text: "Stopping …"}, true })},
 		{"settings", window.Open{Settings: true}, Well()},
+		{"out-of-date", window.Open{Settings: true}, with(Well(), func(s *window.State) {
+			s.Settings.Update.Text, s.Settings.Update.Late, s.Settings.Update.Offered = "Out of date for 4 days. Version 0.7.0 is installed when no agent works", true, true
+		})},
+		{"no-updates", window.Open{Settings: true}, with(Well(), func(s *window.State) {
+			s.Settings.Update = &window.Update{Version: "0.6.0-dev", Text: "This Outpost was built from its source, so it doesn’t update itself."}
+		})},
 		{"limit", window.Open{Limit: true}, Well()},
 		{"earlier", window.Open{Settings: true}, with(Well(), func(s *window.State) {
 			s.Settings.Groups[0].Notes = nil
@@ -167,6 +173,8 @@ func Settings() window.Settings {
 			{ID: "deploy", Label: "Deploy or publish", Values: others},
 		},
 		Folders: Split().Folders, Shared: "2 products share one", Account: "sam@example.com",
+		Update: &window.Update{Version: "0.6.0", Text: "Up to date",
+			Itself: &window.Setting{ID: "updates", Label: "Update by itself", Value: "on", Values: []window.Value{{Value: "on", Label: "On"}, {Value: "off", Label: "Off"}}}},
 		Moves:   []window.Moved{{ID: "moved_1", Name: "Photo prints", About: "2 projects, from ~/dev to ~/products/photo-prints"}},
 		Refused: []string{"registry.npmjs.org", "fonts.example.com", "xn--80ak6aa92e.com"},
 	}

@@ -103,7 +103,7 @@ It closes with Escape or a click beside it, and all of it works with the keyboar
 
 They are a normal window, which you can move, resize and minimize. It stays open when you click elsewhere, and a click on the icon still opens the small one.
 
-- **General** has the agent limit. There you can also rename this Outpost, stop all agents, log out and quit.
+- **General** has the agent limit, and the version with [whether it is out of date](#updates). There you can also rename this Outpost, stop all agents, log out and quit.
 - **Permissions** has what agents may do, those of others too, and the sandbox. After a change, it offers to [restart your agents](#after-a-change).
 - **Users** has everyone else who can use your products here, with a page for [the permissions of each](#permissions-of-one-person).
 - **Starting prompt** is what every agent is told first. You read it here and change your part in CloudReady. See [The starting prompt](#the-starting-prompt).
@@ -111,6 +111,20 @@ They are a normal window, which you can move, resize and minimize. It stays open
 - **Refused websites** is there when agents couldn't open some. You can add them to the list.
 
 **The agent limit** is how many agents run at a time on this computer. It counts at once, and also for agents of others. When you choose fewer than are running, none of them is stopped, and no new one starts until there is room. `outpost limit <number>` does the same.
+
+### Updates
+
+Outpost can update itself. The setup asks whether it may, and an Outpost from before asks once. You can change it in the settings under General, or with `outpost update --by-itself on` or `off`. An agent that runs that command can't: you are asked each time.
+
+About once a day it looks for a release that is newer and has been out for at least a day. It downloads that, and checks its checksum and [who built it](docs/installing.md#what-an-update-checks). If a check fails or can't be done, nothing is installed, and the settings say so.
+
+It then waits until no agent works. An agent that only waits for your next message doesn't count as working. One with a command or a subagent in the background does. If agents are never all idle, it keeps waiting. If the new version doesn't start, or doesn't connect to CloudReady, Outpost goes back to the present one with the settings from before.
+
+- **After 3 days out of date,** it asks you on your desktop whether to update now, also when it may not update itself. It doesn't ask when the update failed or isn't possible here.
+- **After 7 days,** CloudReady sends you an email if the only reason is that agents are still working. There is at most one for each version.
+- **"Update" in the settings, or `outpost update`,** updates right away. It first asks you and says how many agents that interrupts. They come back in their chats.
+
+An Outpost that you compiled from source, or whose program your user can't write, doesn't update itself. The settings say why.
 
 ### When there is a menu instead
 
@@ -316,6 +330,9 @@ With "Only these websites", everything that isn't on your list is refused. Add w
 - Use a login for deploying that has no other rights.
 - A command that you allow to read a login runs code of the project, such as its scripts and packages. All of that can read the login while the command runs, and could send it away.
 - CloudReady shows people who can see this Outpost what the computer has (system, processor, memory, disk, graphics cards, and whether agents have Docker and a browser), and how busy it is. It isn't told which programs run or what is on the disk.
+- With updates on, a release of this repository gets to your computer by itself. It is checked that its release workflow built it, not what is in it. Turn updates off to read each one first.
+- Without the sandbox, an agent has your rights. It can then also replace the program of Outpost or start an update.
+- CloudReady is told whether this Outpost is out of date, since when, and why the newer version isn't installed.
 - Protect your main branch in your Git host, in addition to the permission here.
 
 ## Commands
@@ -326,7 +343,8 @@ With "Only these websites", everything that isn't on your list is refused. Add w
 | `outpost connect` | Answer whether this computer is connected to a product, who can use it, and where its folder is |
 | `outpost folders` | Show the folder of each product, choose others, and move projects there or back |
 | `outpost folder` | Change the folder of one product with a command |
-| `outpost status` | Show the connection and running agents, and whether github.com has a newer version |
+| `outpost status` | Show the connection and running agents, and whether there is a newer version |
+| `outpost update` | Install a newer version now. `--by-itself on` or `off` changes whether Outpost does that itself |
 | `outpost permissions` | Show or change permissions. `--user <name or id>` is for one other person, and `--users` shows them. `--restart` also restarts the agents that still have earlier ones |
 | `outpost limit` | Show or change how many agents run at a time |
 | `outpost prompt` | Show Outpost's part of what every agent here is told first. `--product <name>` shows it for another product. Your part is changed in CloudReady |
@@ -348,7 +366,7 @@ Run `outpost help` for all commands and options.
 | macOS | `~/Library/Application Support/cloudready-outpost` |
 | Windows | `%LocalAppData%\cloudready-outpost` |
 
-The folder contains the settings, the credential for CloudReady and a local log. After an update, the settings of an earlier form are kept beside them: `settings-2.json` from Outpost 0.3, and `settings-3.json` from 0.4 and 0.5. Projects that you moved are listed in `moves.json`, so that you can undo it. Only your user account can read the credential. On Windows it is also encrypted.
+The folder contains the settings, the credential for CloudReady and a local log. After an update, the settings of an earlier form are kept beside them: `settings-2.json` from Outpost 0.3, and `settings-3.json` from 0.4 and 0.5. Projects that you moved are listed in `moves.json`, so that you can undo it. `update.json` has what Outpost knows about a newer version. While an update is prepared, its files are in a folder `.outpost-<version>` beside the program. Only your user account can read the credential. On Windows it is also encrypted.
 
 On Linux, `~/.cache/cloudready-outpost` has the [Docker](#docker) of the agents and their images. You can delete it while no agent runs.
 

@@ -181,10 +181,22 @@ type Settings struct {
 	Refused []string `json:"refused,omitempty"`
 	// Account is the one that LogOut leaves.
 	Account string `json:"account,omitempty"`
+	// Update is the version of Outpost and whether there is a newer one.
+	Update *Update `json:"update,omitempty"`
 	// Locked says that nothing here can be changed now, such as when the settings file is broken.
 	Locked bool `json:"locked,omitempty"`
 	// Off says that nobody is logged in, so there is nothing to stop and to log out from.
 	Off bool `json:"off,omitempty"`
+}
+
+// Update is the version, and Text says whether it is the newest. Late says that it isn't, and Offered that the newer one can be installed. Itself is the setting
+// whether Outpost does that by itself. It isn't there when it can't.
+type Update struct {
+	Version string   `json:"version"`
+	Text    string   `json:"text"`
+	Late    bool     `json:"late,omitempty"`
+	Offered bool     `json:"offered,omitempty"`
+	Itself  *Setting `json:"itself,omitempty"`
 }
 
 // Prompt is the starting prompt. It has two parts: what the person wrote, which is changed in CloudReady, and what Outpost tells agents, which can only be

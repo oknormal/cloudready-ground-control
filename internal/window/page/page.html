@@ -75,6 +75,8 @@ footer { display: flex; justify-content: space-between; gap: 18px; padding: 14px
 .set .link { flex: none; max-width: 50%; text-align: end; }
 .values { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px var(--side) 10px; }
 .btn[aria-checked='true'] { border-color: var(--blue); background: var(--ground); color: var(--brand); }
+.late { color: var(--held); font-weight: 700; }
+.either { flex: none; display: flex; gap: 8px; }
 .step { flex: none; width: 40px; height: 36px; border: 1px solid var(--edge); border-radius: 6px; font-size: 20px; font-weight: 700; line-height: 1; text-align: center; }
 .step:hover:enabled { border-color: var(--brand); }
 output { flex: none; min-width: 32px; font-size: 20px; font-weight: 800; text-align: center; }
@@ -366,10 +368,16 @@ nav small { font-weight: 700; }
         const s = state.settings, locked = s.locked, n = limit ?? s.limit;
         const to = (value) => () => { limit = value; draw(); act('limit', undefined, String(value)); };
         const row = (text, about, does, press) => el('div', { class: 'line set', key: text }, el('span', { class: 'grow two' }, text, about && el('small', {}, about)), button('btn', does, press, { 'aria-label': text }));
+        const u = s.update, itself = u?.itself;
         return el('section', { key: 'general', class: 'rows' }, el('div', { class: 'line set', key: 'limit' }, el('div', { class: 'grow two' }, el('span', { id: 'limit' }, 'Agent limit'), el('small', {}, 'How many run at a time')),
           el('button', { type: 'button', class: 'step', key: 'less', 'aria-label': 'One less', disabled: locked || n <= 1, press: to(n - 1) }, '−'),
           el('output', { 'aria-labelledby': 'limit' }, String(n)),
           el('button', { type: 'button', class: 'step', key: 'more', 'aria-label': 'One more', disabled: locked || n >= s.mostAgents, press: to(n + 1) }, '+')),
+          u && el('div', { class: 'line set', key: 'version' }, el('div', { class: 'grow two' }, el('span', {}, `Version ${u.version}`), el('small', { class: u.late ? 'late' : '' }, u.text)),
+            u.offered && button('btn', 'Update', () => act('update'), { 'aria-label': 'Update Outpost' })),
+          itself && el('div', { class: 'line set', key: 'itself' }, el('div', { class: 'grow two' }, el('span', { id: 'itself' }, itself.label), el('small', {}, 'While no agent works')),
+            el('div', { class: 'either', role: 'radiogroup', 'aria-labelledby': 'itself' }, itself.values.map((v) => button('btn', v.label, () => { if (v.value !== itself.value) act('set', itself.id, v.value); },
+              { key: v.value, role: 'radio', 'aria-checked': String(v.value === itself.value), disabled: locked })))),
           !s.off && row('Rename this Outpost', 'In CloudReady', 'Rename', () => act('rename')),
           !s.off && row('Stop all agents', '', 'Stop all', () => act('stop-all')),
           !s.off && row('Log out', s.account, 'Log out', () => act('log-out')),

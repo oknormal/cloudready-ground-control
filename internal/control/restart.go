@@ -100,7 +100,7 @@ func (c *Control) restarted(a *agent) bool {
 	if !a.anew || a.ctx.Err() != nil {
 		return false
 	}
-	a.inside, a.working, a.page = false, false, nil
+	a.inside, a.working, a.left, a.page = false, false, false, nil
 	c.tell()
 	return true
 }

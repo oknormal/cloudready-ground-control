@@ -39,6 +39,7 @@ const (
 	Limit        Do = "limit"         // Value is the number
 	AddSite      Do = "add-site"      // ID is one of the refused websites
 	Rename       Do = "rename"        // opens where CloudReady has the name of this computer, and its starting prompt
+	UpdateIt     Do = "update"        // asks whether to install the newer version now
 	KeepFolders  Do = "keep-folders"  // products go on sharing a folder, and nobody is asked about that again
 )
 
@@ -198,6 +199,11 @@ func (h Hands) do(a Action) error {
 		return c.Change("products go on sharing a folder, "+h.Where, func(s *settings.Settings) error { s.KeepFolders = true; return nil })
 	case AddSite:
 		return c.AddWebsite(a.ID)
+	case UpdateIt:
+		if u := updateOf(now); u == nil || !u.Offered {
+			return errGone
+		}
+		c.AskUpdate()
 	default:
 		return fmt.Errorf("Outpost can't do %q", a.Do)
 	}

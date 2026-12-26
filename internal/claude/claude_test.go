@@ -82,6 +82,7 @@ type host struct {
 	why      []string // what was said about each question, such as "deploy npm publish, commit git commit"
 	log      []string
 	working  []bool
+	left     []bool
 	back     chan struct{}
 	now      chan struct{} // the person sent a message to read now
 	sent     chan struct{} // or any other one
@@ -116,6 +117,7 @@ func (r *try) change(how func(*settings.Settings)) {
 }
 
 func (h *host) Running(string)         { h.mu.Lock(); defer h.mu.Unlock(); h.running++ }
+func (h *host) Left(is bool)           { h.mu.Lock(); defer h.mu.Unlock(); h.left = append(h.left, is) }
 func (h *host) Working(is bool)        { h.mu.Lock(); defer h.mu.Unlock(); h.working = append(h.working, is) }
 func (h *host) Page(open func() error) { h.mu.Lock(); defer h.mu.Unlock(); h.page = open }
 func (h *host) Project(folder string) error {

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -18,12 +19,13 @@ import (
 // Version is the number of the protocol. Every change of a message is a new number. With a CloudReady that doesn't know this one, Outpost still speaks
 // those before it, down to Oldest.
 const (
-	Version = 6 // older.go has what is different before that
-	Telling = 6 // what this computer has and how busy it is, permissions for each person, and a prompt that CloudReady keeps
-	Sharing = 5 // a folder for each product, and agents of others
-	Waking  = 4 // Interrupt, Notify and Wake are new
-	Needing = 3 // Needs, Blocked and Choose are new
-	Oldest  = 2
+	Version  = 7 // older.go has what is different before that
+	Updating = 7 // Update is new
+	Telling  = 6 // what this computer has and how busy it is, permissions for each person, and a prompt that CloudReady keeps
+	Sharing  = 5 // a folder for each product, and agents of others
+	Waking   = 4 // Interrupt, Notify and Wake are new
+	Needing  = 3 // Needs, Blocked and Choose are new
+	Oldest   = 2
 )
 
 // The most bytes that one message can have.
@@ -372,6 +374,26 @@ type Usage struct {
 	Storage int64 `json:"storage"`
 }
 
+// Update is whether there is a newer version for this computer, and why it isn't installed: after each Connected, and each time that it changes. CloudReady
+// changes nothing with it, and there is no message that asks for an update.
+type Update struct {
+	State UpdateState `json:"state"`
+	// Latest is the newer version, and Since when it became available to this computer. Both are empty when there is none.
+	Latest string `json:"latest"`
+	Since  string `json:"since"`
+}
+
+type UpdateState string
+
+const (
+	UpToDate      UpdateState = "current"
+	UpdateSoon    UpdateState = "soon"    // it is about to be fetched or installed
+	UpdateWaits   UpdateState = "waiting" // it was fetched and checked, and only waits until no agent works
+	UpdatesOff    UpdateState = "off"     // the person doesn't want it to update itself, or didn't say so yet
+	UpdatesCannot UpdateState = "cannot"  // such as for a program that belongs to somebody else
+	UpdateFailed  UpdateState = "failed"  // a check failed, or it didn't start here
+)
+
 // Leave says that the person at this computer doesn't want it connected to a product, or not any more.
 type Leave struct {
 	Product string `json:"product"`
@@ -706,6 +728,7 @@ func (Answered) kind() string     { return "answered" }
 func (ProductsHere) kind() string { return "products" }
 func (Prompt) kind() string       { return "prompt" }
 func (Usage) kind() string        { return "usage" }
+func (Update) kind() string       { return "update" }
 func (Leave) kind() string        { return "leave" }
 func (Needs) kind() string        { return "needs" }
 func (Withdraw) kind() string     { return "withdraw" }
@@ -724,6 +747,7 @@ func (Answered) fromComputer()     {}
 func (ProductsHere) fromComputer() {}
 func (Prompt) fromComputer()       {}
 func (Usage) fromComputer()        {}
+func (Update) fromComputer()       {}
 func (Leave) fromComputer()        {}
 func (Needs) fromComputer()        {}
 func (Withdraw) fromComputer()     {}
@@ -743,6 +767,7 @@ var (
 	credentialForm = regexp.MustCompile(`^gc_[A-Za-z0-9_-]{43}$`)
 	hashForm       = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	codeForm       = regexp.MustCompile(`^[A-Z]{4}-[0-9]{4}$`)
+	versionForm    = regexp.MustCompile(`^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}$`)
 	timeForm       = regexp.MustCompile(`^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$`)
 )
 
@@ -751,6 +776,16 @@ func matches(name string, form *regexp.Regexp, value string) error {
 		return fmt.Errorf("%s doesn't fit", name) // without the value: it can be a key
 	}
 	return nil
+}
+
+// Moment is a time as messages have it.
+func Moment(at time.Time) string { return at.UTC().Format("2006-01-02T15:04:05Z") }
+
+func moment(name, value string) error {
+	if _, err := time.Parse(time.RFC3339, value); err != nil {
+		return fmt.Errorf("%s isn't a time", name)
+	}
+	return matches(name, timeForm, value)
 }
 
 func id(name, value string) error { return matches(name, idForm, value) }
@@ -948,6 +983,19 @@ func (m Usage) check() error {
 	return first(between("cpu", m.CPU, 0, 100), bytes("memory", m.Memory), bytes("storage", m.Storage))
 }
 
+func (m Update) check() error {
+	if err := oneOf("state", m.State, UpToDate, UpdateSoon, UpdateWaits, UpdatesOff, UpdatesCannot, UpdateFailed); err != nil {
+		return err
+	}
+	if m.Latest == "" && m.Since == "" && slices.Contains([]UpdateState{UpToDate, UpdatesCannot}, m.State) {
+		return nil
+	}
+	if m.State == UpToDate {
+		return errors.New("there is a newer version, and it says that there is none")
+	}
+	return first(matches("latest", versionForm, m.Latest), moment("since", m.Since))
+}
+
 // CheckPrompt says whether a text can be the starting prompt. The error doesn't have the text in it.
 func CheckPrompt(value string) error {
 	if err := text("the starting prompt", value, 0, MaxPrompt); err != nil {
@@ -1045,10 +1093,7 @@ func (m Needs) resets() error {
 	if m.Kind != UsageLimit {
 		return fmt.Errorf("only a usage limit resets")
 	}
-	if _, err := time.Parse(time.RFC3339, m.Resets); err != nil {
-		return fmt.Errorf("resets isn't a time")
-	}
-	return matches("resets", timeForm, m.Resets)
+	return moment("resets", m.Resets)
 }
 func (m Withdraw) check() error { return id("request", m.Request) }
 func (m NewKey) check() error   { return id("start", m.Start) }

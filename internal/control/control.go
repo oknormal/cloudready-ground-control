@@ -24,6 +24,7 @@ import (
 	"github.com/oknormal/cloudready-outpost/internal/protocol"
 	"github.com/oknormal/cloudready-outpost/internal/settings"
 	"github.com/oknormal/cloudready-outpost/internal/terminals"
+	"github.com/oknormal/cloudready-outpost/internal/update"
 )
 
 // Config is what a Control works with.
@@ -58,6 +59,8 @@ type Config struct {
 	Graphics func() (there, closes bool)
 	// Show opens a setting for the person, because they pressed something in CloudReady. It has to come back soon.
 	Show func(protocol.Shown)
+	// Update has the person asked whether to update Outpost now, or updates it when they agreed already. Without it, this one doesn't update itself.
+	Update func(agreed bool)
 }
 
 // Control is Outpost while it runs.
@@ -113,6 +116,7 @@ type Control struct {
 	unlink  context.CancelFunc // ends it
 	again   chan struct{}      // not nil while someone logs in: "Log in" was pressed once more
 	notice  string
+	update  update.State
 	status  link.Status
 	refused [Refused]refusal
 	ending  bool
@@ -361,6 +365,8 @@ type State struct {
 	Refused [Refused]string `json:"refused"`
 	// Notice is about logging in or out, such as the code. It is for the window while nobody is logged in.
 	Notice string `json:"notice"`
+	// Update is whether there is a newer version, and why it isn't installed.
+	Update update.State `json:"update"`
 	// Ending says that Outpost stops its agents and then ends.
 	Ending bool `json:"ending"`
 }
@@ -416,7 +422,7 @@ type Agent struct {
 func (c *Control) Look() State {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	s := State{Link: c.status, Settings: c.settings, Sandbox: c.sandbox(c.settings), Graphics: c.config.offersGraphics(), Users: c.users(), Held: c.held(), Agents: []Agent{}, Ending: c.ending, Notice: c.notice, Called: cmp.Or(c.called, c.config.Computer),
+	s := State{Link: c.status, Settings: c.settings, Sandbox: c.sandbox(c.settings), Graphics: c.config.offersGraphics(), Users: c.users(), Held: c.held(), Agents: []Agent{}, Ending: c.ending, Notice: c.notice, Update: c.update, Called: cmp.Or(c.called, c.config.Computer),
 		Terminals: c.terminals(), Open: c.open(), Worked: map[string]string{}, Moves: c.moved(), Moving: c.moving != nil, Lost: append([]Lost{}, c.lost...)}
 	if c.halfWhy != nil {
 		s.HalfMoved = c.halfWhy.Error()
@@ -629,6 +635,7 @@ func (c *Control) Opened(h protocol.Hello, as protocol.Connected) {
 	close(c.back)
 	c.back = make(chan struct{})
 	c.log("Connected to CloudReady")
+	c.tellUpdate()
 	if !c.knowsNeeds() { // such as after an update of CloudReady was taken back
 		for _, a := range c.live {
 			for _, n := range a.needs {
@@ -728,6 +735,7 @@ type agent struct {
 	interrupted       chan struct{} // the person sent it a message to read now
 	notified          chan struct{} // or any other one
 	working           bool
+	left              bool                // something runs that it left in the background
 	page              func() error        // shows its page, when it has one
 	takes             *terminals.Terminal // the agent in a terminal that it takes over from
 	closing           bool                // that one is being ended
@@ -1342,6 +1350,15 @@ func (h host) Working(working bool) {
 	defer h.c.mu.Unlock()
 	if h.a.working != working {
 		h.a.working = working
+		h.c.tell()
+	}
+}
+
+func (h host) Left(runs bool) {
+	h.c.mu.Lock()
+	defer h.c.mu.Unlock()
+	if h.a.left != runs {
+		h.a.left = runs
 		h.c.tell()
 	}
 }

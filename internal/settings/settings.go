@@ -67,6 +67,23 @@ type Settings struct {
 	// Prompt is what the person told every agent here, those of others too, with Outpost before protocol 6. CloudReady keeps that now: it stays here until
 	// CloudReady says that it has it, and with an older one it is what agents are told. Nothing changes it any more.
 	Prompt string `json:"prompt"`
+	// Updates is On when Outpost may update itself, and Off when not. While nobody said it, it is empty and not in the file, and Outpost doesn't.
+	Updates string `json:"updates,omitzero"`
+}
+
+// The values of Updates.
+const (
+	On  = "on"
+	Off = "off"
+)
+
+// SetUpdates changes whether Outpost may update itself.
+func (s *Settings) SetUpdates(value string) error {
+	if value != On && value != Off {
+		return errors.New("--updates can be on, off")
+	}
+	s.Updates = value
+	return nil
 }
 
 // Only for BrowserLocalhost: the ports of the agent itself, or those of everything on this computer, such as a database.
@@ -276,6 +293,9 @@ func (s Settings) check() error {
 	}
 	if s.Sandbox != protocol.SandboxOn && s.Sandbox != protocol.SandboxOff {
 		return errors.New("sandbox has to be on or off")
+	}
+	if s.Updates != "" && s.Updates != On && s.Updates != Off {
+		return errors.New("updates has to be on or off")
 	}
 	if len(s.Websites) > mostWebsites {
 		return errors.New("there are too many websites")

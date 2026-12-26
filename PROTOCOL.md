@@ -390,7 +390,7 @@ Opens a connection, and says all that CloudReady knows about the computer.
 ```json
 {
   "type": "hello",
-  "protocol": 6,
+  "protocol": 7,
   "version": "0.6.0",
   "name": "office-desktop",
   "system": "linux",
@@ -549,6 +549,31 @@ How busy the computer is.
 | `storage` | In use, in bytes, on the disk that `storage` in the [`hello`](#hello) is about |
 
 It comes a few seconds after each [`connected`](#connected), and then at most once a minute, when one of the three is 5 points or more away from what was sent last. Points are percent of all that there is. It isn't sent while something of it can't be measured. CloudReady only knows it for as long as the connection is there.
+
+### `update`
+
+Whether there is a newer version of Outpost for this computer, and why it isn't installed.
+
+```json
+{ "type": "update", "state": "waiting", "latest": "0.7.0", "since": "2027-01-04T09:30:00Z" }
+```
+
+| Field | |
+| --- | --- |
+| `state` | One of those below |
+| `latest` | The newer version, such as "0.7.0". Empty when there is none |
+| `since` | When it became available to this computer: the time in UTC at which Outpost first saw a release that is newer than its own and that had been out for a day. A release after that doesn't change it. Empty when there is none |
+
+| `state` | |
+| --- | --- |
+| `current` | There is no newer version, as far as Outpost knows |
+| `soon` | It is about to be fetched or installed |
+| `waiting` | It was fetched and checked, and agents have been working since. Outpost installs it when none of them does |
+| `off` | The person doesn't want Outpost to update itself, or didn't say so yet |
+| `cannot` | Outpost can't replace its own program there. `latest` and `since` can be empty |
+| `failed` | It couldn't be fetched, a check failed, or it didn't start there. Outpost says why in its own window |
+
+It comes after each [`connected`](#connected), each time that it changes, and once a day while there is a newer version. CloudReady shows it to who runs the computer. When it is `waiting` for 7 days, CloudReady sends them an email, once for each version. **There is no message that starts an update**, or that says what a newer version is: Outpost looks at GitHub for that.
 
 ### `leave`
 
@@ -838,7 +863,7 @@ Outpost tries again after about 1, 2, 4, 8, 16 and 32 seconds, and then once a m
 | `ask`, `needs`, `new-key` | The computer sends those that are open again |
 | `end` | CloudReady sends it again until it hears an `ended`. One that was done already gets the same `ended` again |
 | `terminals`, `prompt`, `products` of the computer | They are in the `hello` |
-| `usage` | The computer sends it again after each `connected` |
+| `usage`, `update` | The computer sends it again after each `connected` |
 | `products` of CloudReady, `called` | They come after each `connected`, which has the name |
 | `show` | It doesn't. The person can press it again |
 | `migrate` | It doesn't. The person can press it again |
@@ -856,10 +881,11 @@ An agent that CloudReady thought was there, and that isn't in the `hello`, isn't
 
 ## Versions
 
-`protocol` is one number for all of this, now 6. It isn't the version of Outpost.
+`protocol` is one number for all of this, now 7. It isn't the version of Outpost.
 
 | `protocol` | |
 | --- | --- |
+| 7 | New: `update`. All else is as in 6 |
 | 6 | What the computer has, how busy it is, permissions for each person, and a starting prompt that CloudReady keeps. New: `usage`; `computer`, `websites`, `graphicsForAgents` and `people` in `hello`, where `prompt` is only there while Outpost still has one of its own; `prompt` in `start`; `promptKept` in `connected`; `work` and `users` in `products` of CloudReady. There is no `show` and no `prompt` any more |
 | 5 | A folder for each product, and agents of others. New: `products` of both sides, `called`, `show`, `answered`, `prompt`, `leave` and `migrate`; `name` and `runner` in `connected`; `by` and `own` in `start`; `products`, `othersMay`, `agentLimit` and `prompt` in `hello`, which has no `folder` any more; `to`, `logins` and `why` in `ask`; the state `cut-off` and the reason `not-shared`; `product` in the answer about a setup key. A message from CloudReady can have 64 KB and not 16 |
 | 4 | New: `interrupt`, `notify` and `wake` |
@@ -867,7 +893,7 @@ An agent that CloudReady thought was there, and that isn't in the `hello`, isn't
 | 2 | One folder for all products, `terminals`, `takes`, `end` and `ended` |
 
 - **Every change is a new number**, also a new field or a new reason, because both sides refuse what they don't know.
-- **Outpost speaks 6, 5, 4, 3 and 2.** It says `hello` with 6 first, on each connection. With 5 it says nothing about what the computer has and how busy it is, and the starting prompt is the one in its settings, which it tells in the `hello` and with `prompt`. With 4 there are no agents of others, and a `folder` in the `hello` in place of what is new there: the one that all products share, or the first one of a product. With 3 there also is no `interrupt` and no `notify`, so an agent only hears of a message to read now the next time that it uses its chat, and of any other when it listens. There is no `wake` either: CloudReady tells such an agent to wait for its commands before it listens. With 2 it sends no `needs` and no `blocked`, and ignores a `choose`: everything else works as before. A message that Claude's safeguards flagged isn't done then, and no other model gets it.
+- **Outpost speaks 7, 6, 5, 4, 3 and 2.** It says `hello` with 7 first, on each connection. With 6 it says nothing about a newer version. With 5 it also says nothing about what the computer has and how busy it is, and the starting prompt is the one in its settings, which it tells in the `hello` and with `prompt`. With 4 there are no agents of others, and a `folder` in the `hello` in place of what is new there: the one that all products share, or the first one of a product. With 3 there also is no `interrupt` and no `notify`, so an agent only hears of a message to read now the next time that it uses its chat, and of any other when it listens. There is no `wake` either: CloudReady tells such an agent to wait for its commands before it listens. With 2 it sends no `needs` and no `blocked`, and ignores a `choose`: everything else works as before. A message that Claude's safeguards flagged isn't done then, and no other model gets it.
 - **CloudReady speaks several at once**, and to each computer only the one that its `hello` has. Someone who doesn't update keeps what they have.
 - **CloudReady reads `type` and `protocol` first**, before it checks the rest. Those two stay as they are in every version.
 - When it doesn't speak that one, it answers with 409 and those that it does: `{ "speaks": [1, 2, 3, 4, 5] }`. Outpost then:
@@ -884,7 +910,7 @@ These are plain requests with one answer, for `outpost install`, `login`, `logou
 Whose setup key is this? The person sees that on the desktop and has to agree before the computer connects.
 
 ```json
-{ "key": "7f3ab81c04d94e65a2c7f90b13e8d652", "protocol": 6 }
+{ "key": "7f3ab81c04d94e65a2c7f90b13e8d652", "protocol": 7 }
 ```
 
 ```json

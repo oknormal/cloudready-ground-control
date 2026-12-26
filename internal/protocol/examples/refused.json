@@ -2477,10 +2477,74 @@
       }
     },
     {
-      "why": "A hello of version 6 that says nothing about the computer",
+      "why": "An update without a newer version",
+      "message": {
+        "type": "update",
+        "state": "waiting",
+        "latest": "",
+        "since": ""
+      }
+    },
+    {
+      "why": "Up to date, with a newer version",
+      "message": {
+        "type": "update",
+        "state": "current",
+        "latest": "0.7.0",
+        "since": "2027-01-04T09:30:00Z"
+      }
+    },
+    {
+      "why": "An update that nobody knows since when",
+      "message": {
+        "type": "update",
+        "state": "waiting",
+        "latest": "0.7.0",
+        "since": ""
+      }
+    },
+    {
+      "why": "A version that could be a link",
+      "message": {
+        "type": "update",
+        "state": "off",
+        "latest": "0.7.0 https://x.example",
+        "since": "2027-01-04T09:30:00Z"
+      }
+    },
+    {
+      "why": "A pre-release",
+      "message": {
+        "type": "update",
+        "state": "soon",
+        "latest": "0.7.0-rc.1",
+        "since": "2027-01-04T09:30:00Z"
+      }
+    },
+    {
+      "why": "Another state of an update",
+      "message": {
+        "type": "update",
+        "state": "installed",
+        "latest": "0.7.0",
+        "since": "2027-01-04T09:30:00Z"
+      }
+    },
+    {
+      "why": "Why an update failed",
+      "message": {
+        "type": "update",
+        "state": "failed",
+        "latest": "0.7.0",
+        "since": "2027-01-04T09:30:00Z",
+        "why": "A check failed"
+      }
+    },
+    {
+      "why": "A hello of version 7 that says nothing about the computer",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -2645,7 +2709,7 @@
       "why": "A computer with its serial number",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -2736,7 +2800,7 @@
       "why": "A system with a line break",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -2826,7 +2890,7 @@
       "why": "A graphics card without a name",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -2916,7 +2980,7 @@
       "why": "More graphics cards than fit",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -3038,7 +3102,7 @@
       "why": "The websites of the list, and not how many",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -3130,7 +3194,7 @@
       "why": "No word about whether agents use the graphics card",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -3219,7 +3283,7 @@
       "why": "A person by name",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -3310,7 +3374,7 @@
       "why": "A person with a permission that is the same for everyone",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -3401,7 +3465,7 @@
       "why": "A person whose new chats never start",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -3491,7 +3555,7 @@
       "why": "A person who may deploy without anyone being asked",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -3581,7 +3645,7 @@
       "why": "An empty starting prompt in the hello of 6",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",
@@ -3671,7 +3735,7 @@
       "why": "A starting prompt with a control character, in the hello of 6",
       "message": {
         "type": "hello",
-        "protocol": 6,
+        "protocol": 7,
         "version": "0.6.0",
         "name": "office-desktop",
         "system": "linux",

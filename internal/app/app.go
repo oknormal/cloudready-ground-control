@@ -33,6 +33,7 @@ import (
 	"github.com/oknormal/cloudready-outpost/internal/protocol"
 	"github.com/oknormal/cloudready-outpost/internal/sandbox"
 	"github.com/oknormal/cloudready-outpost/internal/settings"
+	"github.com/oknormal/cloudready-outpost/internal/update"
 	"github.com/oknormal/cloudready-outpost/internal/view"
 )
 
@@ -44,6 +45,8 @@ type App struct {
 	// Folder is where the command was typed.
 	Folder  string
 	Program string // the full path of this program
+	// Updates is how it updates itself. Without it, it doesn't.
+	Updates *Updates
 	// Administrator says that the command was given with the rights of one. Then it does nothing.
 	Administrator bool
 	Desktop       ask.Person
@@ -112,6 +115,7 @@ func commands() []command {
 		{"logins", "Show the logins that agents may read for deploying, or change them, such as: logins --add ~/.aws", App.logins},
 		{"approve", "Answer what waits for you: new chats, and what agents of others want to push or deploy", App.approve},
 		{"status", "Show the connection, the agents and the settings", App.status},
+		{"update", "Install a newer version now, or change whether Outpost does that by itself, such as: update --by-itself on", App.update},
 		{"start", "Start Outpost in the background", App.start},
 		{"stop", "Stop Outpost and its agents. It stays connected to your account", App.stop},
 		{"login", "Log this computer in again, in your browser", App.login},
@@ -266,6 +270,10 @@ func (a App) install(ctx context.Context, arguments []string) error {
 		})
 		set.StringVar(&key, "key", "", "The key from CloudReady. It works once and for a short time")
 		set.StringVar(&server, "server", settings.Server, "The address of CloudReady, for one of your own")
+		set.Func("updates", "Whether Outpost updates itself while no agent works: on, off. Without it, you are asked", func(value string) error {
+			changes = append(changes, change{"updates", value, func(s *settings.Settings) error { return s.SetUpdates(value) }})
+			return new(settings.Settings).SetUpdates(value)
+		})
 		a.choices(set, &changes, false)
 	})
 	if err != nil {
@@ -332,6 +340,12 @@ func (a App) install(ctx context.Context, arguments []string) error {
 	if fresh.Prompt != "" {
 		text += " Your starting prompt stays too, and everyone who can use this Outpost can read it in CloudReady."
 	}
+	switch fresh.Updates {
+	case settings.On:
+		text += " Outpost updates itself while no agent works."
+	case settings.Off:
+		text += " Outpost doesn’t update itself."
+	}
 	shares := found.Product != nil && found.Product.Others != protocol.Nobody
 	if shares {
 		text += "\n\n" + control.WhoElse(found.Product.Others, found.Product.People, fresh.Sandbox, noSandbox())
@@ -346,6 +360,14 @@ func (a App) install(ctx context.Context, arguments []string) error {
 	}
 	if answer == ask.No {
 		return errors.New("cancelled. This computer isn't connected")
+	}
+	if fresh.Updates == "" && a.Updates != nil && update.Why(a.Version, a.installed()) == "" {
+		if may, err := a.choose(ctx, update.MayIt); err == nil && may != ask.None { // or it is asked again when it runs
+			fresh.Updates = settings.Off
+			if may == ask.Yes {
+				fresh.Updates = settings.On
+			}
+		}
 	}
 	if p := found.Product; p == nil {
 		fresh.CommonFolder = folder // the first product gets it, or all of them with a CloudReady from before folders for products
@@ -906,6 +928,13 @@ func (a App) status(ctx context.Context, arguments []string) error {
 			}
 		}
 		a.sayEarlier(said.State)
+		if is := said.State.Update; is.Kind != "" {
+			line := "\n" + strings.TrimSuffix(view.UpdateText(is), ".") + "."
+			if is.Latest != "" && is.Kind != update.Cannot {
+				line += " To update now, run: outpost update"
+			}
+			fmt.Fprintln(a.Out, line)
+		}
 	}
 	fmt.Fprintf(a.Out, "\n%s\n\n", folderLine(now))
 	a.show(now)
@@ -934,7 +963,7 @@ func (a App) lookForNewer(ctx context.Context) <-chan string {
 
 func (a App) sayNewer(found <-chan string) {
 	if latest := <-found; latest != "" {
-		fmt.Fprintf(a.Out, "\nThere is a newer version: %s. Outpost doesn't update by itself. See %s/tag/v%s\n", latest, newest.Releases, latest)
+		fmt.Fprintf(a.Out, "\nThere is a newer version: %s. See %s/tag/v%s\n", latest, newest.Releases, latest)
 	}
 }
 
@@ -1058,6 +1087,9 @@ func (a App) run(ctx context.Context, arguments []string) error {
 	if err := private.Folder(a.Store.Folder); err != nil {
 		return err
 	}
+	if a.tries() && a.free() {
+		return code(a.keeper().Keep(ctx))
+	}
 	unlock, err := private.TryLock(a.Store.Running())
 	if errors.Is(err, private.ErrLocked) {
 		return errors.New("Outpost runs already")
@@ -1065,8 +1097,16 @@ func (a App) run(ctx context.Context, arguments []string) error {
 	if err != nil {
 		return err
 	}
+	unlock = sync.OnceFunc(unlock)
 	defer unlock()
 	var c *control.Control
+	var updater *update.Updater
+	press := func(agreed bool) { updater.Press(agreed) }
+	if a.Updates == nil {
+		press = nil
+	} else if !a.Updates.Kept {
+		update.Clean(a.installed(), a.Store.Update())
+	}
 	show := func(protocol.Shown) { // the agent limit is all that there is
 		if a.ChooseLimit != nil {
 			go c.ChooseLimit(a.ChooseLimit)
@@ -1075,22 +1115,37 @@ func (a App) run(ctx context.Context, arguments []string) error {
 	c, err = control.New(control.Config{
 		Version: a.Version, Computer: computer(), System: system(), NoSandbox: noSandbox(), Store: a.Store, Journal: a.journal(), Runner: a.Runner,
 		Desktop: a.Desktop, Times: a.Times, Programs: a.programs(), Repositories: a.Repositories, Terminals: a.Terminals, Machine: a.Machine, Open: a.Open,
-		Together: a.Together, Pick: a.Pick, Show: show, Graphics: a.Graphics,
+		Together: a.Together, Pick: a.Pick, Show: show, Graphics: a.Graphics, Update: press,
 	})
 	if err != nil {
 		return err
 	}
+	before := ctx
 	ctx, quit := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer quit()
+	newer := false // it ends to go on as a new version
+	if a.Updates != nil {
+		updater = a.updater(c, func() { newer = true; quit() })
+	}
 	if err := local.Serve(ctx, a.Store.Socket(), local.Running{Control: c, NoIcon: a.Icon.Missing, Front: a.Icon.Front, Quit: quit}); err != nil {
 		return fmt.Errorf("other commands couldn't reach Outpost: %w", err)
 	}
 	over := make(chan struct{})
+	var updating sync.WaitGroup
+	if updater != nil {
+		updating.Go(func() { updater.Run(ctx) })
+	}
 	go func() {
 		defer close(over)
 		c.Run(ctx)
+		updating.Wait()
 	}()
 	a.Icon.Show(over, c, quit)
+	<-over
+	if newer {
+		unlock()
+		return a.again(before)
+	}
 	return nil
 }
 

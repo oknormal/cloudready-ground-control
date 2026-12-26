@@ -36,6 +36,7 @@ const (
 	Rename       Do = "rename"        // opens where the site has the name and the starting prompt of this computer
 	AskProducts  Do = "ask-products"  // brings the questions of Joining back
 	AddSite      Do = "add-site"      // ID is one of the refused websites
+	UpdateIt     Do = "update"        // the newer version of Settings.Update. The person is asked first
 	ReadPrompt   Do = "read-prompt"   // brings Told, and keeps it as it is now until the window of the settings closes. ID is the product
 )
 
@@ -52,7 +53,7 @@ type Action struct {
 var has = map[Do]string{
 	OpenSite: "", OpenSettings: "", OpenChat: "id", OpenPage: "id", Stop: "id", StopAll: "", Restarts: "", Seen: "id", Migrate: "id", TryAgain: "", LogIn: "", LogOut: "", Quit: "",
 	Answer: "id value items", ChooseFolder: "id", UndoMove: "id", FinishMove: "", Set: "id value", SetFor: "id value who", AsOthers: "who", Limit: "value", Rename: "", AskProducts: "", AddSite: "id",
-	ReadPrompt: "id",
+	ReadPrompt: "id", UpdateIt: "",
 }
 
 func (a Action) check() error {
@@ -119,6 +120,11 @@ func (s State) Allows(a Action) error {
 		for _, g := range s.Settings.Groups {
 			ok = ok || takes(g.Settings, a) && !s.Settings.Locked
 		}
+		if u := s.Settings.Update; u != nil && u.Itself != nil {
+			ok = ok || takes([]Setting{*u.Itself}, a) && !s.Settings.Locked
+		}
+	case UpdateIt:
+		ok = s.Settings.Update != nil && s.Settings.Update.Offered
 	case SetFor:
 		ok = s.user(a.Who) != nil && takes(s.Settings.Own, a) && !s.Settings.Locked
 	case AsOthers:

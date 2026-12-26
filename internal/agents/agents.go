@@ -72,6 +72,8 @@ type Host interface {
 	// Working says whether the agent does something now, or listens in its chat. The menu shows it, and CloudReady isn't told. Until it is called,
 	// the agent listens.
 	Working(working bool)
+	// Left says whether something runs that the agent left in the background, such as a command or a subagent. It can listen meanwhile.
+	Left(runs bool)
 	// May gives the settings that count for the agent right now. For one of the runner, they are Job.Settings. One of someone else can have lost something since,
 	// and somebody else can be the one who is asked.
 	May() settings.Settings

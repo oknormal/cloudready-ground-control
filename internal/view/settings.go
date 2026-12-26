@@ -8,6 +8,7 @@ import (
 	"github.com/oknormal/cloudready-outpost/internal/control"
 	"github.com/oknormal/cloudready-outpost/internal/protocol"
 	"github.com/oknormal/cloudready-outpost/internal/settings"
+	"github.com/oknormal/cloudready-outpost/internal/update"
 )
 
 // Settings are what the person can change in Outpost.
@@ -32,10 +33,24 @@ type Settings struct {
 	// Refused are websites that agents couldn't open, and that the person can add to the list.
 	Refused []string
 	Account string
+	// Update is the version of Outpost, and nil until something is known about that.
+	Update *Update
 	// Locked says that nothing here can be changed now, such as while the settings file is broken.
 	Locked bool
 	// Rules are all of the settings as they are, to see whether one of them is different.
 	Rules settings.Settings
+}
+
+// Update is the version of Outpost and whether there is a newer one.
+type Update struct {
+	Version string
+	// Text says how it is, such as "Out of date. Version 0.7.0 is installed when no agent works". Late says that there is a newer one.
+	Text string
+	Late bool
+	// Offered says that Update can be pressed.
+	Offered bool
+	// Itself is the setting whether Outpost updates itself, or nil when it can't.
+	Itself *Setting
 }
 
 // Restart offers to start those agents again, which is the Action Restarts. Label is for its button.
@@ -100,12 +115,15 @@ type Folder struct {
 // Value is one that a setting can have.
 type Value struct{ Value, Word string }
 
-const theSandbox = "sandbox"
+const (
+	theSandbox = "sandbox"
+	theUpdates = "updates"
+)
 
 func settingsOf(s control.State) Settings {
 	v := Settings{
 		Limit: s.Settings.AgentLimit, MostAgents: protocol.MaxAgentLimit, Account: s.Settings.Account, Rules: s.Settings,
-		Keep: s.Settings.KeepFolders, Locked: s.Broken != "" || s.Ending,
+		Keep: s.Settings.KeepFolders, Locked: s.Broken != "" || s.Ending, Update: updateOf(s),
 	}
 	if !s.Moving {
 		v.Moves = s.Moves
@@ -239,6 +257,47 @@ func sandbox(s control.State) Setting {
 	return one
 }
 
+func updateOf(s control.State) *Update {
+	is := s.Update
+	if is.Kind == "" {
+		return nil
+	}
+	u := &Update{Version: is.Version, Late: is.Latest != "", Offered: is.Latest != "" && is.Kind != update.Cannot, Text: UpdateText(is)}
+	if is.Kind != update.Cannot {
+		u.Itself = &Setting{ID: theUpdates, Label: "Update by itself", Value: cmp.Or(s.Settings.Updates, settings.Off), Word: "Off", Values: []Value{{settings.On, "On"}, {settings.Off, "Off"}}}
+		if u.Itself.Value == settings.On {
+			u.Itself.Word = "On"
+		}
+	}
+	return u
+}
+
+// UpdateText says whether this version is out of date, and why the newer one isn't installed.
+func UpdateText(is update.State) string {
+	if is.Latest == "" {
+		switch {
+		case is.Why != "":
+			return is.Why
+		case is.Looked:
+			return "Up to date"
+		}
+		return "Outpost looks once a day for a newer one"
+	}
+	text := "Out of date. "
+	if is.Days > 0 {
+		text = "Out of date for " + Number(is.Days, "day") + ". "
+	}
+	switch is.Kind {
+	case update.Soon:
+		return text + "Version " + is.Latest + " is installed soon, while no agent works"
+	case update.Waiting:
+		return text + "Version " + is.Latest + " is installed when no agent works"
+	case update.Failed:
+		return text + is.Why
+	}
+	return strings.TrimSpace(text + "Version " + is.Latest + " is there. " + is.Why)
+}
+
 // changeFor makes the change of a SetFor, or of an AsOthers when there is no id.
 func changeFor(s *settings.Settings, who protocol.Person, id, value string) error {
 	if id == "" {
@@ -250,8 +309,11 @@ func changeFor(s *settings.Settings, who protocol.Person, id, value string) erro
 
 // change makes the change of a Set.
 func change(s *settings.Settings, id, value string) error {
-	if id == theSandbox {
+	switch id {
+	case theSandbox:
 		return s.SetSandbox(value)
+	case theUpdates:
+		return s.SetUpdates(value)
 	}
 	for _, c := range settings.Choices {
 		if c.Flag == id {

@@ -22,6 +22,17 @@ git push origin v1.2.3
 
 Nothing is published if a step fails. When the cause was passing, such as a runner that GitHub didn't have free, use "Re-run failed jobs" on the run. A version such as `v1.2.3-rc.1` becomes a pre-release, which the steps in [installing.md](installing.md) and `outpost status` pass over.
 
+## What comes to people by itself
+
+Outposts that update themselves take a release once it has been out for a day. **Until then, a bad one can be taken back:** delete the release, or mark it as a pre-release. After that, only a newer release helps. An Outpost goes back by itself only when the new version doesn't start or doesn't connect.
+
+- A new version has to start with the settings of the version before, and has to end with code 0 on SIGTERM.
+- The earlier version asks a new one with `outpost version`, and with `{"do":"look"}` on its socket, where `state.link.state` has to become `connected`. Neither can change.
+- Outpost checks attestations with one fixed version of the GitHub CLI. Its number and checksums are in [`check.go`](../internal/update/check.go). Take a newer one now and then, and before the certificates in it are too old to get the present ones.
+- When the name of the workflow, of the repository or of a file of a release changes, Outposts that are out can't update themselves any more.
+
+To try an update with a real release and a fake of GitHub's releases on Linux, run `OUTPOST_TEST_UPDATE=1 go test -v -timeout 25m ./cmd/outpost`. It has a home of its own and doesn't touch an Outpost that runs.
+
 ## Trial
 
 Start the workflow by hand on a branch (Actions, Release, Run workflow), or push to the branch `release`. Everything is built and checked as for a release, with the version `0.0.0-dev`. Nothing is published or attested. The files are kept with the run for one day.
@@ -42,7 +53,7 @@ The secrets are in the environment `signing` (Settings, Environments). Its deplo
 
 Without them, a release stops. A Developer ID certificate is valid for five years. Releases that were signed before it ran out stay valid.
 
-Because a tag starts a release, and a new `VERSION` on `main` creates one, whoever can push to `main` can publish. Limit who can do that, and who can create tags `v*` (Settings, Rules, Rulesets). `Version` has to be allowed to create them.
+Because a tag starts a release, and a new `VERSION` on `main` creates one, whoever can push to `main` can publish, and what they publish gets to the computers of people by itself. Limit who can do that, and who can create tags `v*` (Settings, Rules, Rulesets). `Version` has to be allowed to create them.
 
 ## Windows
 

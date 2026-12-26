@@ -124,3 +124,27 @@ func TestAMessageToReadNowWhileThePersonChooses(t *testing.T) {
 		return r.interrupted() == 1
 	})
 }
+
+// An update of Outpost would end what an agent left in the background, so it has to be known until it is over.
+func TestWhatItLeavesInTheBackground(t *testing.T) {
+	r := needing(t)
+	left := func(what string, want ...bool) {
+		t.Helper()
+		r.eventually(what, func() bool { r.mu.Lock(); defer r.mu.Unlock(); return slices.Equal(r.left, want) })
+	}
+	task := func(kind, id string, more map[string]any) {
+		m := map[string]any{"type": "system", "subtype": kind, "task_id": id}
+		for name, value := range more {
+			m[name] = value
+		}
+		r.says(m)
+	}
+	left("nothing at first", false)
+	task("task_started", "t1", map[string]any{"is_backgrounded": true})
+	left("a command", false, true)
+	task("task_started", "t2", map[string]any{"owned_by_subagent": true})
+	task("task_updated", "t1", map[string]any{"patch": map[string]any{"status": "running"}})
+	task("task_notification", "t1", map[string]any{"status": "completed"})
+	task("task_updated", "t2", map[string]any{"patch": map[string]any{"status": "killed"}})
+	left("both are over", false, true, false)
+}

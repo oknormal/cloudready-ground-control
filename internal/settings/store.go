@@ -67,9 +67,12 @@ const oldest = 2
 // before is the file as a version of Outpost with other settings left it: 2 is from before folders for products, 3 from before permissions for each person.
 func (s Store) before(version int) string { return s.path(fmt.Sprintf("settings-%d.json", version)) }
 
-func (s Store) Log() string     { return s.path("log") }
-func (s Store) Socket() string  { return s.path("socket") }
-func (s Store) Starts() string  { return s.path("starts.json") }
+func (s Store) Log() string    { return s.path("log") }
+func (s Store) Socket() string { return s.path("socket") }
+func (s Store) Starts() string { return s.path("starts.json") }
+
+// Update has what is known about a newer version of Outpost, and what of it was fetched.
+func (s Store) Update() string  { return s.path("update.json") }
 func (s Store) Running() string { return s.path("running.lock") }
 
 // Projects is where it is kept in which project the agents of each product worked last. Agents have a say in that, so it isn't in the settings.
@@ -259,7 +262,7 @@ func remove(path string) error {
 
 // Remove deletes all files of Outpost, and its folder. It only takes away what it knows, so a file of someone else is never lost.
 func (s Store) Remove() error {
-	names := []string{s.File(), s.before(2), s.before(3), s.credential(), s.Starts(), s.Projects(), s.Moves(), s.Log(), journal.Before(s.Log()), s.Socket(), s.Running(), s.lock(), s.Agents()}
+	names := []string{s.File(), s.before(2), s.before(3), s.credential(), s.Starts(), s.Projects(), s.Moves(), s.Update(), s.Log(), journal.Before(s.Log()), s.Socket(), s.Running(), s.lock(), s.Agents()}
 	unfinished, _ := filepath.Glob(s.path(private.Unfinished + "*"))
 	drafts, _ := filepath.Glob(s.path(Drafts + "*"))
 	failed := []error{os.RemoveAll(filepath.Join(s.Docker(), "programs")), os.RemoveAll(filepath.Join(s.Docker(), "images")), remove(s.Docker())}

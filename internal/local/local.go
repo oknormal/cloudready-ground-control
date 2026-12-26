@@ -33,7 +33,9 @@ const (
 	Move       = "move"
 	UndoMove   = "undo-move"
 	FinishMove = "finish-move"
-	Quit       = "quit"
+	// Update updates Outpost now, after the person said yes to that in a terminal or on the desktop.
+	Update = "update"
+	Quit   = "quit"
 	// Front opens the window, or brings it to the front. That is all it does: it is for whoever starts Outpost from the apps while it runs, and it never
 	// answers anything.
 	Front = "front"
@@ -156,6 +158,8 @@ func serve(line net.Conn, r Running) {
 			err = c.FinishMove(ctx)
 		}
 		said.Failed, said.Reasons = failed(err), moves.Reasons(err)
+	case Update:
+		c.UpdateNow()
 	case Quit:
 		defer r.Quit()
 	case Front:

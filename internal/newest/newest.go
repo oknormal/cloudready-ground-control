@@ -1,10 +1,13 @@
 // Package newest asks GitHub for the version of the latest release of Outpost. The request has nothing in it about the person or the
-// computer: no credential, no id and not even the version that runs here. Nothing is downloaded or updated.
+// computer: no credential, no id and not even the version that runs here. What is done with a newer one is in package update.
 package newest
 
 import (
 	"context"
+	"encoding/json/v2"
 	"errors"
+	"fmt"
+	"io"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -39,6 +42,54 @@ func Release(ctx context.Context, releases string) (string, error) {
 		return "", errors.New("there is no release to compare with")
 	}
 	return version, nil
+}
+
+// List is where GitHub says which releases there are and since when.
+const List = "https://api.github.com/repos/oknormal/cloudready-outpost/releases?per_page=30"
+
+// Rests is how long a release has to be out before an Outpost takes it by itself, so that a bad one can be taken back before most have it.
+const Rests = 24 * time.Hour
+
+// Find gives the version of the newest release that is newer than own and has been out for Rests, or nothing. list is List, except in tests. A newer release
+// that is still too young doesn't hide the one before it, and one that was taken back isn't there any more. Drafts and pre-releases don't count.
+func Find(ctx context.Context, list, own string, now time.Time) (string, error) {
+	ctx, done := context.WithTimeout(ctx, 30*time.Second)
+	defer done()
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, list, nil)
+	if err != nil {
+		return "", err
+	}
+	request.Header.Set("User-Agent", "outpost")
+	request.Header.Set("Accept", "application/vnd.github+json")
+	answer, err := http.DefaultClient.Do(request)
+	if err != nil {
+		return "", err
+	}
+	defer answer.Body.Close()
+	if answer.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("GitHub answered with %s", answer.Status)
+	}
+	var all []struct {
+		Tag   string    `json:"tag_name"`
+		Draft bool      `json:"draft"`
+		Early bool      `json:"prerelease"`
+		Since time.Time `json:"published_at"`
+	}
+	if err := json.UnmarshalRead(io.LimitReader(answer.Body, 16<<20), &all); err != nil {
+		return "", fmt.Errorf("the list of releases can't be read: %w", err)
+	}
+	best := ""
+	for _, r := range all {
+		name, tagged := strings.CutPrefix(r.Tag, "v")
+		is, ok := read(name)
+		if !tagged || !ok || is.early || r.Draft || r.Early || r.Since.IsZero() || now.Sub(r.Since) < Rests || !Newer(name, own) {
+			continue
+		}
+		if best == "" || Newer(name, best) {
+			best = name
+		}
+	}
+	return best, nil
 }
 
 // pattern is a version as releases have it: three numbers, and for a release candidate something after a "-".

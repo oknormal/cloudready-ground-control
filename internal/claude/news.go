@@ -1,6 +1,9 @@
 package claude
 
-import "maps"
+import (
+	"maps"
+	"slices"
+)
 
 // news is what the agent has to hear while it does something else: that the person sent it a message, and that something that it left in the background is
 // over. It hears a message only from its chat, so all that Outpost ever does is have it listen. Only follow has this.
@@ -19,6 +22,8 @@ type news struct {
 	brought bool
 	// The commands and subagents that it waits for, by their tasks, and which use of a tool each is. None of a subagent
 	front map[string]string
+	// All commands and subagents that run, also in the background and those of a subagent, by their tasks
+	runs map[string]bool
 	// Something in the background is over and Claude doesn't know it. It is `due` once Claude Code tells it with what Claude reads next
 	over, due bool
 	woke      bool   // the listen that is open was asked to return for that
@@ -148,6 +153,23 @@ func (s *session) follows(m message, idle bool) {
 		}
 		n.over, n.due = true, n.due || idle
 		s.wakes()
+	}
+}
+
+// leaves follows what runs beside what the agent does itself. An update of Outpost would end it.
+func (s *session) leaves(m message) {
+	if m.Type != "system" || m.Task == "" {
+		return
+	}
+	before := len(s.news.runs) > 0
+	switch {
+	case m.Subtype == "task_started":
+		s.news.runs[m.Task] = true
+	case m.Subtype == "task_notification", m.Subtype == "task_updated" && slices.Contains([]string{"completed", "failed", "killed", "stopped"}, m.Patch.Status):
+		delete(s.news.runs, m.Task)
+	}
+	if now := len(s.news.runs) > 0; now != before {
+		s.host.Left(now)
 	}
 }
 
