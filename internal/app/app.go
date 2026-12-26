@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -77,6 +78,8 @@ type App struct {
 	Terminals func(server string) control.Terminals
 	// Machine is this computer, for what it has and how busy it is. Without it, CloudReady hears nothing about that.
 	Machine control.Machine
+	// Graphics says whether there is a graphics card, and whether the sandbox closes it. Without it, the setting for that isn't offered.
+	Graphics func() (there, closes bool)
 	// ChooseLimit is the question of the system for the agent limit. Without it, CloudReady can't open that here.
 	ChooseLimit control.LimitPicker
 }
@@ -104,7 +107,7 @@ func commands() []command {
 		{"connect", "Answer whether this computer is connected to a product, who can use it, and where its folder is", App.connect},
 		{"folders", "Show the folder of each product, give them others, and move their projects there or back", App.folders},
 		{"folder", "Change the folder of a product, such as: folder --product Shop ~/products/shop", App.folder},
-		{"permissions", "Show what agents may do, or change it, such as: permissions --deploy ask", App.permissions},
+		{"permissions", "Show what agents may do, or change it, such as: permissions --deploy ask. With --user, for the agents of one other person", App.permissions},
 		{"limit", "Show how many agents run at a time, or change it, such as: limit 10", App.limit},
 		{"prompt", "Show what every agent here is told first, or change your part of it with: prompt --edit", App.prompt},
 		{"websites", "Show the websites for \"Only these websites\", or change them, such as: websites --add example.com", App.websites},
@@ -165,12 +168,25 @@ func (a App) flags(name string, arguments []string, define func(*flag.FlagSet)) 
 	return set, nil
 }
 
-// choices adds the flags for the permissions and the sandbox. They only change what they are given for.
-func choices(set *flag.FlagSet, into *[]func(*settings.Settings) error) {
+// change is what one flag changes.
+type change struct {
+	flag, value string
+	do          func(*settings.Settings) error
+}
+
+// choices adds the flags for the permissions and the sandbox. They only change what they are given for. When they are for one person, other values can be
+// right, which SetFor knows.
+func (a App) choices(set *flag.FlagSet, into *[]change, person bool) {
 	for _, c := range settings.Choices {
 		set.Func(c.Flag, fmt.Sprintf("%s: %s", c.Label, c.Words()), func(value string) error {
-			*into = append(*into, func(s *settings.Settings) error { return c.Set(s, value) })
-			return c.Set(&settings.Settings{}, value)
+			*into = append(*into, change{c.Flag, value, func(s *settings.Settings) error { return c.Set(s, value) }})
+			if person {
+				return nil
+			}
+			if err := c.Set(&settings.Settings{}, value); err != nil || c.Flag != settings.GraphicsCard || value != string(protocol.Allow) {
+				return err
+			}
+			return a.canOpenCard()
 		})
 	}
 	set.Func("agent-limit", fmt.Sprintf("How many agents can run at a time, yours and those of others: 1 to %d", protocol.MaxAgentLimit), func(value string) error {
@@ -178,20 +194,35 @@ func choices(set *flag.FlagSet, into *[]func(*settings.Settings) error) {
 		if err != nil || limit < 1 || limit > protocol.MaxAgentLimit {
 			return fmt.Errorf("it has to be a number from 1 to %d", protocol.MaxAgentLimit)
 		}
-		*into = append(*into, func(s *settings.Settings) error { s.AgentLimit = limit; return nil })
+		*into = append(*into, change{"agent-limit", value, func(s *settings.Settings) error { s.AgentLimit = limit; return nil }})
 		return nil
 	})
 	set.Func("sandbox", "Keep agents in the folder of Outpost: on, off", func(value string) error {
-		*into = append(*into, func(s *settings.Settings) error { return s.SetSandbox(value) })
+		*into = append(*into, change{"sandbox", value, func(s *settings.Settings) error { return s.SetSandbox(value) }})
 		return new(settings.Settings).SetSandbox(value)
 	})
 }
 
-func each(s *settings.Settings, changes []func(*settings.Settings) error) error {
-	for _, change := range changes {
-		if err := change(s); err != nil {
+func each(s *settings.Settings, changes []change) error {
+	for _, one := range changes {
+		if err := one.do(s); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// canOpenCard says why the graphics card can't be opened to agents here, if it can't.
+func (a App) canOpenCard() error {
+	there, closes := false, false
+	if a.Graphics != nil && !noSandbox() {
+		there, closes = a.Graphics()
+	}
+	switch {
+	case !there:
+		return errors.New("no graphics card was found here")
+	case !closes:
+		return errors.New("the sandbox doesn't close the graphics card here, so there is nothing to allow")
 	}
 	return nil
 }
@@ -224,7 +255,7 @@ func (a App) choose(ctx context.Context, q ask.Question) (ask.Answer, error) {
 // ---- install
 
 func (a App) install(ctx context.Context, arguments []string) error {
-	var changes []func(*settings.Settings) error
+	var changes []change
 	var key, server string
 	wanted := a.Folder
 	given, err := a.flags("install", arguments, func(set *flag.FlagSet) {
@@ -237,7 +268,7 @@ func (a App) install(ctx context.Context, arguments []string) error {
 		})
 		set.StringVar(&key, "key", "", "The key from CloudReady. It works once and for a short time")
 		set.StringVar(&server, "server", settings.Server, "The address of CloudReady, for one of your own")
-		choices(set, &changes)
+		a.choices(set, &changes, false)
 	})
 	if err != nil {
 		return err
@@ -432,6 +463,9 @@ func (a App) advise(s settings.Settings) {
 	} else {
 		fmt.Fprintln(a.Out, "The sandbox keeps commands in the folder. It catches mistakes and most tricks, but it isn't a guarantee.")
 	}
+	if s.Graphics == protocol.Allow && s.Sandbox == protocol.SandboxOn && !noSandbox() {
+		fmt.Fprintln(a.Out, "What uses the graphics card can reach its driver, a large part of the system that the sandbox doesn't protect.")
+	}
 	switch s.Permissions.Internet {
 	case protocol.Allow:
 		fmt.Fprintln(a.Out, "The internet is open, so an agent could send away what is in the folder, including keys.")
@@ -530,13 +564,31 @@ func (a App) sayEarlier(s control.State) bool {
 // ---- permissions
 
 func (a App) permissions(ctx context.Context, arguments []string) error {
-	var changes []func(*settings.Settings) error
-	var restart *bool
+	var changes []change
+	var restart, users, asOthers *bool
+	var user string
+	person := slices.ContainsFunc(arguments, func(one string) bool {
+		name, _, _ := strings.Cut(strings.TrimLeft(one, "-"), "=")
+		return name == "user" && one != name
+	})
 	if _, err := a.flags("permissions", arguments, func(set *flag.FlagSet) {
-		choices(set, &changes)
+		a.choices(set, &changes, person)
+		set.StringVar(&user, "user", "", "Only for the agents of this other person, by the name or the id. Then --push-main and --deploy are runner, person or never, and what others can't have for themselves can't be changed")
+		users = set.Bool("users", false, "Show who else can use this Outpost, and who has permissions of their own")
+		asOthers = set.Bool("as-others", false, "With --user: the person has no permissions of their own any more")
 		restart = set.Bool("restart", false, "Restart the agents that still have earlier settings. They pick up where they left off")
 	}); err != nil {
 		return err
+	}
+	switch {
+	case *users && (person || *asOthers || *restart || len(changes) > 0):
+		return errors.New("--users only shows who there is. It goes with nothing else")
+	case *asOthers && (!person || len(changes) > 0):
+		return errors.New("--as-others needs --user, and goes with no other change")
+	case *users:
+		return a.users()
+	case person:
+		return a.permissionsOf(user, changes, *asOthers, *restart)
 	}
 	now, err := a.Store.Load()
 	if err != nil {
@@ -636,21 +688,21 @@ func (a App) limit(_ context.Context, arguments []string) error {
 // ---- websites
 
 func (a App) websites(_ context.Context, arguments []string) error {
-	var changes []func(*settings.Settings) error
+	var changes []change
 	var said []string
-	change := func(what string, do func(*settings.Settings, string) (string, error)) func(string) error {
+	add := func(what string, do func(*settings.Settings, string) (string, error)) func(string) error {
 		return func(text string) error {
-			changes = append(changes, func(s *settings.Settings) error {
+			changes = append(changes, change{do: func(s *settings.Settings) error {
 				entry, err := do(s, text)
 				said = append(said, what+" "+entry)
 				return err
-			})
+			}})
 			return nil
 		}
 	}
 	if _, err := a.flags("websites", arguments, func(set *flag.FlagSet) {
-		set.Func("add", "A website that agents may reach, such as example.com, or *.example.com for all below it", change("Added", (*settings.Settings).AddWebsite))
-		set.Func("remove", "A website that they may not reach any more", change("Removed", (*settings.Settings).RemoveWebsite))
+		set.Func("add", "A website that agents may reach, such as example.com, or *.example.com for all below it", add("Added", (*settings.Settings).AddWebsite))
+		set.Func("remove", "A website that they may not reach any more", add("Removed", (*settings.Settings).RemoveWebsite))
 	}); err != nil {
 		return err
 	}
@@ -698,7 +750,7 @@ func (a App) show(s settings.Settings) {
 	}
 	line("Keep agents in the folder of Outpost", on)
 	for _, c := range settings.Choices {
-		if c.InSandbox() {
+		if c.InSandbox() && (c.Flag != settings.GraphicsCard || c.Get(s) == protocol.Allow || a.canOpenCard() == nil) {
 			line(c.Label, c.Word(c.Get(s)))
 		}
 	}
@@ -1009,7 +1061,7 @@ func (a App) run(ctx context.Context, arguments []string) error {
 	c, err = control.New(control.Config{
 		Version: a.Version, Computer: computer(), System: system(), NoSandbox: noSandbox(), Store: a.Store, Journal: a.journal(), Runner: a.Runner,
 		Desktop: a.Desktop, Times: a.Times, Programs: a.programs(), Repositories: a.Repositories, Terminals: a.Terminals, Machine: a.Machine, Open: a.Open,
-		Together: a.Together, Pick: a.Pick, Show: show,
+		Together: a.Together, Pick: a.Pick, Show: show, Graphics: a.Graphics,
 	})
 	if err != nil {
 		return err

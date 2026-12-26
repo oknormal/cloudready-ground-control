@@ -1529,6 +1529,16 @@ func TestSettingsForAnAgentOfSomeoneElse(t *testing.T) {
 	}
 }
 
+func TestToldAboutTheGraphicsCard(t *testing.T) {
+	job := agents.Job{Folder: t.TempDir(), Settings: settings.Defaults(), Sandbox: protocol.SandboxOn}
+	for is, want := range map[protocol.Permission]bool{protocol.Never: false, protocol.Allow: true} {
+		job.Settings.Graphics = is
+		if got := instructions(job, repositories.Found{}, job.Folder, noPorts{}, false); strings.Contains(got, "can use the graphics card") != want {
+			t.Errorf("%s: %s", is, got)
+		}
+	}
+}
+
 func TestWhoSaidNo(t *testing.T) {
 	r := computer(t, false)
 	r.job.By, r.job.Settings = "Nora Lindqvist", settings.Defaults().For("")

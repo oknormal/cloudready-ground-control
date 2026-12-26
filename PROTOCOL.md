@@ -152,9 +152,9 @@ All products that this computer is connected to. It comes after each `connected`
 | --- | --- |
 | `id`, `name` | Of the product. The name is a line of 1 to 200 characters |
 | `others` | Who else should be able to use the computer for it, as the person who runs it chose in CloudReady: `none`, `people` for single people, or `everyone` in the product, also who joins later |
-| `people` | How many that are now, 0 to 100,000. It is only for the question |
+| `people` | How many that are now, 0 to 100,000. It is for the question, and says whether `users` has all of them |
 | `work` | Whether new agents of this product start on this computer: `open`, `paused`, or `stopped`. With `paused`, those that are here continue, and with `stopped` they were stopped too. The person who runs the computer sets it in CloudReady |
-| `users` | Who the `people` are, at most 200: `id`, and `name`, a line of 1 to 200 characters. It is for giving single people permissions of their own on the computer. An id always means the same person, and a name can change |
+| `users` | Who the `people` are, at most 200: `id`, and `name`, a line of 1 to 200 characters. It is for giving single people permissions of their own on the computer. An id always means the same person, and a name can change. When every product here has as many as its `people`, someone who is in none of them is forgotten with their permissions |
 
 **`work` is only shown here.** CloudReady is what holds back the starts, so that it also counts with an earlier version of Outpost, and while the computer isn't connected.
 
@@ -678,7 +678,7 @@ Each part is a piece of `exact`, literally. A message with another one is refuse
 
 **A command that asks for a login by its name is always a `deploy` with `logins`**, whatever it does and however the permission `deploy` is set, and each time that it runs. For an agent of someone else, `to` is always `runner` then. With the setting "Never" for logins by an answer in a chat, `logins` is empty, and an [`answer`](#answer) opens none. A CloudReady before version 5 can't show this, so it isn't asked.
 
-**What an agent of someone else wants to push to main, merge or deploy, is up to who runs the computer** when `othersMay` says `runner`, because it uses their logins. They see the exact command, the folder and whose agent it is, on the computer or in CloudReady, and nothing of the chat. The person of the chat can't answer it:
+**What an agent of someone else wants to push to main, merge or deploy, is up to who runs the computer** when `othersMay`, or what `people` has for that person, says `runner`, because it uses their logins. They see the exact command, the folder and whose agent it is, on the computer or in CloudReady, and nothing of the chat. The person of the chat can't answer it:
 
 ```json
 {

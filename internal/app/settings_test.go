@@ -17,6 +17,7 @@ import (
 // Where the window can't open, there is only a menu, without the settings. So whatever the window can set, a command can too.
 func TestEachSettingOfTheWindowHasACommand(t *testing.T) {
 	r := set(t)
+	r.Graphics = func() (bool, bool) { return true, true }
 	r.person.Answers <- ask.Yes
 	if _, err := r.install(); err != nil {
 		t.Fatal(err)
@@ -31,7 +32,7 @@ func TestEachSettingOfTheWindowHasACommand(t *testing.T) {
 			s.Products = []settings.Product{{ID: "prod_shop"}}
 		}
 		s.Products[0].Others = protocol.Yes // so that those for agents of others are there
-		return view.Of(control.State{Settings: s, Sandbox: s.Sandbox}).Settings
+		return view.Of(control.State{Settings: s, Sandbox: s.Sandbox, Graphics: true}).Settings
 	}
 	now, tried := see(), 0
 	for _, g := range []view.Group{now.Permissions, now.Sandbox, now.Others} {

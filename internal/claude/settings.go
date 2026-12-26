@@ -219,6 +219,9 @@ func instructions(job agents.Job, found repositories.Found, at string, box sandb
 	if box != nil {
 		say("- You and your commands are in a sandbox. Other folders, the home folder and logins are closed, and that is on purpose. The home folder that commands see is empty, and it is thrown away at the end, like /tmp.")
 		say("- `git config` and `git push -u` don't work in repositories that were there when you started, because the settings of git are closed for changes.")
+		if job.Settings.Graphics == protocol.Allow {
+			say("- Commands can use the graphics card, when this computer has one: for rendering and computing, and not for windows on the screen. Containers can't.")
+		}
 		if runtime.GOOS == "windows" {
 			say("- In Git Bash, a `sh` or `bash` that another program starts, such as Git, Node.js or PowerShell, crashes when its output goes to a file. So `git clone ../other 2>log` fails. Use a pipe instead: `git clone ../other 2>&1 | cat >log`.")
 		}

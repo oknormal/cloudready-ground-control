@@ -66,8 +66,9 @@ func run() error {
 		Terminals: func(server string) control.Terminals {
 			return &terminals.Finder{Server: server, Program: claude.Installed, States: claude.States}
 		},
-		Machine: &computer.Machine{Docker: hasDocker, Browser: func() bool { return browser.Supported && len(browser.Problems(desktop.Screen())) == 0 }},
-		Newest:  func(ctx context.Context) (string, error) { return newest.Release(ctx, newest.Releases) },
+		Graphics: sandbox.Graphics,
+		Machine:  &computer.Machine{Docker: hasDocker, Browser: func() bool { return browser.Supported && len(browser.Problems(desktop.Screen())) == 0 }},
+		Newest:   func(ctx context.Context) (string, error) { return newest.Release(ctx, newest.Releases) },
 	}.Do(context.Background(), os.Args[1:])
 }
 

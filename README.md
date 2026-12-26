@@ -79,6 +79,7 @@ When products share a folder and you give one of them another, Outpost lists the
 You choose under Outposts in the settings of a product whether others in it can use your computer for their agents. Nobody can before you also said yes on the computer itself. "Only for me" there counts, whatever CloudReady says.
 
 - **Their agents run on your computer.** They use your logins for Claude Code and Git, and for deploying when you allow it. Pushes and commits have your name. They can open everything in the folder of that product.
+- **Each can have [permissions of their own](#permissions-of-one-person)**, never more than your own agents have.
 - **They need the sandbox**, and a folder that no other product is in. When one of these ends, their agents stop.
 - **You see whose agents are there**, and can stop them. You don't see what their chats are about. But whoever runs a computer could read what agents did on it.
 - **They get no window on your desktop**, and can't take over agents in your terminals.
@@ -104,6 +105,7 @@ They are a normal window, which you can move, resize and minimize. It stays open
 
 - **General** has the agent limit. There you can also rename this Outpost, stop all agents, log out and quit.
 - **Permissions** has what agents may do, those of others too, and the sandbox. After a change, it offers to [restart your agents](#after-a-change).
+- **Users** has everyone else who can use your products here, with a page for [the permissions of each](#permissions-of-one-person).
 - **Starting prompt** is what every agent is told first. See [The starting prompt](#the-starting-prompt). What you typed and didn't save is still there when you open the settings again, until Outpost ends.
 - **Folders** has the folder of each product, and the projects that moved.
 - **Refused websites** is there when agents couldn't open some. You can add them to the list.
@@ -184,7 +186,7 @@ Each permission is set to **Allow**, **Ask** or **Never**. New chats can be set 
 | Deploy or publish | Ask |
 
 - **Ask** shows the exact command in the chat, which permission asks, and what in the command set it off. An answer counts once.
-- **Agents of others**, when you let others in a product use your computer, never get more than your own. What they push to main, merge or deploy has its own setting: **You are asked** (default), **They are asked** in their chat, or **Never**. If yours is Allow, theirs still ask. If yours is Never, so is theirs.
+- **Agents of others**, when you let others in a product use your computer, never get more than your own. What they push to main, merge or deploy has its own setting: **You are asked** (default), **They are asked** in their chat, or **Never**. If yours is Allow, theirs still ask. If yours is Never, so is theirs. One person can have [permissions of their own](#permissions-of-one-person).
 - **When you are asked** for such an agent, the question on your computer and in CloudReady shows whose agent it is, the product, the folder and the exact command, but nothing of its chat. The first answer counts. `outpost approve` asks the same in a terminal.
 - **Pushes** are made by Outpost, so agents don't get your Git login. Agents can push branches, but not tags, and can't delete remote branches. Outpost pushes from a copy of the repository, which needs additional disk space if the settings folder is on another drive.
 - **Deploying** works best with a push that GitHub deploys. That needs no login on your computer, and agents can set it up.
@@ -193,9 +195,20 @@ Each permission is set to **Allow**, **Ask** or **Never**. New chats can be set 
 - To open logins only with an answer on your computer, run `outpost permissions --chat-logins never`. An agent of yours then hears that it can't get one.
 - **Claude Code settings**, hooks and plugins of your own aren't used. `CLAUDE.md` and `AGENTS.md` of the project are.
 
+### Permissions of one person
+
+In "Users" in the settings, each person who can use your products here has a page. There you choose what their agents may do: start for a new chat, files, commands, commits, branches and pull requests, and whether you or they are asked about main and deploying. In a terminal it is `outpost permissions --user "Nora Lindqvist" --deploy never`, and `outpost permissions --users` shows who there is.
+
+- **Nobody gets more than your own agents.** When you take something away from yours, everyone has it no longer.
+- **Until you change something for someone**, they have what your agents have, and are treated on main and deploying as "Agents of others" says. "Remove" on their page, or `--as-others`, brings that back.
+- **It counts for the person, not the name.** When two have the same name, you see their ids too, and a command needs the id.
+- **The sandbox, the internet and the graphics card** are the same for everyone.
+- **Someone who can't use any of your products here any more is forgotten**, and starts as someone new when they can again.
+- Only you can change this, on this computer. CloudReady shows it.
+
 ### After a change
 
-An agent keeps the permissions that it started with. When you change something that agents keep, Outpost offers to restart those that still have what was before: in its settings, and with `outpost permissions --restart` in a terminal. This is for the permissions, the sandbox, the logins for deploying, the folder and the [starting prompt](#the-starting-prompt). The agent limit and the list of websites count at once.
+An agent of yours keeps the permissions that it started with. What you take away from others counts at once for their agents, also those that run, and a question that isn't theirs or yours to answer any more goes away. When you change something that agents keep, Outpost offers to restart those that still have what was before: in its settings, and with `outpost permissions --restart` in a terminal. This is for the permissions, the sandbox, the logins for deploying, the folder and the [starting prompt](#the-starting-prompt). The agent limit and the list of websites count at once.
 
 - **They pick up where they left off**, in the same chat, and still know what was said. Each hears that it was restarted, what it may do now and what the starting prompt is. One that waited for you goes on waiting.
 - **What an agent started is stopped**, such as a command that runs right now, a server in the background, and its own agents. Nothing of that goes on with the earlier permissions. The agent looks at how far it got.
@@ -313,7 +326,7 @@ With "Only these websites", everything that isn't on your list is refused. Add w
 | `outpost folders` | Show the folder of each product, choose others, and move projects there or back |
 | `outpost folder` | Change the folder of one product with a command |
 | `outpost status` | Show the connection and running agents, and whether github.com has a newer version |
-| `outpost permissions` | Show or change permissions. `--restart` also restarts the agents that still have earlier ones |
+| `outpost permissions` | Show or change permissions. `--user <name or id>` is for one other person, and `--users` shows them. `--restart` also restarts the agents that still have earlier ones |
 | `outpost limit` | Show or change how many agents run at a time |
 | `outpost prompt` | Show what every agent here is told first. `--edit` changes your part, and `--product <name>` shows Outpost's part for another product |
 | `outpost approve` | Answer what waits for you |
@@ -334,7 +347,7 @@ Run `outpost help` for all commands and options.
 | macOS | `~/Library/Application Support/cloudready-outpost` |
 | Windows | `%LocalAppData%\cloudready-outpost` |
 
-The folder contains the settings with your part of the starting prompt, the credential for CloudReady and a local log. After an update from Outpost 0.3, the earlier settings are kept beside them as `settings-2.json`. Projects that you moved are listed in `moves.json`, so that you can undo it. Only your user account can read the credential. On Windows it is also encrypted.
+The folder contains the settings with your part of the starting prompt, the credential for CloudReady and a local log. After an update, the settings of an earlier form are kept beside them: `settings-2.json` from Outpost 0.3, and `settings-3.json` from 0.4 and 0.5. Projects that you moved are listed in `moves.json`, so that you can undo it. Only your user account can read the credential. On Windows it is also encrypted.
 
 On Linux, `~/.cache/cloudready-outpost` has the [Docker](#docker) of the agents and their images. You can delete it while no agent runs.
 
