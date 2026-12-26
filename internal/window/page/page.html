@@ -136,7 +136,7 @@ nav small { font-weight: 700; }
   const SETTLE = 600;
   const root = document.getElementById('window'), apart = root.classList.contains('apart');
   if (apart) document.title = 'Outpost settings';
-  let state, view = 'home', page = 'permissions', unfolded = '', who = '', settled = 0, order = '', wide = 400, said = '', limit, later = 0;
+  let state, view = 'home', page = 'permissions', unfolded = '', who = '', sure, settled = 0, order = '', wide = 400, said = '', limit, later = 0;
   const chosen = new Map(); // of a question with items: what is chosen, by the id of the question
   const sent = new Set(); // questions that were answered just now
   let reading; // whose instructions are read, in the starting prompt
@@ -321,13 +321,26 @@ nav small { font-weight: 700; }
       el(picked.includes(i.id) ? 'b' : 'span', { class: 'grow' }, i.name), i.about && el('small', {}, i.about))));
   }
 
+  /** The products that a permission counts in. The one of a CloudReady that doesn't name them isn't there. */
+  const counts = () => (state.settings.folders ?? []).filter((f) => f.id).map((f) => f.name);
+  /** Does what changes a permission. With several products it asks first, below `id`. */
+  function permit(id, value, does) {
+    later = 0;
+    if (counts().length > 1) sure = { id, value, does };
+    else does();
+    draw();
+  }
+  const surely = (id) => sure?.id === id && el('div', { class: 'text', key: 'sure', role: 'alert' }, el('span', {}, 'This counts in all products that use this Outpost:'), el('b', {}, counts().join(', ')),
+    el('div', { class: 'saves' }, button('btn blue', 'Save', () => { const { does } = sure; sure = undefined; does(); draw(); }), button('link small', 'Cancel', () => { sure = undefined; draw(); })));
+
   /** Settings, each with its value. A press unfolds one, and then its values can be chosen. */
   const rows = (all, locked, choose) => all.map((one) => [
     el('div', { class: 'set', key: one.id }, el('span', { class: 'grow', id: `set ${one.id}` }, one.label),
       el('button', { type: 'button', class: 'link', disabled: locked || one.gray, 'aria-expanded': String(unfolded === one.id), 'aria-label': `${one.label}: ${wordOf(one)}`,
-        press: () => { unfolded = unfolded === one.id ? '' : one.id; draw(); } }, wordOf(one))),
-    unfolded === one.id && !locked && !one.gray && el('div', { class: 'values', role: 'radiogroup', key: `values ${one.id}`, 'aria-label': one.label },
-      one.values.map((v) => button('btn', v.label, () => { if (v.value !== one.value) { later = 0; choose(one.id, v.value); } }, { role: 'radio', 'aria-checked': String(v.value === one.value) }))),
+        press: () => { unfolded = unfolded === one.id ? '' : one.id; sure = undefined; draw(); } }, wordOf(one))),
+    unfolded === one.id && !locked && !one.gray && [el('div', { class: 'values', role: 'radiogroup', key: `values ${one.id}`, 'aria-label': one.label },
+      one.values.map((v) => button('btn', v.label, () => { if (v.value !== one.value) permit(one.id, v.value, () => choose(one.id, v.value)); else if (sure) { sure = undefined; draw(); } },
+        { role: 'radio', 'aria-checked': String(v.value === (sure?.id === one.id ? sure.value : one.value)) }))), surely(one.id)],
   ]);
   const note = (text) => el('p', { class: 'note' }, el('small', {}, text));
 
@@ -338,6 +351,7 @@ nav small { font-weight: 700; }
   const show = (id) => () => {
     who = id;
     unfolded = '';
+    sure = undefined;
     draw();
     root.querySelector('.page')?.scrollTo(0, 0);
     rest().focus();
@@ -383,7 +397,7 @@ nav small { font-weight: 700; }
           el('section', { key: `user ${p.id}` }, rows(s.own.map((one, i) => ({ ...one, value: p.is[i] })), s.locked, (id, value) => act('set-for', id, value, undefined, p.id)),
             note('Their agents never get more than your own. What you take away counts at once, also for agents that run.')),
           p.own && el('section', { key: 'as others' }, el('div', { class: 'line set' }, el('span', { class: 'grow two' }, 'Own permissions', el('small', {}, 'Without them, they have what all others have')),
-            button('btn', 'Remove', () => { later = 0; act('as-others', undefined, undefined, undefined, p.id); }, { 'aria-label': `Remove the own permissions of ${p.name}`, disabled: s.locked })))];
+            button('btn', 'Remove', () => permit('as others', '', () => act('as-others', undefined, undefined, undefined, p.id)), { 'aria-label': `Remove the own permissions of ${p.name}`, disabled: s.locked })), surely('as others'))];
       },
     },
 
@@ -431,6 +445,8 @@ nav small { font-weight: 700; }
   function turn(to) {
     page = to;
     unfolded = who = '';
+    unfolded = who = '';
+    sure = undefined;
     if (to === 'prompt') read(state.settings.folders?.[0].id);
     draw();
   }
@@ -453,6 +469,7 @@ nav small { font-weight: 700; }
     if (view === 'terminals' && !state.terminals?.length) view = 'home';
     if (pages[page].is && !pages[page].is()) page = 'permissions';
     if (who && !user()) who = unfolded = ''; // they are gone
+    if (sure && (state.settings.locked || state.settings.question)) sure = undefined;
     const q = apart ? state.settings.question : state.question;
     const now = JSON.stringify([q?.id, apart ? page + who : [view, state.asks?.map((q) => q.id)]]);
     if (now !== order) settled = performance.now() + SETTLE;

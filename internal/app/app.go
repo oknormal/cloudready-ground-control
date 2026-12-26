@@ -606,7 +606,7 @@ func (a App) permissions(ctx context.Context, arguments []string) error {
 		return nil
 	}
 	before := now
-	if now, err = a.Store.Change(func(s *settings.Settings) error { return each(s, changes) }); err != nil {
+	if now, err = a.Store.Change(func(s *settings.Settings) error { return a.counts(*s, each(s, changes)) }); err != nil {
 		return err
 	}
 	a.journal().Write("Changed the permissions: %s", strings.Join(arguments, " "))
@@ -625,6 +625,19 @@ func (a App) permissions(ctx context.Context, arguments []string) error {
 		return nil
 	}
 	return a.offer(ctx, now)
+}
+
+// counts says where permissions count, before they are saved: there are none for each product. It gives back what is wrong with them.
+func (a App) counts(in settings.Settings, wrong error) error {
+	if wrong != nil || len(in.Products) < 2 {
+		return wrong
+	}
+	names := make([]string, len(in.Products))
+	for i, p := range in.Products {
+		names[i] = p.Name
+	}
+	fmt.Fprintf(a.Out, "This counts in all products that use this Outpost: %s\n\n", strings.Join(names, ", "))
+	return nil
 }
 
 // restart starts the agents again that have earlier settings, and doesn't wait for them.

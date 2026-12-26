@@ -117,6 +117,40 @@ func TestEachPermissionOfAPersonHasACommand(t *testing.T) {
 	}
 }
 
+// There are no permissions for one product, and Outpost says so before it saves them.
+func TestPermissionsCountInAllProducts(t *testing.T) {
+	r, all := shared(t, fake.Nora), "This counts in all products that use this Outpost: Shop, Blog\n"
+	for _, two := range []bool{false, true} {
+		if two {
+			r.must("stop")
+			if _, err := r.Store.Change(func(s *settings.Settings) error { s.Give("prod_blog", "Blog", t.TempDir()); return nil }); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, arguments := range []string{"--deploy never", "--deploy ask --sandbox on", "--user person_nora --deploy never", "--user person_nora --as-others"} {
+			if !two || !strings.Contains(arguments, "person_nora") { // only the Outpost that runs knows her, until she has something of her own
+				if said := r.must(append([]string{"permissions"}, strings.Fields(arguments)...)...); strings.HasPrefix(said, all) != two || strings.Contains(said, "all products") != two {
+					t.Errorf("%s with two products %v: %s", arguments, two, said)
+				}
+			}
+		}
+		if strings.Contains(r.must("permissions"), "all products") {
+			t.Error("it says so when nothing is changed")
+		}
+	}
+	if _, err := r.Store.Change(func(s *settings.Settings) error { return s.SetFor(fake.Nora, "deploy", "never") }); err != nil {
+		t.Fatal(err)
+	}
+	for _, arguments := range []string{"--commit never", "--as-others"} {
+		if said := r.must(append([]string{"permissions", "--user", fake.Nora.ID}, strings.Fields(arguments)...)...); !strings.HasPrefix(said, all) {
+			t.Errorf("%s: %s", arguments, said)
+		}
+	}
+	if said, err := r.do("permissions", "--user", fake.Nora.ID, "--sandbox", "off"); err == nil || strings.Contains(said, "all products") {
+		t.Error("it says so when nothing is saved:", said)
+	}
+}
+
 // Whoever may less goes on to may less, also when the computer is connected anew.
 func TestPermissionsOfAPersonAfterANewInstall(t *testing.T) {
 	r := shared(t, fake.Nora)

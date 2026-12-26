@@ -186,6 +186,7 @@ Each permission is set to **Allow**, **Ask** or **Never**. New chats can be set 
 | Deploy or publish | Ask |
 
 - **Ask** shows the exact command in the chat, which permission asks, and what in the command set it off. An answer counts once.
+- **They count in all products** that use this Outpost, and there are none for one product only. With several, Outpost says so before it saves a change.
 - **Agents of others**, when you let others in a product use your computer, never get more than your own. What they push to main, merge or deploy has its own setting: **You are asked** (default), **They are asked** in their chat, or **Never**. If yours is Allow, theirs still ask. If yours is Never, so is theirs. One person can have [permissions of their own](#permissions-of-one-person).
 - **When you are asked** for such an agent, the question on your computer and in CloudReady shows whose agent it is, the product, the folder and the exact command, but nothing of its chat. The first answer counts. `outpost approve` asks the same in a terminal.
 - **Pushes** are made by Outpost, so agents don't get your Git login. Agents can push branches, but not tags, and can't delete remote branches. Outpost pushes from a copy of the repository, which needs additional disk space if the settings folder is on another drive.

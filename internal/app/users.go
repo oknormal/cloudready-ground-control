@@ -115,7 +115,7 @@ func (a App) permissionsOf(named string, changes []change, asOthers, restart boo
 				}
 				said = append(said, "--"+one.flag+" "+one.value)
 			}
-			return nil
+			return a.counts(*s, nil)
 		}); err != nil {
 			return err
 		}
