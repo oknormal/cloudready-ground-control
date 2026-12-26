@@ -10,9 +10,6 @@ import (
 	"github.com/oknormal/cloudready-outpost/internal/protocol"
 )
 
-// mostPeople is how many can have permissions of their own here.
-const mostPeople = 200
-
 // Own is what was chosen for the agents of one other person. What nobody chose is empty, and is then as for everyone who has nothing of their own: as
 // for the runner, and OthersPushMain and OthersDeploy. It is never what counts, see Settings.For.
 type Own struct {
@@ -135,8 +132,8 @@ func (s *Settings) SetFor(person protocol.Person, flag, value string) error {
 	}
 	at = s.own(person.ID)
 	if at < 0 {
-		if len(s.People) == mostPeople {
-			return fmt.Errorf("no more than %d people can have permissions of their own", mostPeople)
+		if len(s.People) == protocol.MaxPeople {
+			return fmt.Errorf("no more than %d people can have permissions of their own", protocol.MaxPeople)
 		}
 		at = len(s.People)
 	}
@@ -189,7 +186,7 @@ func (s *Settings) Called(names map[string]string) (changed bool) {
 }
 
 func (s Settings) checkPeople() error {
-	if len(s.People) > mostPeople {
+	if len(s.People) > protocol.MaxPeople {
 		return errors.New("there are too many people with permissions of their own")
 	}
 	for i, o := range s.People {

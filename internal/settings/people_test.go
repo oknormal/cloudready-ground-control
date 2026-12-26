@@ -239,7 +239,7 @@ func TestSetFor(t *testing.T) {
 	if s.HasOwn(nora.ID) || s.People == nil {
 		t.Errorf("%+v", s.People)
 	}
-	for i := range mostPeople {
+	for i := range protocol.MaxPeople {
 		set(t, &s, protocol.Person{ID: fmt.Sprint("person_", i), Name: "Kim"}, "commands", "ask")
 	}
 	if s.SetFor(nora, "commands", "ask") == nil || s.SetFor(protocol.Person{ID: "person_7", Name: "Kim"}, "commands", "never") != nil || s.check() != nil {
