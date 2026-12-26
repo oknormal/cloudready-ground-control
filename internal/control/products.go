@@ -76,9 +76,6 @@ func (c *Control) has(all []protocol.ForProduct) {
 		}
 		c.settings = found
 		c.askAgain()
-		if c.speaks >= protocol.Telling && c.link != nil && !slices.Equal(c.settings.May(), c.people) { // someone was forgotten, and only a hello says it
-			c.link.Renew()
-		}
 	}
 	// A question is over when its product is gone, and another one when it says something else about others
 	if i := slices.IndexFunc(all, func(one protocol.ForProduct) bool { return one.ID == c.asked }); c.asked != "" && (i < 0 || all[i].Others != c.askedOthers) {

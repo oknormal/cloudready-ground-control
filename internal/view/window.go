@@ -3,6 +3,7 @@ package view
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/oknormal/cloudready-outpost/internal/window"
 )
@@ -32,6 +33,9 @@ func (s State) Window() window.State {
 		if s.Agents == 0 {
 			w.Line = ""
 		}
+	}
+	if s.Held != "" && !s.Off {
+		w.Line = strings.TrimPrefix(w.Line+". "+s.Held, ". ")
 	}
 	for _, j := range s.Joining {
 		w.Joining = append(w.Joining, window.Joining(j))

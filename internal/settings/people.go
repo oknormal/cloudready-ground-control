@@ -197,13 +197,6 @@ func (s *Settings) LikeOthers(person string) {
 	s.keep(func(o Own) bool { return o.ID != person })
 }
 
-// ForgetPeople takes away what was chosen for those who aren't there any more, and says whether there were any. Who comes back later starts as someone new.
-func (s *Settings) ForgetPeople(there func(person string) bool) bool {
-	before := len(s.People)
-	s.keep(func(o Own) bool { return there(o.ID) })
-	return len(s.People) != before
-}
-
 func (s *Settings) keep(stays func(Own) bool) {
 	s.People = slices.DeleteFunc(slices.Clone(s.People), func(o Own) bool { return !stays(o) })
 	if s.People == nil {

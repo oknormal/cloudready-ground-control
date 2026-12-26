@@ -74,7 +74,9 @@ func TestThePromptOfAStart(t *testing.T) {
 	fake.Eventually(t, "it is gone", func() bool { return len(r.Look().Agents) == 2 })
 
 	// Started again for other permissions, each keeps its own.
-	r.deploys(protocol.Never)
+	if err := r.Change("a test", func(s *settings.Settings) error { s.Permissions.Internet = protocol.Listed; return nil }); err != nil {
+		t.Fatal(err)
+	}
 	r.restarts(2)
 	for n := range 2 {
 		job := r.runner.Agent(t, n+4).Job

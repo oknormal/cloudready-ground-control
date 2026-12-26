@@ -47,7 +47,7 @@ func TestThePromptOfThePerson(t *testing.T) {
 		if strings.Contains(outposts, "isn't the person of your chat") != (by != "") {
 			t.Error(outposts)
 		}
-		if again := restarted(job, got); !strings.HasSuffix(again, got) || !strings.Contains(again, "also of what "+who+" wrote") {
+		if again := restarted(job, outposts); !strings.HasSuffix(again, outposts) || !strings.Contains(again, "What "+who+" wrote for all agents here") {
 			t.Error(again)
 		}
 	}
@@ -145,13 +145,11 @@ func TestToldIsWhatAnAgentGets(t *testing.T) {
 			return all
 		}
 		r.eventually("no file has it", func() bool { return written("RTX") == nil })
-		// After a restart it counts too, and the one of before doesn't.
-		before := r.file("heard")
-		r.job.Settings.Prompt = "The GPU is gone."
+		// After a restart it has it too, and not in a message: Claude Code writes those down.
 		r.again()
-		r.eventually("it is told", func() bool { return strings.Contains(r.file("heard"), "> The GPU is gone.") })
-		if strings.Contains(strings.TrimPrefix(r.file("heard"), before), "RTX") {
-			t.Error("the text of before is said again")
+		r.eventually("it is told what is new", func() bool { return strings.Contains(r.file("heard"), "Outpost started you again") })
+		if all := r.starts(); !strings.Contains(all[len(all)-1].Files["--append-system-prompt-file"], "> This computer has an RTX 4090.") || strings.Contains(r.file("heard"), "RTX") {
+			t.Error("it has no starting prompt, or one in a message")
 		}
 	})
 }

@@ -157,7 +157,7 @@ All products that this computer is connected to. It comes after each `connected`
 | `others` | Who else should be able to use the computer for it, as the person who runs it chose in CloudReady: `none`, `people` for single people, or `everyone` in the product, also who joins later |
 | `people` | How many that are now, 0 to 100,000. It is for the question, and says whether `users` has all of them |
 | `work` | Whether new agents of this product start on this computer: `open`, `paused`, or `stopped`. With `paused`, those that are here continue, and with `stopped` they were stopped too. The person who runs the computer sets it in CloudReady |
-| `users` | Who the `people` are, at most 200: `id`, and `name`, a line of 1 to 200 characters. It is for giving single people permissions of their own on the computer. An id always means the same person, and a name can change. When every product here has as many as its `people`, someone who is in none of them is forgotten with their permissions |
+| `users` | Who the `people` are, at most 200: `id`, and `name`, a line of 1 to 200 characters. It is for giving single people permissions of their own on the computer. An id always means the same person, and a name can change. Someone who isn't named any more keeps the permissions that were chosen for them, so that no message gives anyone more |
 
 **`work` is only shown here.** CloudReady is what holds back the starts, so that it also counts with an earlier version of Outpost, and while the computer isn't connected.
 

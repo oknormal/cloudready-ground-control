@@ -204,12 +204,12 @@ In "Users" in the settings, each person who can use your products here has a pag
 - **Until you change something for someone**, they have what your agents have, and are treated on main and deploying as "Agents of others" says. "Remove" on their page, or `--as-others`, brings that back.
 - **It counts for the person, not the name.** When two have the same name, you see their ids too, and a command needs the id.
 - **The sandbox, the internet and the graphics card** are the same for everyone.
-- **Someone who can't use any of your products here any more is forgotten**, and starts as someone new when they can again.
+- **What you chose for someone stays** when they can't use your products here any more, and counts again when they can. `outpost permissions --users` still shows them, and `--as-others` takes it away.
 - Only you can change this, on this computer. CloudReady shows it.
 
 ### After a change
 
-An agent of yours keeps the permissions that it started with. What you take away from others counts at once for their agents, also those that run, and their open questions go away or to whoever is asked from then on. When you change something that agents keep, Outpost offers to restart those that still have what was before: in its settings, and with `outpost permissions --restart` in a terminal. This is for the permissions, the sandbox, the logins for deploying and the folder. The agent limit and the list of websites count at once.
+An agent of yours keeps the permissions that it started with. What you take away from others counts at once for their agents, also those that run, and their open questions go away or to whoever is asked from then on. Only the internet and the graphics card stay open for one that runs until it is restarted. When you change something that agents keep, Outpost offers to restart those that still have what was before: in its settings, and with `outpost permissions --restart` in a terminal. This is for the permissions, the sandbox, the logins for deploying and the folder. The agent limit and the list of websites count at once.
 
 - **They pick up where they left off**, in the same chat, and still know what was said. Each hears that it was restarted and what it may do now, and keeps the starting prompt that it started with. One that waited for you goes on waiting.
 - **What an agent started is stopped**, such as a command that runs right now, a server in the background, and its own agents. Nothing of that goes on with the earlier permissions. The agent looks at how far it got.
@@ -266,7 +266,7 @@ With "Agents use the graphics card", what agents run can render and compute on i
 
 **It is off because of the driver.** A driver is a large piece of code in the kernel, with all rights on the computer. With the setting on, everything that an agent runs can talk to it, and an error in the driver can be a way out of the sandbox. It also takes time and memory of the card from your other programs.
 
-- **On Linux,** the sandbox gets the files of the card for rendering and computing (`/dev/dri/renderD*`, `/dev/nvidia0` and so on, `/dev/nvidiactl`, `/dev/nvidia-uvm` and `/dev/nvidia-uvm-tools`), and can read which card it is. The screens, the keyboard and the mouse stay closed. Containers don't get the card.
+- **On Linux,** the sandbox gets the files of the card for rendering and computing (`/dev/dri/renderD*`, `/dev/nvidia0` and so on, `/dev/nvidiactl`, `/dev/nvidia-uvm` and `/dev/nvidia-uvm-tools`), and can read which card it is. The screens, the keyboard and the mouse stay closed. Containers don't get the card, and ROCm of AMD doesn't work, because `/dev/kfd` stays closed.
 - **On macOS,** commands get what Metal needs.
 - **On Windows,** the sandbox doesn't close the graphics card, so there is no setting.
 - An agent that runs keeps what it started with until you [restart it](#after-a-change).
@@ -335,7 +335,7 @@ With "Only these websites", everything that isn't on your list is refused. Add w
 | `outpost logins` | Show or change the logins that agents can use to deploy |
 | `outpost start`, `stop` | Start or stop Outpost |
 | `outpost open` | Open the window of Outpost |
-| `outpost login`, `logout` | Log in or out of CloudReady. The permissions are kept, and the folders are suggested again |
+| `outpost login`, `logout` | Log in or out of CloudReady. The permissions are kept, and the folders are suggested again. Logging out deletes what CloudReady keeps about this computer, such as its prompt and who can use it |
 | `outpost uninstall` | Disconnect, and remove settings, images of agents and autostart |
 
 Run `outpost help` for all commands and options.

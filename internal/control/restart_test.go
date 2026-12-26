@@ -284,10 +284,14 @@ func TestRestartOfAnAgentOfSomeoneElse(t *testing.T) {
 	if err := r.Change("a test", func(s *settings.Settings) error { s.OthersPushMain = protocol.NeverMay; return nil }); err != nil {
 		t.Fatal(err)
 	}
-	r.earlier("start_1")
+	r.earlier("") // it counts already
+	if err := r.Change("a test", func(s *settings.Settings) error { s.Permissions.Internet = protocol.Listed; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	r.earlier("start_1") // and this doesn't
 	r.restarts(1)
 	b := r.runner.Agent(t, 2)
-	if b.Job.By != "Nora Lindqvist" || !b.Job.Only || b.Job.Sandbox != protocol.SandboxOn || b.Job.Settings.OthersPushMain != protocol.NeverMay {
+	if b.Job.By != "Nora Lindqvist" || !b.Job.Only || b.Job.Sandbox != protocol.SandboxOn || b.Job.Settings.OthersPushMain != protocol.NeverMay || b.Job.Settings.Permissions.Internet != protocol.Listed {
 		t.Errorf("%+v", b.Job)
 	}
 	r.earlier("")

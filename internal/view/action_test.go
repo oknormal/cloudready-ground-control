@@ -153,11 +153,15 @@ func TestWhatIsPressed(t *testing.T) {
 	server.Connected(6)
 
 	server.GiveKeys()
+	cant(Action{Do: Restarts}) // what was taken away counts already
+	must(Action{Do: Set, ID: "internet", Value: "listed"})
 	must(Action{Do: Restarts})
-	if job := runner.Agent(t, 4).Job; job.Start != "start_2" || job.Settings.OthersDeploy != protocol.NeverMay {
-		t.Errorf("%+v", job)
+	for n := range 3 {
+		if job := runner.Agent(t, n+4).Job; job.Settings.OthersDeploy != protocol.NeverMay || job.Settings.Permissions.Internet != protocol.Listed {
+			t.Errorf("%+v", job)
+		}
 	}
-	cant(Action{Do: Restarts}) // that change was only about agents of others
+	cant(Action{Do: Restarts})
 	cant(Action{Do: Seen, ID: "start_1"})
 	must(Action{Do: Stop, ID: "start_2"})
 	fake.Eventually(t, "only that one stopped", func() bool {

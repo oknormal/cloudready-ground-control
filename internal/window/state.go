@@ -9,7 +9,7 @@ package window
 type State struct {
 	// Name is that of this Outpost, as the site has it.
 	Name string `json:"name"`
-	// Line is below the name, such as "3 of 6 agents, 2 working".
+	// Line is below the name, such as "3 of 6 agents, 2 working", with what is paused.
 	Line string `json:"line"`
 	// Status is beside the name, such as "Connected" or "2 need you".
 	Status Status `json:"status"`

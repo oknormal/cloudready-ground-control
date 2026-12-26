@@ -63,24 +63,18 @@ func (c *Control) others(of protocol.ForProduct) (all []protocol.Person) {
 	return all
 }
 
-// peopleOf gives what these products say about those with permissions of their own: how they are called now, and who isn't there any more. Those are forgotten,
-// and start as someone new when they get access again. Nobody is while a list isn't complete, because they can be among those that it leaves out.
+// peopleOf gives what these products say about those with permissions of their own, which is only how they are called now. Who isn't named any more keeps what
+// was chosen for them: otherwise a message of CloudReady could give someone more than the runner chose, by leaving them out once.
 func (c *Control) peopleOf(products []protocol.ForProduct) func(*settings.Settings) {
-	names, all := map[string]string{}, true
+	names := map[string]string{}
 	for _, one := range products {
-		users := c.others(one)
-		all = all && len(users) >= one.People
-		for _, p := range users {
+		for _, p := range c.others(one) {
 			names[p.ID] = p.Name
 		}
 	}
 	return func(s *settings.Settings) {
-		if c.speaks < protocol.Telling {
-			return
-		}
-		s.Called(names)
-		if all && s.ForgetPeople(func(person string) bool { return names[person] != "" }) {
-			c.log("Somebody who had permissions of their own here has no access any more. They were forgotten")
+		if c.speaks >= protocol.Telling {
+			s.Called(names)
 		}
 	}
 }

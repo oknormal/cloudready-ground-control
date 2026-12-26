@@ -73,8 +73,7 @@ type Control struct {
 	runner   string            // who runs this computer, as this connection or the last one said. The one that counts is in the settings
 	called   string            // what this computer is called in CloudReady
 	told     []protocol.ToldProduct
-	prompted string               // the starting prompt that a CloudReady before Telling was told
-	people   []protocol.PersonMay // those with permissions of their own, as CloudReady was told
+	prompted string // the starting prompt that a CloudReady before Telling was told
 	starts   *memory
 	projects *projects
 	choosing bool // a folder is being asked for, in the window
@@ -339,7 +338,9 @@ type State struct {
 	// Graphics says that the setting for the graphics card changes something here.
 	Graphics bool `json:"graphics"`
 	// Users are who else uses the products, for each product where CloudReady said it.
-	Users  []Users `json:"users"`
+	Users []Users `json:"users"`
+	// Held are the products that start no new agents here, because the person paused or stopped that in CloudReady. Each has its name, and which of both.
+	Held   []Held  `json:"held"`
 	Agents []Agent `json:"agents"`
 	// Lost are agents that didn't come back when they were started again with other settings.
 	Lost []Lost `json:"lost"`
@@ -362,6 +363,22 @@ type State struct {
 	Notice string `json:"notice"`
 	// Ending says that Outpost stops its agents and then ends.
 	Ending bool `json:"ending"`
+}
+
+// Held is a product that starts no new agents here.
+type Held struct {
+	Name string        `json:"name"`
+	Work protocol.Work `json:"work"`
+}
+
+func (c *Control) held() []Held {
+	list := []Held{}
+	for _, one := range c.wanted {
+		if (one.Work == protocol.Paused || one.Work == protocol.Halted) && c.settings.Product(one.ID) != nil {
+			list = append(list, Held{one.Name, one.Work})
+		}
+	}
+	return list
 }
 
 // Agent is one that is here, or that waits to be approved.
@@ -399,7 +416,7 @@ type Agent struct {
 func (c *Control) Look() State {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	s := State{Link: c.status, Settings: c.settings, Sandbox: c.sandbox(c.settings), Graphics: c.config.offersGraphics(), Users: c.users(), Agents: []Agent{}, Ending: c.ending, Notice: c.notice, Called: cmp.Or(c.called, c.config.Computer),
+	s := State{Link: c.status, Settings: c.settings, Sandbox: c.sandbox(c.settings), Graphics: c.config.offersGraphics(), Users: c.users(), Held: c.held(), Agents: []Agent{}, Ending: c.ending, Notice: c.notice, Called: cmp.Or(c.called, c.config.Computer),
 		Terminals: c.terminals(), Open: c.open(), Worked: map[string]string{}, Moves: c.moved(), Moving: c.moving != nil, Lost: append([]Lost{}, c.lost...)}
 	if c.halfWhy != nil {
 		s.HalfMoved = c.halfWhy.Error()
@@ -444,7 +461,7 @@ func (c *Control) earlier(one *agent) bool {
 	if one.state == protocol.Waiting { // it takes the settings of the moment when it is approved
 		return false
 	}
-	a, b := one.settings, c.settings
+	a, b := c.may(one), c.settings // what was taken away from someone else counts already
 	if one.by != "" {
 		b = b.For(one.whose)
 	}
@@ -558,7 +575,7 @@ func (c *Control) Hello(version int) protocol.Hello {
 		AgentLimit: c.settings.AgentLimit, Prompt: c.settings.Prompt,
 		Computer: c.parts, Websites: len(c.settings.Websites), GraphicsForAgents: c.graphics(c.settings), People: c.settings.May(),
 	}
-	c.told, c.prompted, c.usage, c.people = h.Products, h.Prompt, nil, h.People
+	c.told, c.prompted, c.usage = h.Products, h.Prompt, nil
 	if all := c.settings.Folders(); c.settings.CommonFolder != "" {
 		h.Folder = settings.Show(c.settings.CommonFolder)
 	} else if len(all) > 0 { // a CloudReady that only knows one folder starts no agent without it

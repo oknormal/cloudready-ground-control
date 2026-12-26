@@ -25,7 +25,7 @@ type Machine interface {
 
 const (
 	// patientLook is how long the first hello waits to have what the computer has in it. After that, there is another one when it is known.
-	patientLook = 3 * time.Second
+	patientLook = time.Second
 	// longestLook is how long one look can take.
 	longestLook = 20 * time.Second
 	// news is how many percent of all that there is something has to be away from what CloudReady was told, to be told again.

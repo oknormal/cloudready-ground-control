@@ -25,6 +25,8 @@ type State struct {
 	Name string
 	// Count says how many agents are here, such as "3 of 6 agents, 2 working".
 	Count string
+	// Held says which products start no new agents here, such as "Paused in CloudReady". It is empty when all do.
+	Held string
 	// Agents is that number alone.
 	Agents int
 	// Status is how all of it is, such as "Connected" or "2 need you".
@@ -134,7 +136,7 @@ type Terminal struct {
 
 // Of gives what there is to see.
 func Of(s control.State) State {
-	v := State{Name: s.Called, Settings: settingsOf(s), Off: s.Link.State == link.LoggedOut, Ending: s.Ending, Agents: len(s.Agents), Count: count(s)}
+	v := State{Name: s.Called, Settings: settingsOf(s), Off: s.Link.State == link.LoggedOut, Ending: s.Ending, Agents: len(s.Agents), Count: count(s), Held: held(s)}
 	if v.Name == "" {
 		v.Name = "Outpost"
 	}
@@ -196,6 +198,30 @@ func count(s control.State) string {
 		return fmt.Sprintf("%d of %s, none working", len(s.Agents), Number(s.Settings.AgentLimit, "agent"))
 	}
 	return fmt.Sprintf("%d of %s, %d working", len(s.Agents), Number(s.Settings.AgentLimit, "agent"), working)
+}
+
+// held names the products only where there is more than one here.
+func held(s control.State) string {
+	var said []string
+	for _, how := range []struct {
+		work protocol.Work
+		word string
+	}{{protocol.Paused, "Paused in CloudReady"}, {protocol.Halted, "Stopped in CloudReady"}} {
+		var names []string
+		for _, h := range s.Held {
+			if h.Work == how.work {
+				names = append(names, h.Name)
+			}
+		}
+		slices.SortFunc(names, ByName)
+		switch {
+		case len(names) > 0 && len(s.Settings.Products) > 1:
+			said = append(said, how.word+": "+strings.Join(names, ", "))
+		case len(names) > 0:
+			said = append(said, how.word)
+		}
+	}
+	return strings.Join(said, ". ")
 }
 
 // Number writes a number with what it counts, such as "1 agent" and "2 agents".

@@ -104,6 +104,9 @@ func (m *Machine) disk(ctx context.Context, folder string) (total, used int64, e
 		m.mu.Lock()
 		m.waits--
 		m.mu.Unlock()
+		if a.err == nil && !sane(a.total, a.used) {
+			a = answer{err: errSilent}
+		}
 		said <- a
 	}()
 	select {
@@ -114,6 +117,11 @@ func (m *Machine) disk(ctx context.Context, folder string) (total, used int64, e
 	case <-time.After(longestDisk):
 		return 0, 0, errSilent
 	}
+}
+
+// sane says whether a disk can have this size. Some on a network say one without an end, which no message can have.
+func sane(total, used int64) bool {
+	return total >= 0 && total <= protocol.MaxBytes && used >= 0 && used <= total
 }
 
 // counted is what the system counted since it started: how long all processors together did something, and how long they were there. Only the difference between
@@ -155,8 +163,21 @@ func says(ctx context.Context, longest time.Duration, program string, arguments 
 	}
 	c := exec.CommandContext(ctx, path, arguments...)
 	c.WaitDelay = time.Second
-	out, err := c.Output()
-	return string(out), err
+	type answer struct {
+		out []byte
+		err error
+	}
+	said := make(chan answer, 1)
+	go func() {
+		out, err := c.Output()
+		said <- answer{out, err}
+	}()
+	select {
+	case a := <-said:
+		return string(a.out), a.err
+	case <-time.After(longest + 2*time.Second): // it can't even be killed, such as one that waits for a broken driver
+		return "", errSilent
+	}
 }
 
 // ---- Names, as people say them

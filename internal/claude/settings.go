@@ -338,11 +338,11 @@ func restarted(job agents.Job, instructions string) string {
 	if job.By != "" {
 		who = "who runs this computer"
 	}
-	return "Outpost started you again, because " + who + " changed what agents may do on this computer, or what they are told first. You have a new connection to CloudReady.\n\n" +
+	return "Outpost started you again, because " + who + " changed what agents may do on this computer. You have a new connection to CloudReady.\n\n" +
 		"All of your commands that ran were stopped, also those in the background and in containers, and so were the agents that you had started. A question that was open is gone. " +
 		"If you were in the middle of something, look at how far it got, start again what you still need, and continue: what has to be asked is asked again then. " +
 		"If you only waited for the person, there is nothing to say about this. Then call listen again.\n\n" +
-		"This is where you are and what you may do now. It counts in place of all that you were told about that at the start, also of what " + who + " wrote for all agents here: what isn't below any more is over. The instructions of the project stay.\n\n" + instructions
+		"This is where you are and what you may do now. It counts in place of all that you were told about that at the start: what isn't below any more is over. What " + who + " wrote for all agents here and the instructions of the project stay.\n\n" + instructions
 }
 
 // withDocker says what is different from the Docker that everybody knows.

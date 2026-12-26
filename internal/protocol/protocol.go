@@ -60,7 +60,7 @@ const (
 	MaxPartName = 100
 	maxCores    = 10_000
 	maxWebsites = 100_000
-	maxBytes    = 1<<53 - 1 // what a number in JavaScript can count
+	MaxBytes    = 1<<53 - 1 // what a number in JavaScript can count
 	// MaxLogins and MaxLogin are for AskPerson.Logins.
 	MaxLogins = 10
 	MaxLogin  = 40
@@ -770,8 +770,8 @@ func between(name string, value, least, most int) error {
 
 // bytes is how many something has.
 func bytes(name string, value int64) error {
-	if value < 0 || value > maxBytes {
-		return fmt.Errorf("%s has to be from 0 to %d", name, int64(maxBytes))
+	if value < 0 || value > MaxBytes {
+		return fmt.Errorf("%s has to be from 0 to %d", name, int64(MaxBytes))
 	}
 	return nil
 }

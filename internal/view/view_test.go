@@ -413,3 +413,22 @@ Shop
 		}
 	}
 }
+
+// What is paused or stopped in CloudReady is below the name, and says of which product when there are several.
+func TestWhatIsHeld(t *testing.T) {
+	s := control.State{Link: link.Status{State: link.Connected}, Settings: settings.Defaults()}
+	s.Settings.Products = []settings.Product{{ID: "prod_shop", Name: "Shop"}}
+	line := func() string { return Of(s).Window().Line }
+	if got := line(); got != "No agents" {
+		t.Error(got)
+	}
+	s.Held = []control.Held{{Name: "Shop", Work: protocol.Paused}}
+	if got := line(); got != "No agents. Paused in CloudReady" {
+		t.Error(got)
+	}
+	s.Settings.Products = append(s.Settings.Products, settings.Product{ID: "prod_blog", Name: "Blog"}, settings.Product{ID: "prod_mail", Name: "Mail"})
+	s.Held = append(s.Held, control.Held{Name: "Mail", Work: protocol.Halted}, control.Held{Name: "Blog", Work: protocol.Paused})
+	if got := line(); got != "No agents. Paused in CloudReady: Blog, Shop. Stopped in CloudReady: Mail" {
+		t.Error(got)
+	}
+}

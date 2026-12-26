@@ -257,17 +257,14 @@ func TestSetFor(t *testing.T) {
 	}
 }
 
-func TestPeopleAreForgotten(t *testing.T) {
+func TestPeopleAreCalled(t *testing.T) {
 	s := Defaults()
 	set(t, &s, nora, "commands", "never")
 	set(t, &s, omar, "commands", "ask")
 	if s.Called(map[string]string{nora.ID: "Nora Lind", "person_kim": "Kim"}) != true || s.People[0].Name != "Nora Lind" || s.People[1].Name != omar.Name || s.Called(map[string]string{nora.ID: "Nora Lind"}) {
 		t.Errorf("%+v", s.People)
 	}
-	if s.ForgetPeople(func(string) bool { return true }) || !s.ForgetPeople(func(person string) bool { return person == omar.ID }) {
-		t.Error("it doesn't say whether someone was forgotten")
-	}
-	if s.HasOwn(nora.ID) || s.For(nora.ID).Permissions.Commands != protocol.Allow || s.For(omar.ID).Permissions.Commands != protocol.Ask {
+	if s.LikeOthers(nora.ID); s.HasOwn(nora.ID) || s.For(nora.ID).Permissions.Commands != protocol.Allow || s.For(omar.ID).Permissions.Commands != protocol.Ask {
 		t.Errorf("%+v", s.People)
 	}
 }

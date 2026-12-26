@@ -203,3 +203,14 @@ func TestThisComputer(t *testing.T) {
 		t.Logf("%+v\n%.1f percent, %d bytes in memory, %d bytes stored", c, percent, inMemory, stored)
 	}
 }
+
+func TestADiskWithoutAnEnd(t *testing.T) {
+	for _, c := range []struct {
+		total, used int64
+		is          bool
+	}{{2e12, 1e12, true}, {0, 0, true}, {protocol.MaxBytes, 0, true}, {1<<63 - 1<<20, 1 << 30, false}, {-1, 0, false}, {10, 11, false}, {10, -1, false}} {
+		if sane(c.total, c.used) != c.is {
+			t.Errorf("%d of %d", c.used, c.total)
+		}
+	}
+}

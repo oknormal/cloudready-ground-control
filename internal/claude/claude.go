@@ -251,8 +251,10 @@ func (s *session) start(work string, cmd **exec.Cmd, said *tail) (end func(), er
 		}
 	}
 	s.job.Address = s.reachable(s.job.Address)
-	s.about = withPrompt(s.job, instructions(s.job, s.found, s.project.now(), s.box, s.page != nil))
-	text := s.about
+	outposts := func(job agents.Job) string { return instructions(job, s.found, s.project.now(), s.box, s.page != nil) }
+	text, bare := withPrompt(s.job, outposts(s.job)), s.job
+	bare.Settings.Prompt = "" // Claude Code writes down what is said to it, and the starting prompt is kept on no disk
+	s.about = outposts(bare)
 	if of := s.ofProject(s.project.now()); of != "" {
 		text += "\n" + of + "\n"
 	}

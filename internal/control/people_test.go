@@ -111,7 +111,7 @@ func TestAChangeOfTheRunnerCountsForEveryone(t *testing.T) {
 	if s := mine.Host.May(); s.Permissions != mine.Job.Settings.Permissions {
 		t.Errorf("one of the runner may %+v", s.Permissions)
 	}
-	r.earlier("start_1 start_2 start_3")
+	r.earlier("start_3") // for the others it counts already
 	hello := r.server.Connected(2)
 	if len(hello.People) != 1 || hello.People[0].Commands != protocol.Never || hello.People[0].PushMain != protocol.NeverMay {
 		t.Errorf("%+v", hello.People)
@@ -233,44 +233,45 @@ func (r *trial) own(want ...protocol.Person) {
 	})
 }
 
-func TestForgottenPeople(t *testing.T) {
-	// Nobody is named yet, or not all of them
-	r := with(t, used(4), func(s *settings.Settings) {
+// What was taken away from someone stays taken away, whoever CloudReady names or doesn't.
+func TestNobodyIsForgotten(t *testing.T) {
+	r := with(t, used(2, fake.Nora, omar), func(s *settings.Settings) {
 		s.SetFor(fake.Nora, "commands", "never")
 		s.SetFor(omar, "commands", "never")
 	})
-	r.server.Has(used(3, omar, protocol.Person{ID: "person_kim", Name: "Kim"}))
-	// The same person twice, and who runs the computer, don't make a list complete
-	r.server.Has(used(3, omar, omar, fake.Runs))
-	fake.Eventually(t, "the users", func() bool { u := r.Look().Users; return len(u) == 1 && len(u[0].All) == 1 && u[0].People == 3 })
-	r.own(fake.Nora, omar)
-	// An incomplete list of another product counts too: she can be in that
-	more := protocol.ForProduct{ID: "prod_more", Name: "More", Others: protocol.Everyone, People: 300, Users: []protocol.Person{omar}}
-	r.server.Has(used(1, omar), more)
-	fake.Eventually(t, "the users", func() bool { u := r.Look().Users; return len(u) == 1 && u[0].People == 1 })
-	r.own(fake.Nora, omar)
-	// Now everyone is named, and he is called something else
+	r.server.Send(ofNora(1))
+	hers := r.runner.Agent(t, 1)
+	never := func(when string) {
+		t.Helper()
+		if may := hers.Host.May().Permissions.Commands; may != protocol.Never {
+			t.Errorf("%s: %s", when, may)
+		}
+	}
+	// She isn't named, and he is called something else
 	renamed := protocol.Person{ID: omar.ID, Name: "Omar H."}
 	r.server.Has(used(1, renamed))
-	r.own(renamed)
-	if hello := r.server.Connected(2); len(hello.People) != 1 || hello.People[0].ID != omar.ID {
-		t.Errorf("%+v", hello.People)
-	}
-	// She comes back, and is someone new
-	r.server.Has(used(2, renamed, fake.Nora))
+	r.own(fake.Nora, renamed)
+	never("without her")
+	// Nobody is, and no product is there either, as after a new login
+	r.server.Has(used(0))
+	fake.Eventually(t, "no users", func() bool { return len(r.Look().Users) == 0 })
+	r.server.Has()
+	fake.Eventually(t, "no product", func() bool { return len(r.Look().Settings.Products) == 0 })
+	r.own(fake.Nora, renamed)
+	r.quit()
+	r.own(fake.Nora, renamed)
+}
+
+// She comes back, and has what she had.
+func TestSomeoneWhoComesBack(t *testing.T) {
+	r := with(t, used(1, fake.Nora), func(s *settings.Settings) { s.SetFor(fake.Nora, "commands", "never") })
+	r.server.Has(used(0))
+	fake.Eventually(t, "no users", func() bool { return len(r.Look().Users) == 0 })
+	r.server.Has(used(1, fake.Nora))
 	r.server.Send(ofNora(1))
-	if a := r.runner.Agent(t, 1); a.Job.Settings.Permissions.Commands != protocol.Allow {
+	if a := r.runner.Agent(t, 1); a.Job.Settings.Permissions.Commands != protocol.Never {
 		t.Errorf("%+v", a.Job.Settings.Permissions)
 	}
-	// No list says anything on a connection before that, and neither does no connection
-	r.server.Speaks(protocol.Sharing)
-	r.server.Drop()
-	r.server.Connected(3)
-	fake.Eventually(t, "no users", func() bool { return len(r.Look().Users) == 0 })
-	r.server.Has(used(0))
-	r.own(renamed)
-	r.quit()
-	r.own(renamed)
 }
 
 // What CloudReady says about people opens nothing, however wrong it is.

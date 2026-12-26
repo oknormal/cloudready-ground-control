@@ -70,7 +70,7 @@ func (a App) logout(ctx context.Context, arguments []string) error {
 	}
 	a.journal().Write("Logged out")
 	stopped := !running || a.quiet(ctx)
-	fmt.Fprintln(a.Out, "This computer is logged out. Its folder and permissions stay. Log in again with: outpost login")
+	fmt.Fprintln(a.Out, "This computer is logged out. Its folder and permissions stay. What CloudReady kept about it is deleted, such as its prompt and who can use it. Log in again with: outpost login")
 	if untold {
 		fmt.Fprintln(a.Out, "CloudReady couldn't be told. Press \"Disconnect\" at this computer in your account settings too.")
 	}
